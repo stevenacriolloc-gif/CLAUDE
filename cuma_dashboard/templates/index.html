@@ -1474,13 +1474,6 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 /* tarjetas de sección de igual alto, con la nota arriba del borde inferior */
 .kx{align-items:stretch}.kx-i{height:100%}
 .kx-s{margin-top:auto}
-/* periodo del tablero, siempre a la vista junto al logo */
-.perchip{pointer-events:auto;appearance:none;display:inline-flex;align-items:baseline;gap:7px;height:34px;margin-left:8px;padding:0 13px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card-bg);font:600 13px var(--font);color:var(--ink-strong);cursor:pointer;white-space:nowrap;align-self:center;line-height:32px}
-.perchip small{font-size:11.5px;font-weight:500;color:var(--muted)}
-.perchip:hover{border-color:var(--ink-strong)}
-.perchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-/* en pantallas angostas el periodo baja a una segunda línea, bajo los íconos, para no ensanchar la página */
-@media (max-width:760px){.top{align-items:flex-start}.top>.tbar:first-child{flex-wrap:wrap;row-gap:6px}.perchip{order:99;height:30px;line-height:28px;margin-left:0;font-size:12.5px}}
 /* tablas: la barra de cada cifra va como subrayado en la base de la celda y ya no pasa por debajo de los dígitos */
 .dt-tbl.dyn .cb{top:auto;bottom:3px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--chart) 55%,transparent)}
 .dt-tbl.dyn .cb.ng{background:color-mix(in srgb,var(--sem-bad) 50%,transparent)}
@@ -1513,6 +1506,19 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tmap__gi{position:absolute;left:0;right:0;top:18px;bottom:0}
 .tmap__c{border-width:1px;cursor:pointer}
 .tmap__c.on{outline:2.5px solid var(--ink-strong);outline-offset:-2.5px;z-index:3}
+/* el mapa ocupa el espacio de la vista que reemplaza: en un panel de alto fijo llena lo que dejan la lectura, la leyenda y el detalle */
+.tmw{display:flex;flex-direction:column;min-height:460px}
+.fz-col>.fg:not(.xl)>.fgb>.tmw{flex:1 1 0;min-height:0}
+.tmw .fg-lec{margin:0 0 8px}
+.tmap-box{position:relative;flex:1 1 0;min-height:200px}
+.tmap-box .tmap{position:absolute;inset:0;height:auto}
+.tmap--sel .tmap__c:not(.on){opacity:.38}
+.tmap__gh[data-c]{cursor:pointer}.tmap__gh[data-c]:hover{text-decoration:underline}
+.tmap-det{margin:8px 0 0}
+.tm-ayuda{color:var(--muted)}
+.tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
+.tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
+.tm-vacio{margin:auto;text-align:center}
 .tmap-det{margin:8px 0 0;min-height:18px;font-size:12px;line-height:1.4;color:var(--ink)}
 .tm-modo button{padding:6px 12px}
 .gb.tm-modo button[aria-pressed="true"],.gb.tm-modo button[aria-pressed="true"]:hover{background:var(--band,var(--ink-strong));color:var(--on-band,#fff)}
@@ -1527,7 +1533,7 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
   <header class="top">
     <nav class="tbar" aria-label="Navegación">
       <a class="brand" href="#" id="brand" aria-label="ProDesarrollo · volver al tablero principal"><span class="brand__word">ProDesarrollo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.28 1 1 0 0 0-1.76-.33C15.83 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.91-4.54C7.61 15.21 8.35 15.24 11 13" opacity=".55"/></svg></a>
-      <button type="button" class="tbtn" id="b-fechas" data-act="fechas" aria-haspopup="dialog" aria-expanded="false" aria-label="Fechas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M10 21.75h4c3.77 0 5.66 0 6.83-1.17C22 19.41 22 17.52 22 13.75v-2c0-3.77 0-5.66-1.17-6.83C19.66 3.75 17.77 3.75 14 3.75h-4c-3.77 0-5.66 0-6.83 1.17C2 6.09 2 7.98 2 11.75v2c0 3.77 0 5.66 1.17 6.83 1.17 1.17 3.06 1.17 6.83 1.17Z"/><path stroke-linejoin="round" d="M17 12.75h.01M12 12.75h.01M7 12.75h.01M17 16.77h.01M12 16.77h.01M7 16.77h.01"/><path d="M2.04 8.75h19.93M7 3.78V2.25m10 1.53V2.25" opacity=".5"/></g></svg><span class="tip" id="b-fechas-tip">Fechas</span></button><button type="button" class="perchip" id="perchip" aria-label="Periodo del tablero; toca para cambiarlo" onclick="document.getElementById('b-fechas').click()"><span id="perchip-t"></span><small id="perchip-n"></small></button>
+      <button type="button" class="tbtn" id="b-fechas" data-act="fechas" aria-haspopup="dialog" aria-expanded="false" aria-label="Fechas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M10 21.75h4c3.77 0 5.66 0 6.83-1.17C22 19.41 22 17.52 22 13.75v-2c0-3.77 0-5.66-1.17-6.83C19.66 3.75 17.77 3.75 14 3.75h-4c-3.77 0-5.66 0-6.83 1.17C2 6.09 2 7.98 2 11.75v2c0 3.77 0 5.66 1.17 6.83 1.17 1.17 3.06 1.17 6.83 1.17Z"/><path stroke-linejoin="round" d="M17 12.75h.01M12 12.75h.01M7 12.75h.01M17 16.77h.01M12 16.77h.01M7 16.77h.01"/><path d="M2.04 8.75h19.93M7 3.78V2.25m10 1.53V2.25" opacity=".5"/></g></svg><span class="tip" id="b-fechas-tip">Fechas</span></button>
       <button type="button" class="tbtn" id="b-sec" data-act="sec" aria-haspopup="dialog" aria-expanded="false" aria-label="Secciones: Resumen ejecutivo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path d="M7 18V9m5 9V6m5 12v-5"/></g></svg><span class="tip" id="b-sec-tip">Resumen ejecutivo</span></button>
       <button type="button" class="tbtn" id="b-mc" data-act="mc" aria-label="Simulación Monte Carlo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path stroke-linejoin="round" d="M6 16.5c2.4 0 3.1-9 6-9s3.6 9 6 9"/></g></svg><span class="tip" id="b-mc-tip">Simulación Monte Carlo</span></button>
       <button type="button" class="tbtn" id="b-mapa" data-act="mapa" aria-label="Mapa y gobernanza de datos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><circle cx="8" cy="16" r="2.2"/><circle cx="16" cy="8" r="2.2"/><path d="M9.6 14.4l4.8-4.8"/></g></svg><span class="tip" id="b-mapa-tip">Mapa y gobernanza de datos</span></button>
@@ -2025,7 +2031,6 @@ function renderSeccion() {
   $('sec-h').textContent = 'ProDesarrollo · ' + SECN[S.sec];
   el.dataset.s = S.sec;
   SECB[S.sec](el);
-  if (TMAP[S.sec]) { try { el.insertAdjacentHTML('beforeend', TMAP[S.sec]()); } catch (e) { console.warn('mapa de productos', e); } }
   flush(el);
 }
 function goSec(k) {
@@ -2115,13 +2120,6 @@ const LEC = [
     'Superintendencia de Compañías, ventas y gastos de 2025. Ventas de ProDesarrollo llevadas a doce meses.'],
   ['Margen bruto frente al gasto', () => { const p = pdTam(); return p.g > p.mb ? `ProDesarrollo está en la <b>zona de pérdida</b>: su gasto (${pct(p.g * 100)} de las ventas) supera su margen bruto (${pct(p.mb * 100)}) por ${nf((p.g - p.mb) * 100, 1)} puntos.` : `El margen bruto de ProDesarrollo (${pct(p.mb * 100)}) cubre su gasto (${pct(p.g * 100)}).`; },
     'Superintendencia de Compañías, estados de 2025.'],
-  ['Mapa de categorías por clase ABC', () => { const P = selProd(); return `<b>${nf(P.abc[0])} de ${nf(P.nP)} productos</b> (${pct(P.abc[0] / P.nP * 100, 0)}) hacen el 80 % de la venta; los ${nf(P.abc[2])} de la clase C apenas suman el 5 % y son candidatos a salir del surtido o a pedirse bajo demanda.`; },
-    'Líneas de venta del periodo. Pareto ABC: A, primeros productos hasta el 80 % de la venta; B, hasta el 95 %; C, el resto.'],
-  ['Mapa de productos por venta', () => { const P = selProd(), meta = qv('I1', 'me') ?? 17; let b = 0; P.idx.forEach(p => { if (P.V[p] && (P.V[p] - P.C[p]) / P.V[p] * 100 < meta) b += P.V[p]; });
-    return `<b>${pct(b / P.Vt * 100, 0)} de la venta</b> sale de productos con margen bajo la meta de ${pct(meta, 0)}; los cuadros terracota grandes son los primeros candidatos para revisar precio o costo.`; },
-    'Líneas de venta con el costo de cada producto. Margen = (venta − costo) / venta.'],
-  ['Mapa de proveedores', () => { const P = selProv(), r = P.rows[0]; return r ? `<b>${r.p}</b> ocupa ${pct(r.pct)} del mapa y los cinco primeros, ${pct(P.top5)}: así se ve la concentración que mide el HHI.` : null; },
-    'Compras netas y transferencias, al costo.'],
 ];
 function lecDe(t) {
   const s = sinTag(t), e = LEC.find(([k]) => s.startsWith(k)); if (!e) return {l: null, s: null};
@@ -3566,7 +3564,8 @@ function vxPintar(primera) {
   if (!$('vx-f')) return;
   const sinH = vxOn() && !selHoras();   // meses sin ventas por hora: el filtro queda guardado, pero no hay con qué aplicarlo
   const R = VXR = VH && vxOn() && !sinH ? vxCalc() : null;
-  vxFiltros(); if (sinH) vxAviso('Los meses elegidos no tienen ventas por hora: el registro empieza en febrero de 2026.'); vxKpi(R); vxHeat(R); vxProd(R); vxMes(R); vxCat(R); vxDia(R); vxFranja(R); vxTabla(R); vxDisp(R); vxHC(R); vxClientes(R);
+  document.querySelectorAll('#secp .fg-lec:not(.tm-lec)').forEach(e => { e.hidden = vxOn(); });
+  vxFiltros(); if (sinH) vxAviso('Los meses elegidos no tienen ventas por hora: el registro empieza en febrero de 2026.'); vxKpi(R); vxHeat(R); vxProd(R); vxMes(R); vxCat(R); vxDia(R); vxFranja(R); vxTabla(R); vxDisp(R); vxHC(R); vxClientes(R); vxMapa(R);
   if (!primera) ['vx-k', 'vx-p', 'vx-c', 'vx-b', 'vx-tb2', 'vx-hc', 'vx-q'].forEach(id => vxFx($(id)));
 }
 
@@ -3996,10 +3995,10 @@ function cardInventario(db) {
   });
 }
 function ixPintar(primera) {
-  try { tmInvLlena(); } catch (e) { console.warn('mapa del inventario', e); }
   if (!$('ix-f')) return;
   const R = IV ? ixCalc() : null;
-  ixFiltros(); ixKpi(R); ixStock(R); ixMesE(R); ixMesM(R); ixTipo(R); ixFechas(R); ixCats(R); ixProds(R); ixRotT(R); ixExist(); ixCuadre(R);
+  document.querySelectorAll('#secp .fg-lec:not(.tm-lec)').forEach(e => { e.hidden = IXK.some(k => S.ix[k] != null); });
+  ixFiltros(); ixKpi(R); ixStock(R); ixMesE(R); ixMesM(R); ixTipo(R); ixFechas(R); ixCats(R); ixProds(R); ixRotT(R); ixExist(); ixCuadre(R); ixMapa(R);
   if (!primera) ['ix-k', 'ix-t', 'ix-c', 'ix-p', 'ix-rr', 'ix-rl'].forEach(id => vxFx($(id)));
 }
 
@@ -5001,9 +5000,9 @@ const VN = {
       return C.slice(0, 3).map(x => ({l: esc(x.cat), v: t ? pct(x.v / t * 100) : '—', s: `${usd(x.v)} sin IVA · ${nf(x.n)} productos`}));
     },
     sub: {
-      cli: {i: [['e', 'Evolución', VXF.m], ['t', 'Tabla', VXF.q]], d: [['b', 'Franjas', VXF.b]]},
+      cli: {i: [['e', 'Evolución', VXF.m], ['t', 'Tabla', VXF.q]], d: [['b', 'Franjas', VXF.b], ['mp', 'Mapa de productos', () => VXMAPA()]]},
       hor: {i: [['m', 'Mapa', VXF.hm]], d: [['p', 'Productos', VXF.p], ['d', 'Evolución', VXF.d]]},
-      pro: {i: [['p', 'Pareto', VXF.p7], ['s', 'Venta y margen', VXF.s], ['t', 'Tabla', VXF.t]], d: [['v', 'Más venta', VXF.p]]},
+      pro: {i: [['p', 'Pareto', VXF.p7], ['s', 'Venta y margen', VXF.s], ['t', 'Tabla', VXF.t], ['mp', 'Mapa', () => VXMAPA()]], d: [['v', 'Más venta', VXF.p]]},
       cat: {i: [['h', 'Por hora', VXF.hc]], d: [['c', 'Categorías', VXF.c]]}
     },
     tira: () => '<dl class="fz-ind" id="vx-k" hidden></dl>',
@@ -5024,7 +5023,7 @@ const VN = {
       return [{l: 'Según los archivos', v: usd(F.fin), s: 'inventario resultante al 30 de septiembre'}, {l: 'Contado', v: usd(F.cont), s: 'conteo del 30 de septiembre'}, {l: 'Diferencia de cuadre', v: usd(F.cont - F.fin), s: 'contado menos lo que dejan los archivos'}];
     },
     sub: {
-      exi: {i: [['e', 'Evolución', IXF.e], ['r', 'Rotación rápida', IXF.rr], ['l', 'Rotación lenta', IXF.rl]], d: [['a', 'Por área', IXF.s]]},
+      exi: {i: [['e', 'Evolución', IXF.e], ['r', 'Rotación rápida', IXF.rr], ['l', 'Rotación lenta', IXF.rl]], d: [['a', 'Por área', IXF.s], ['mp', 'Mapa', () => IXMAPA()]]},
       mer: {i: [['e', 'Evolución', IXF.m], ['f', 'Por conteo', IXF.fc], ['c', 'Categorías', IXF.c], ['p', 'Productos', IXF.p]], d: [['t', 'Por tipo', IXF.t]]},
       ras: {i: [['m', 'Movimientos', () => FG.r1(290)], ['x', 'Un producto', IXF.x], ['f', 'Fechas de conteo', () => FG.r3(260)], ['t', 'Tabla', IXF.rt]], d: [['q', 'Cuadre', IXF.q], ['p', 'Puente', () => FG.r2(290)], ['c', 'Composición', () => FG.rc()], ['k', 'Kits', () => FG.r5()]]}
     },
@@ -5044,10 +5043,11 @@ const VN = {
       return [{l: 'Plazo del convenio', v: '30 días', s: 'pago al productor'}, {l: 'Plazo medio de pago del sector', v: nf(F.pmp_med, 0) + ' días', s: 'compañías locales: ' + nf(F.pmp_loc, 0) + ' días'}, {l: 'Días de inventario', v: nf(F.dias_inv, 0) + ' días', s: 'mediana del sector ' + nf(dS, 1) + ' días'}];
     },
     sub: {
-      prov: {i: [['e', 'Evolución', ABF.h], ['p', 'Por proveedor', ABF.pm], ['t', 'Tabla', ABF.t], ['a', 'Agroecológicos', ABF.a]], d: [['t', 'Por tipo', ABF.tipo]]},
+      prov: {i: [['e', 'Evolución', ABF.h], ['p', 'Por proveedor', ABF.pm], ['t', 'Tabla', ABF.t], ['a', 'Agroecológicos', ABF.a]], d: [['t', 'Por tipo', ABF.tipo], ['mp', 'Mapa', () => ABMAPA()]]},
       orig: {i: [['e', 'Evolución', ABF.o]], d: [['o', 'Origen', ABF.oa]]},
       fin: {i: [['p', 'Plazos del sector', ABF.fp], ['c', 'Capital de trabajo', ABF.fc]], d: [['q', 'Quién financia', ABF.fq]]}
-    }
+    },
+    pinta: () => abMapa()
   }
 };
 const secVentas = el => vnSec('ven', el), secInventario = el => vnSec('inv', el), secAbastecimientoVN = el => vnSec('abs', el);
@@ -5441,80 +5441,137 @@ const tmMid = () => tmOsc() ? [62, 64, 50] : [243, 236, 216], tmGris = () => tmO
 const tmMix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
 const tmCol = t => t == null ? {c: tmGris(), dk: tmOsc()} : (c => ({c: `rgb(${c})`, dk: c[0] * .299 + c[1] * .587 + c[2] * .114 < 140}))(t >= 0 ? tmMix(tmMid(), TM_P, Math.min(1, t)) : tmMix(tmMid(), TM_N, Math.min(1, -t)));
 const tmEsc = (lo, mid, hi) => `<div class="tmap-leg"><span>${lo}</span><i style="background:linear-gradient(90deg,rgb(${TM_N}),rgb(${tmMid()}),rgb(${TM_P}))"></i><span>${hi}</span><span>· centro: <em>${mid}</em></span></div>`;
-// grupos (categorías) con sus cuadros dentro; cada cuadro: {n, v, col:{c,dk}, d (detalle), tip}
-// ancho disponible para decidir qué cuadros llevan rótulo; en pantallas angostas el mapa es más alto y agrupa más
-const tmAncho = () => Math.min(1300, Math.max(280, innerWidth - 64)), tmAngosto = () => tmAncho() < 700;
-function tmHTML(grupos, h = 380) {
-  const W = tmAncho(); if (W < 700) h = Math.round(h * 1.35);
+// grupos (categorías) con sus cuadros dentro. Grupo: {n, v, c (categoría, opcional), items}. Cuadro: {n, v, col:{c,dk}, d, tip, id (producto o proveedor), c (categoría)}.
+// W y H: tamaño real del mapa en píxeles, para decidir qué cuadros llevan rótulo; sel: id del cuadro elegido (los demás se atenúan)
+function tmHTML(grupos, W, H, sel, selC) {
   const G = squarify(grupos.filter(g => g.v > 0).sort((a, b) => b.v - a.v), 0, 0, 100, 100);
-  return `<div class="tmap" style="--tmh:${h}px">${G.map(g => {
-    const cab = !!g.n && g.w > 9 && g.h > 12, cs = squarify(g.items.filter(it => it.v > 0).sort((a, b) => b.v - a.v), 0, 0, 100, 100);
-    return `<div class="tmap__g" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%">${cab ? `<div class="tmap__gh" title="${esc(g.n)}">${esc(g.n)}</div>` : ''}<div class="tmap__gi"${cab ? '' : ' style="top:0"'}>${cs.map(c => {
-      const wpx = c.w * g.w / 1e4 * W, hpx = c.h / 100 * (g.h / 100 * h - (cab ? 18 : 0)), lbl = wpx > 64 && hpx > 30;
-      return `<div class="tmap__c${c.col.dk ? ' dk' : ''}" style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%;background:${c.col.c}" title="${esc(c.tip)}">${lbl ? `<b>${esc(c.n)}</b>${hpx > 44 ? `<span>${esc(c.d)}</span>` : ''}` : ''}</div>`; }).join('')}</div></div>`; }).join('')}</div><p class="tmap-det" aria-live="polite">${W < 700 ? 'Toca' : 'Pasa el cursor o haz clic en'} un cuadro para ver su detalle.</p>`;
+  return `<div class="tmap${sel != null || selC != null ? ' tmap--sel' : ''}">${G.map(g => {
+    const cab = !!g.n && g.w * W > 900 && g.h * H > 1500, cs = squarify(g.items.filter(it => it.v > 0).sort((a, b) => b.v - a.v), 0, 0, 100, 100);
+    return `<div class="tmap__g" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%">${cab ? `<div class="tmap__gh"${g.c != null ? ` data-c="${g.c}" role="button" tabindex="0"` : ''} title="${esc(g.n)}${g.c != null ? ' · toca para volver a todas las categorías' : ''}">${esc(g.n)}</div>` : ''}<div class="tmap__gi"${cab ? '' : ' style="top:0"'}>${cs.map(c => {
+      const wpx = c.w * g.w / 1e4 * W, hpx = c.h / 100 * (g.h / 100 * H - (cab ? 18 : 0)), lbl = wpx > 60 && hpx > 28;
+      const da = c.id != null ? ` data-id="${c.id}"` : c.c != null ? ` data-c="${c.c}"` : '';
+      return `<div class="tmap__c${c.col.dk ? ' dk' : ''}${(c.id != null && c.id === sel) || (c.cat && c.c === selC) ? ' on' : ''}"${da} role="button" tabindex="-1" style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%;background:${c.col.c}" title="${esc(c.tip)}">${lbl ? `<b>${esc(c.n)}</b>${hpx > 42 ? `<span>${esc(c.d)}</span>` : ''}` : ''}</div>`; }).join('')}</div></div>`; }).join('')}</div>`;
 }
-// agrupa filas por categoría: los cuadros más pequeños de cada una se juntan en «Otros» para que el mapa se lea
-// colR(resto) da el color de «Otros» con el desempeño conjunto de los productos que agrupa; maxG limita las categorías (el resto va a «Otras categorías»)
-function tmAgrupa(rows, max = 9, colR = null, maxG = 12) {
-  if (tmAngosto()) { max = Math.min(max, 5); maxG = Math.min(maxG, 7); }
-  const m = new Map(); rows.forEach(r => { const g = m.get(r.g) || {n: r.g, v: 0, items: []}; g.v += r.v; g.items.push(r); m.set(r.g, g); });
+// agrupa por categoría: los cuadros pequeños de cada una se juntan en «Otros» (tocarlo abre la categoría) y las categorías pequeñas en «Otras categorías»
+// colR(filas) da el color de un conjunto con su desempeño conjunto
+// W: ancho del mapa en píxeles; cuanto más angosto, menos categorías y productos sueltos
+function tmAgrupa(rows, max, colR, maxG, W) {
+  if (W < 520) { max = Math.min(max, 5); maxG = Math.min(maxG, 7); } else if (W < 820) { max = Math.min(max, 8); maxG = Math.min(maxG, 9); }
+  const gris = () => ({c: tmGris(), dk: tmOsc()}), m = new Map();
+  rows.forEach(r => { const g = m.get(r.g) || {n: r.g, c: r.gc, v: 0, items: []}; g.v += r.v; g.items.push(r); m.set(r.g, g); });
   let G = [...m.values()].sort((a, b) => b.v - a.v);
-  if (G.length > maxG) { const rr = G.slice(maxG - 1); G = [...G.slice(0, maxG - 1), {n: `Otras categorías (${rr.length})`, v: rr.reduce((s, g) => s + g.v, 0), items: rr.map(g => { const cr = colR ? colR(g.items) : null; return {n: g.n, v: g.v, col: cr ? cr.col : {c: tmGris(), dk: tmOsc()}, d: usd(g.v) + (cr ? ' · ' + cr.d : ''), tip: `${g.n} · ${g.items.length} productos · ${usd(g.v)}${cr ? ' · ' + cr.d : ''}`}; })}]; }
-  return G.map(g => { if (g.n.startsWith('Otras categorías')) return g; g.items.sort((a, b) => b.v - a.v); if (g.items.length > max) { const resto = g.items.slice(max - 1), v = resto.reduce((s, r) => s + r.v, 0), cr = colR ? colR(resto) : null;
-    g.items = [...g.items.slice(0, max - 1), {n: `Otros (${resto.length})`, v, col: cr ? cr.col : {c: tmGris(), dk: tmOsc()}, d: usd(v) + (cr ? ' · ' + cr.d : ''), tip: `${resto.length} productos más de ${g.n}: ${usd(v)}${cr ? ' · ' + cr.d : ''}`}]; } return g; });
+  if (G.length > maxG) { const rr = G.slice(maxG - 1);
+    G = [...G.slice(0, maxG - 1), {n: `Otras categorías (${rr.length})`, v: rr.reduce((s, g) => s + g.v, 0), items: rr.map(g => { const cr = colR ? colR(g.items) : null;
+      return {n: g.n, c: g.c, v: g.v, col: cr ? cr.col : gris(), d: usd(g.v) + (cr ? ' · ' + cr.d : ''), tip: `${g.n} · ${g.items.length} ${g.items.length === 1 ? 'elemento' : 'elementos'} · ${usd(g.v)}${cr ? ' · ' + cr.d : ''}${g.c != null ? ' · toca para abrirla' : ''}`}; })}]; }
+  return G.map(g => { if (g.n.startsWith('Otras categorías')) return g; g.items.sort((a, b) => b.v - a.v);
+    if (g.items.length > max) { const resto = g.items.slice(max - 1), v = resto.reduce((s, r) => s + r.v, 0), cr = colR ? colR(resto) : null;
+      g.items = [...g.items.slice(0, max - 1), {n: `Otros (${resto.length})`, c: g.c, v, col: cr ? cr.col : gris(), d: usd(v) + (cr ? ' · ' + cr.d : ''), tip: `${resto.length} más de ${g.n}: ${usd(v)}${cr ? ' · ' + cr.d : ''}${g.c != null ? ' · toca para abrir la categoría' : ''}`}]; }
+    return g; });
 }
+// arma el panel (lectura, mapa, leyenda y detalle) dentro de el, mide el espacio real del mapa y lo dibuja
+function tmPanel(el, grupos, o) {
+  if (!el.querySelector('.tmap-box')) el.innerHTML = `<p class="fg-lec tm-lec"></p><div class="tmap-box"></div><div class="tm-leg"></div><p class="tmap-det" aria-live="polite"></p>`;
+  el.querySelector('.tm-lec').innerHTML = o.lec || ''; el.querySelector('.tm-lec').hidden = !o.lec;
+  el.querySelector('.tm-leg').innerHTML = o.leg || '';
+  el.querySelector('.tmap-det').innerHTML = o.det || '';
+  const box = el.querySelector('.tmap-box'), W = box.clientWidth || el.clientWidth || 600, H = box.clientHeight || 300;
+  box.innerHTML = tmHTML(grupos(W), W, H, o.sel, o.selC);
+  box.onclick = e => { const c = e.target.closest('[data-id],[data-c]'); if (!c || !box.contains(c)) return; if (c.dataset.id != null) o.toca('id', +c.dataset.id); else o.toca('c', +c.dataset.c); };
+  box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('[data-c]'); if (c) { e.preventDefault(); o.toca('c', +c.dataset.c); } } };
+}
+// segundo nivel: los productos de una categoría; el cuadro «Otros» queda sin acción (la categoría ya está abierta)
+const tmProds = (rows, colR, W) => tmAgrupa(rows, W < 520 ? 14 : 60, colR, 1, 1e4).map(g => ({...g, items: g.items.map(it => it.id == null ? {...it, c: null} : it)}));
+// primer nivel del mapa: un cuadro por categoría (tocarlo abre sus productos)
+function tmCats(rows, colR, que) { const m = new Map(); rows.forEach(r => { const o = m.get(r.gc) || {c: r.gc, n: r.g, v: 0, rs: []}; o.v += r.v; o.rs.push(r); m.set(r.gc, o); });
+  return [{n: '', v: 1, items: [...m.values()].map(o => { const cr = colR(o.rs); return {c: o.c, cat: true, n: o.n, v: o.v, col: cr.col, d: `${usd(o.v)} · ${cr.d}`, tip: `${o.n} · ${nf(o.rs.length)} ${que} · ${usd(o.v)} · ${cr.d} · toca para ver sus productos`}; })}]; }
+const tmVacio = (el, t) => { el.innerHTML = `<p class="ficha__vacio tm-vacio">${t}</p>`; };
+const tmAyuda = t => `<span class="tm-ayuda">${t}</span>`;
+
+/* ---- ventas: cada producto por su venta en la selección (periodo y filtros de hora, día o categoría); color por margen o por clase ABC ---- */
 let TM_MODO = 'mg';
-// Ventas: cada producto por su venta; color por margen frente a la meta del sector, o por clase del Pareto ABC
-function tmVentas() {
-  const P = selProd(); if (!P) return '';
-  const meta = qv('I1', 'me') ?? 17, abcC = [tmCol(.9), tmCol(0), tmCol(-.75)];
-  const cM_ = m => tmCol(m == null ? null : (m - meta) / 15), CLN = ['Clase A · 80 % de la venta', 'Clase B · siguiente 15 %', 'Clase C · último 5 %'];
-  // margen: grupos por categoría; Pareto ABC: grupos por clase y, dentro, las categorías que la forman
-  const rows = TM_MODO === 'abc' ? (() => { const m = new Map(); P.idx.forEach(p => { const k = P.cls[p] + '|' + DET.p.c[p], o = m.get(k) || {cl: P.cls[p], cat: DET.cats[DET.p.c[p]], v: 0, n: 0}; o.v += P.V[p] / 100; o.n++; m.set(k, o); });
-      return [...m.values()].map(o => ({g: CLN[o.cl] + ` · ${nf(P.abc[o.cl])} productos`, n: o.cat, v: o.v, col: abcC[o.cl], d: `${usd(o.v)} · ${nf(o.n)} productos`, tip: `${CLN[o.cl]}: ${o.cat} · ${usd(o.v)} · ${nf(o.n)} productos`})); })()
-    : P.idx.map(p => { const r = pRow(P, p); return {g: r.cat || 'Sin categoría', n: r.p, v: r.v, mg: r.mg, col: cM_(r.mgp), d: `${usd(r.v)} · ${pct(r.mgp)}`, tip: `${r.p} (${r.cat}) · venta ${usd(r.v)} · margen ${pct(r.mgp)} · clase ${r.c}`}; });
-  const colR = TM_MODO === 'abc' ? null : rs => { const v = rs.reduce((s, r) => s + r.v, 0), m = v ? rs.reduce((s, r) => s + r.mg, 0) / v * 100 : null; return {col: cM_(m), d: 'margen ' + pct(m)}; };
-  const nav = `<nav class="gb tm-modo" aria-label="Color del mapa">${[['mg', 'Margen'], ['abc', 'Pareto ABC']].map(([k, l]) => `<button type="button" data-m="${k}" aria-pressed="${TM_MODO === k}">${l}</button>`).join('')}</nav>`;
-  const leg = TM_MODO === 'abc' ? `<div class="tmap-cat">${CLN.map((t, j) => `<span><i style="background:${abcC[j].c}"></i>${t}</span>`).join('')}<span>· cada cuadro es una categoría dentro de su clase</span></div>`
-    : tmEsc(pct(meta - 15, 0), `meta ${pct(meta, 0)}`, pct(meta + 15, 0));
-  return FIG(0, TM_MODO === 'abc' ? 'Mapa de categorías por clase ABC' : 'Mapa de productos por venta', `<div id="tm-ven">${tmHTML(TM_MODO === 'abc' ? tmAgrupa(rows, 40, null, 3) : tmAgrupa(rows, 16, colR, 16), 460)}${leg}</div>`, {tools: nav, i: 'Cada cuadro es un producto y su área, su venta en el periodo. Los productos se agrupan por categoría; dentro de cada una, los más pequeños se juntan en «Otros». Pasa el cursor sobre un cuadro para ver su detalle.'});
+const VXMAPA = () => FIG(0, '<span id="vx-tmt">Mapa de productos</span>', '<div class="tmw" id="vx-mapa"></div>',
+  {lec: false, tools: `<nav class="gb tm-modo" id="vx-tmm" aria-label="Color del mapa">${[['mg', 'Margen'], ['abc', 'Pareto ABC']].map(([k, l]) => `<button type="button" data-m="${k}" aria-pressed="${TM_MODO === k}">${l}</button>`).join('')}</nav>`,
+    i: 'Cada cuadro es un producto y su área, su venta en la selección. Sigue el periodo y los filtros del análisis. Primero se ven las categorías: toca una para ver sus productos (y filtrar el análisis por ella) y toca un producto para filtrar todo el análisis por él. El nombre de la categoría, arriba del mapa, vuelve a todas.'});
+function vxMapa(R) {
+  const el = $('vx-mapa'); if (!el) return;
+  const nav = $('vx-tmm'); if (nav && !nav.dataset.on) { nav.dataset.on = 1; nav.onclick = e => { const b = e.target.closest('button[data-m]'); if (!b) return; TM_MODO = b.dataset.m; nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); vxMapa(VXR); }; }
+  const P = selProd(); if (!P) { tmVacio(el, 'Sin datos de productos.'); return; }
+  const f = S.vx, Vv = R ? R.pV : P.V, Cv = R ? R.pC : P.C, Nv = R ? R.pN : P.N, meta = qv('I1', 'me') ?? 17;
+  const ids = []; for (let p = 0; p < Vv.length; p++) if (Vv[p] > 0) ids.push(p); ids.sort((a, b) => Vv[b] - Vv[a]);
+  if (!ids.length) { tmVacio(el, 'Sin ventas con este filtro.'); return; }
+  const tot = ids.reduce((s, p) => s + Vv[p], 0), mgp = p => Vv[p] ? (Vv[p] - Cv[p]) / Vv[p] * 100 : null, cM_ = m => tmCol(m == null ? null : (m - meta) / 15);
+  const colR = rs => { const v = rs.reduce((s, r) => s + r.v, 0), m = v ? rs.reduce((s, r) => s + r.mg, 0) / v * 100 : null; return {col: cM_(m), d: 'margen ' + pct(m)}; };
+  const CLN = ['Clase A · 80 % de la venta', 'Clase B · siguiente 15 %', 'Clase C · último 5 %'], abcC = [tmCol(.9), tmCol(0), tmCol(-.75)];
+  const sel = [f.cel ? celTxt(f.cel) : '', f.cat != null ? DET.cats[f.cat] : ''].filter(Boolean).join(' · ');
+  $('vx-tmt').textContent = (TM_MODO === 'abc' ? 'Categorías por clase ABC' : 'Mapa de productos') + (sel ? ' · ' + sel : '');
+  const grupos = ang => {
+    if (TM_MODO === 'abc') { const m = new Map(); ids.forEach(p => { const c = DET.p.c[p], k = P.cls[p] + '|' + c, o = m.get(k) || {cl: P.cls[p], c, v: 0, n: 0}; o.v += Vv[p] / 100; o.n++; m.set(k, o); });
+      return tmAgrupa([...m.values()].filter(o => o.cl >= 0).map(o => ({g: CLN[o.cl], n: DET.cats[o.c], c: o.c, v: o.v, col: abcC[o.cl], d: `${usd(o.v)} · ${nf(o.n)} productos`, tip: `${CLN[o.cl]}: ${DET.cats[o.c]} · ${usd(o.v)} · ${nf(o.n)} productos · toca para ver solo esta categoría`})), 40, null, 3, 1e4); }
+    const rows = ids.map(p => { const n = DET.p.n[p] || '—', m = mgp(p); return {g: DET.cats[DET.p.c[p]] || 'Sin categoría', gc: DET.p.c[p], id: p, n, v: Vv[p] / 100, mg: (Vv[p] - Cv[p]) / 100, col: cM_(m), d: `${usd(Vv[p] / 100)} · ${pct(m)}`, tip: `${n} · venta ${usd(Vv[p] / 100)} · margen ${pct(m)} · clase ${CL[P.cls[p]] || '—'}`}; });
+    return f.cat != null ? tmProds(rows, colR, ang) : tmCats(rows, colR, 'productos'); };
+  // lectura de la selección
+  let lec;
+  if (TM_MODO === 'abc') { const a = ids.filter(p => P.cls[p] === 0).length, c = ids.filter(p => P.cls[p] === 2); lec = `<b>${nf(a)} de ${nf(ids.length)} productos</b> de la selección son de clase A (el 80 % de la venta del periodo); los ${nf(c.length)} de clase C suman ${pct(c.reduce((s, p) => s + Vv[p], 0) / tot * 100)} de esta venta y son candidatos a salir del surtido o a pedirse bajo demanda.`; }
+  else { let b = 0; ids.forEach(p => { if (mgp(p) < meta) b += Vv[p]; }); lec = `<b>${pct(b / tot * 100, 0)} de la venta${sel ? ' de la selección' : ''}</b> sale de productos con margen bajo la meta de ${pct(meta, 0)}; los cuadros terracota grandes son los primeros candidatos para revisar precio o costo.`; }
+  // detalle del producto elegido, con sus datos de venta y, si ya se cargó, de inventario
+  let det = tmAyuda(f.cat != null ? 'Toca un producto para filtrar todo el análisis por él; toca el nombre de la categoría para volver a todas.' : 'Toca una categoría para ver sus productos y filtrar el análisis por ella.');
+  if (f.prod != null) { const p = f.prod, rk = ids.indexOf(p), inv = tmInvDe(p);
+    det = Vv[p] > 0 ? `<b>${esc(DET.p.n[p])}</b> · ${esc(DET.cats[DET.p.c[p]])} · venta ${usd(Vv[p] / 100)} (${pct(Vv[p] / tot * 100, 2)} de la selección, puesto ${nf(rk + 1)} de ${nf(ids.length)}) · margen ${pct(mgp(p))} · clase ${CL[P.cls[p]] || '—'} · ${nf(Nv[p])} transacciones${inv ? ` · existencia promedio ${usd(inv.e)}, ${inv.d ? nf(inv.d, 0) + ' días de inventario' : 'sin costo vendido'}` : ''}. ${tmAyuda('Tócalo otra vez para quitar el filtro.')}`
+      : `<b>${esc(DET.p.n[p])}</b> no tiene venta en esta selección. ${tmAyuda('Toca el filtro del producto arriba para quitarlo.')}`; }
+  const leg = TM_MODO === 'abc' ? `<div class="tmap-cat">${CLN.map((t, j) => `<span><i style="background:${abcC[j].c}"></i>${t}</span>`).join('')}</div>` : tmEsc(pct(meta - 15, 0), `meta ${pct(meta, 0)}`, pct(meta + 15, 0));
+  tmPanel(el, grupos, {lec, leg, det, sel: f.prod, selC: f.prod != null ? DET.p.c[f.prod] : null, toca: (k, v) => { if (k === 'id') return vxSet('prod', v); if (f.cat === v) S.vx.prod = null; vxSet('cat', v); }});   // volver a todas las categorías quita también el producto
 }
-function tmModo(k) { TM_MODO = k; const f = $('tm-ven'); if (!f) return; const fg = f.closest('figure'); fg.outerHTML = tmVentas(); }
-// Inventario: cada producto por su existencia promedio (conteos de abril y septiembre); color por días de inventario frente a los del sector.
-// El detalle por producto llega aparte (api/inventario): el mapa se dibuja cuando está, con los filtros del análisis de inventario.
+// existencia y días de inventario de un producto (solo si el detalle de inventario ya se cargó)
+function tmInvDe(p) { if (!IV || p == null) return null; const k4 = IV.K[p * 3 + 1], k9 = IV.K[p * 3 + 2], cv = IV.CV5[p]; if (!k4 && !k9) return null; const e = (k4 + k9) / 200, cva = cv * 12 / 5 / 100; return {e, d: cva > 0 ? 365 * e / cva : null, k4: k4 / 100, k9: k9 / 100}; }
+
+/* ---- inventario: cada producto por su existencia promedio; color por días de inventario frente al sector; sigue los filtros del análisis ---- */
 const tmDiasCol = (d, ref) => tmCol(d ? Math.max(-1, Math.min(1, -Math.log(d / ref) / Math.log(6))) : -1);
-function tmInventario() {
-  const ref = 365 / (qv('I13', 'me') || 7.9);
-  setTimeout(() => cargaIV().then(tmInvLlena).catch(() => { const el = $('tm-inv'); if (el) el.innerHTML = '<p class="ficha__vacio">No se pudo cargar el detalle de inventario.</p>'; }), 0);
-  return FIG(0, 'Mapa del inventario por producto', `<p class="fg-lec" id="tm-inv-lec"></p><div id="tm-inv"><div class="tmap" style="--tmh:400px"></div></div>`
-    + tmEsc(`${nf(ref * 6, 0)} días o sin venta`, `${nf(ref, 0)} días (mediana del sector)`, `${nf(ref / 6, 0)} días`) + '<p class="fg-src">Fuente: conteos físicos de abril y septiembre valorados al costo y costo vendido de mayo a septiembre; días = 365 × existencia promedio / costo vendido al año.</p>',
-    {lec: false, i: 'Cada cuadro es un producto y su área, el valor promedio en existencia entre los conteos de abril y septiembre. Verde: se vende rápido; terracota: dinero inmovilizado. Sigue los filtros del análisis de inventario.'});
-}
-function tmInvLlena() {
-  const el = $('tm-inv'); if (!el || !IV) return;
-  const ref = 365 / (qv('I13', 'me') || 7.9), R = ixCalc();
-  const rows = R.Pr.map(x => { const inv = (x.k4 + x.k9) / 200, cva = x.cv5 * 12 / 5 / 100, d = inv > 0 && cva > 0 ? 365 * inv / cva : null, n = DET.p.n[x.p] || '—';
-    return {g: DET.cats[DET.p.c[x.p]] || 'Sin categoría', n, v: inv, cv: cva, col: tmDiasCol(d, ref), d: `${usd(inv)} · ${d ? nf(d, 0) + ' días' : 'sin venta'}`, tip: `${n} · existencia promedio ${usd(inv)} · ${d ? nf(d, 0) + ' días de inventario' : 'sin venta de mayo a septiembre'}`}; }).filter(r => r.v >= 1);
+const IXMAPA = () => FIG(0, '<span id="ix-tmt">Mapa del inventario</span>', '<div class="tmw" id="ix-mapa"></div>',
+  {lec: false, i: 'Cada cuadro es un producto y su área, el valor promedio en existencia entre los conteos del 30 de abril y del 30 de septiembre. Verde: se vende rápido; terracota: dinero inmovilizado. Sigue los filtros del análisis: toca una categoría para ver sus productos y un producto para filtrar todo el análisis por él.'});
+function ixMapa(R) {
+  const el = $('ix-mapa'); if (!el) return;
+  if (!R) { tmVacio(el, 'Cargando el detalle de inventario…'); return; }
+  const f = S.ix, ref = 365 / (qv('I13', 'me') || 7.9), P = selProd();
+  const rows = R.Pr.map(x => { const e = (x.k4 + x.k9) / 200, cva = x.cv5 * 12 / 5 / 100, d = e > 0 && cva > 0 ? 365 * e / cva : null, n = DET.p.n[x.p] || '—';
+    return {g: DET.cats[DET.p.c[x.p]] || 'Sin categoría', gc: DET.p.c[x.p], id: x.p, n, v: e, cv: cva, col: tmDiasCol(d, ref), d: `${usd(e)} · ${d ? nf(d, 0) + ' días' : 'sin venta'}`, tip: `${n} · existencia promedio ${usd(e)} · ${d ? nf(d, 0) + ' días de inventario' : 'sin venta de mayo a septiembre'}`}; }).filter(r => r.v >= 1);
+  if (!rows.length) { tmVacio(el, 'Sin existencia con estos filtros.'); return; }
   const colR = rs => { const v = rs.reduce((s, r) => s + r.v, 0), cv = rs.reduce((s, r) => s + r.cv, 0), d = cv ? 365 * v / cv : null; return {col: tmDiasCol(d, ref), d: d ? nf(d, 0) + ' días' : 'sin venta'}; };
-  el.innerHTML = tmHTML(tmAgrupa(rows, 12, colR, 14), 400);
-  const t = rows.reduce((s, r) => s + r.v, 0), l = rows.filter(r => !r.cv || 365 * r.v / r.cv > ref * 2).reduce((s, r) => s + r.v, 0), lec = $('tm-inv-lec');
-  if (lec && t) lec.innerHTML = `<b>${pct(l / t * 100, 0)} del valor en existencia</b> (${usd(l)} de ${usd(t)}) está en productos que tardan más del doble que el sector en venderse (más de ${nf(ref * 2, 0)} días) o que no se vendieron.`;
+  const t = rows.reduce((s, r) => s + r.v, 0), l = rows.filter(r => !r.cv || 365 * r.v / r.cv > ref * 2).reduce((s, r) => s + r.v, 0);
+  const lec = `<b>${pct(l / t * 100, 0)} del valor en existencia</b> (${usd(l)} de ${usd(t)}) está en productos que tardan más del doble que el sector en venderse (más de ${nf(ref * 2, 0)} días) o que no se vendieron.`;
+  let det = tmAyuda(f.cat != null ? 'Toca un producto para filtrar todo el análisis por él; toca el nombre de la categoría para volver a todas.' : 'Toca una categoría para ver sus productos y filtrar el análisis por ella.');
+  if (f.prod != null) { const p = f.prod, x = R.Pr.find(y => y.p === p), inv = tmInvDe(p), mg = P && P.V[p] ? (P.V[p] - P.C[p]) / P.V[p] * 100 : null;
+    det = `<b>${esc(DET.p.n[p])}</b> · ${esc(DET.cats[DET.p.c[p]])}${inv ? ` · existencia ${usd(inv.k4)} al 30 de abril y ${usd(inv.k9)} al 30 de septiembre · ${inv.d ? nf(inv.d, 0) + ' días de inventario' : 'sin costo vendido de mayo a septiembre'}` : ''}${x && Math.abs(x.perd) >= 50 ? ` · ${x.perd > 0 ? 'pérdida' : 'sobrante'} neto ${usd(Math.abs(x.perd) / 100)}` : ''}${P && P.V[p] ? ` · venta ${usd(P.V[p] / 100)} con margen ${pct(mg)}` : ''}. ${tmAyuda('Tócalo otra vez para quitar el filtro.')}`; }
+  $('ix-tmt').textContent = 'Mapa del inventario' + (f.cat != null ? ' · ' + DET.cats[f.cat] : '');
+  tmPanel(el, ang => f.cat != null ? tmProds(rows, colR, ang) : tmCats(rows, colR, 'productos con existencia'),
+    {lec, det, sel: f.prod, selC: f.prod != null ? DET.p.c[f.prod] : null, leg: tmEsc(`${nf(ref * 6, 0)} días o sin venta`, `${nf(ref, 0)} días (mediana del sector)`, `${nf(ref / 6, 0)} días`), toca: (k, v) => { if (k === 'id') return ixSet('prod', v); if (f.cat === v) S.ix.prod = null; ixSet('cat', v); }});
 }
-// Abastecimiento: cada proveedor por sus entradas; color por tipo de proveedor
-function tmProveedores() {
-  const P = selProv(), tipos = [...new Set(P.rows.map(r => r.tipo || 'Sin determinar'))], pal = ['#3d5a2a', '#7a8f2e', '#b9c27a', '#c0583a', '#8e8e93', '#d9a441'];
-  const cT = t => ({c: pal[tipos.indexOf(t) % pal.length], dk: tipos.indexOf(t) < 2 || tipos.indexOf(t) === 3});
-  const top = P.rows.filter(r => r.usd > 0).slice(0, 45), resto = P.rows.filter(r => r.usd > 0).slice(45), vr = resto.reduce((s, r) => s + r.usd, 0);
-  const items = top.map(r => ({n: r.p, v: r.usd, col: cT(r.tipo || 'Sin determinar'), d: `${usd(r.usd)} · ${pct(r.pct)}`, tip: `${r.p} (${r.tipo || 'sin tipo'}) · ${usd(r.usd)} · ${pct(r.pct)} de las entradas`}));
-  if (resto.length) items.push({n: `Resto (${resto.length})`, v: vr, col: {c: tmGris(), dk: tmOsc()}, d: usd(vr), tip: `${resto.length} proveedores más: ${usd(vr)}`});
-  return FIG(0, 'Mapa de proveedores por entradas', tmHTML([{n: '', v: 1, items}], 360)
-    + `<div class="tmap-cat">${tipos.map(t => `<span><i style="background:${cT(t).c}"></i>${esc(t)}</span>`).join('')}</div>`,
-    {i: 'Cada cuadro es un proveedor y su área, sus entradas al costo en el periodo (compras netas y transferencias del centro de acopio como un solo proveedor).'});
+
+/* ---- abastecimiento: cada proveedor por sus entradas; color por tipo; tocar uno muestra su evolución y lo que entrega ---- */
+let AB_SEL = null;
+const ABMAPA = () => FIG(0, 'Mapa de proveedores por entradas', '<div class="tmw" id="ab-mapa"></div>',
+  {lec: false, i: 'Cada cuadro es un proveedor y su área, sus entradas al costo en el periodo (compras netas y transferencias del centro de acopio como un solo proveedor). Toca un proveedor para ver su evolución mensual y los productos que entrega.'});
+function abMapa() {
+  const el = $('ab-mapa'); if (!el) return;
+  const P = selProv(); if (!P || !P.rows.length) { tmVacio(el, 'Sin entradas en el periodo.'); return; }
+  const tipos = [...new Set(P.rows.map(r => r.tipo || 'Sin determinar'))], pal = ['#3d5a2a', '#7a8f2e', '#b9c27a', '#c0583a', '#8e8e93', '#d9a441'];
+  const cT = t => { const j = tipos.indexOf(t); return {c: pal[j % pal.length], dk: j < 2 || j === 3}; };
+  const pos = P.rows.filter(r => r.usd > 0);
+  const grupos = ang => { const n = ang < 520 ? 18 : ang < 820 ? 30 : 45, top = pos.slice(0, n), resto = pos.slice(n), vr = resto.reduce((s, r) => s + r.usd, 0);
+    const items = top.map(r => ({id: r.r, n: r.p, v: r.usd, col: cT(r.tipo || 'Sin determinar'), d: `${usd(r.usd)} · ${pct(r.pct)}`, tip: `${r.p} (${r.tipo || 'sin tipo'}) · ${usd(r.usd)} · ${pct(r.pct)} de las entradas`}));
+    if (resto.length) items.push({n: `Resto (${resto.length})`, v: vr, col: {c: tmGris(), dk: tmOsc()}, d: usd(vr), tip: `${resto.length} proveedores más: ${usd(vr)}`});
+    return [{n: '', v: 1, items}]; };
+  const r0 = P.rows[0], lec = `<b>${esc(r0.p)}</b> ocupa ${pct(r0.pct)} del mapa y los cinco primeros, ${pct(P.top5)}: así se ve la concentración que mide el HHI.`;
+  let det = tmAyuda('Toca un proveedor para ver su evolución mensual y los productos que entrega.');
+  const x = AB_SEL != null && P.rows.find(r => r.r === AB_SEL);
+  if (x) { const ser = provMes([x.r]).out[0], ii = PER.map(ix), vals = ii.map(i => ser[i]), Pp = selProd(), prods = new Map();
+    for (let i = 0; i < DET.pp.length; i += 3) if (DET.pp[i] === x.r && (DET.pp[i + 2] & dMask())) prods.set(DET.pp[i + 1], Pp ? Pp.V[DET.pp[i + 1]] : 0);
+    const top = [...prods].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([p]) => DET.p.n[p]).filter(Boolean);
+    det = `<b>${esc(x.p)}</b> · ${esc(x.tipo || 'sin tipo')} · ${usd(x.usd)} (${pct(x.pct)} de las entradas, puesto ${nf(P.rows.indexOf(x) + 1)} de ${nf(P.n)}) · ${nf(x.fact)} facturas en ${nf(x.meses)} ${x.meses === 1 ? 'mes' : 'meses'} · ${nf(x.prod)} productos${top.length ? `: ${top.map(esc).join(', ')}${x.prod > top.length ? '…' : ''}` : ''}
+      <span class="tm-serie">${vals.filter(v => v).length > 1 ? spark(vals, null) : ''}<small>${ii.map((i, j) => `${lbl(D.meses[i])} ${usd(vals[j])}`).join(' · ')}</small></span> ${tmAyuda('Tócalo otra vez para quitar la selección.')}`; }
+  tmPanel(el, grupos, {lec, det, sel: AB_SEL, leg: `<div class="tmap-cat">${tipos.map(t => `<span><i style="background:${cT(t).c}"></i>${esc(t)}</span>`).join('')}</div>`, toca: (k, v) => { if (k !== 'id') return; AB_SEL = AB_SEL === v ? null : v; abMapa(); }});
 }
-const TMAP = {ven: tmVentas, inv: tmInventario, abs: tmProveedores};
-// tocar un cuadro escribe su detalle bajo el mapa (en pantallas táctiles no hay cursor para el texto emergente)
-document.addEventListener('click', e => { const c = e.target.closest('.tmap__c'); if (!c) return; const m = c.closest('.tmap'); m.querySelectorAll('.tmap__c.on').forEach(x => x.classList.remove('on')); c.classList.add('on'); const d = m.nextElementSibling; if (d && d.classList.contains('tmap-det')) d.textContent = c.title; });
-document.addEventListener('click', e => { const b = e.target.closest('.tm-modo button'); if (b) { e.stopPropagation(); tmModo(b.dataset.m); } }, true);
+// al cambiar el tamaño de la ventana, los mapas a la vista se vuelven a medir
+let TMR = 0; addEventListener('resize', () => { clearTimeout(TMR); TMR = setTimeout(() => { if ($('vx-mapa')) vxMapa(VXR); if ($('ix-mapa') && IV) ixMapa(ixCalc()); if ($('ab-mapa')) abMapa(); }, 200); });
 const SECB = {res: secResumen, fin: secFinanzas, ven: secVentas, inv: secInventario, abs: secAbastecimientoVN, sec: secSector, mc: secMC, mapa: secMapa};
 // filtros de las secciones enlazadas que viajan en el enlace de la vista
 const FXS = {ven: {on: () => vxOn(), cod: () => vxCod(), de: x => { S.vx = vxDeCod(x); }}, inv: {on: () => ixOn(), cod: () => ixCod(), de: x => { S.ix = ixDeCod(x); }}};
@@ -5524,8 +5581,6 @@ const perEtiq = () => { const ys = [...new Set(PER.map(k => k.slice(0, 4)))]; re
 function renderHead() {
   const per = perEtiq();
   $('b-fechas-tip').textContent = 'Fechas · ' + per; $('b-fechas').setAttribute('aria-label', 'Fechas: ' + per);
-  $('perchip-t').textContent = per;
-  $('perchip-n').textContent = S.mes === 'acum' ? (PER.length === 1 ? '1 mes' : PER.length + ' meses') : 'mes';
 }
 
 /* ---------- menús emergentes de vidrio: se abren con un recorte que baja y un pequeño rebote ---------- */
