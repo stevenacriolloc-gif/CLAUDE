@@ -1530,6 +1530,16 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* diagramas circulares sólidos (fuera del Resumen): sectores y arcos redondeados */
+.an-p{fill:var(--c);stroke:var(--c);stroke-linejoin:round;transform-box:view-box;transform-origin:100px 100px;animation:anPq .6s var(--spring) both;animation-delay:var(--d,0ms)}
+.an-t{fill:none;stroke:var(--c);opacity:.14}
+.an-a{fill:none;stroke:var(--c);stroke-linecap:round;animation:anArc .9s var(--ease) both;animation-delay:var(--d,0ms)}
+.an-s:has(.an-p){max-width:280px}
+.fg.xl .an-s:has(.an-p){max-width:400px}
+@keyframes anPq{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes anArc{from{stroke-dashoffset:var(--L)}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.an-p,.an-a{animation:none}}
+
 /* tarjetas del menú de cada sección: relleno de color sólido; tarjetas de detalle: solo datos, en blanco y sin etiqueta de estado */
 .fz-menu .kx-i{background:color-mix(in srgb,var(--accent) 17%,var(--card-bg));border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
 .fz-menu .kx-i:hover{background:color-mix(in srgb,var(--accent) 26%,var(--card-bg))}
@@ -4595,7 +4605,7 @@ function areaHTML(k) {
     const rows = fr.map((x, j) => ({f: x.f, usd: x.usd, pv: x.pv, pt: x.pt, tk: x.tk, p: tp(j), _b: j}));
     const d = dt({cols: [{k: 'f', l: 'Franja', b: true}, {k: 'usd', l: 'Ventas con IVA', t: 'usd'}, {k: 'pv', l: '% de la venta', t: 'pct', heat: 1}, {k: 'pt', l: '% de las órdenes', t: 'pct'}, {k: 'tk', l: 'Ticket', t: 'usd', d: 2}, {k: 'p', l: 'Más vendido'}],
       rows, search: false, foot: {usd: 'sum', pv: 'sum', pt: 'sum', tk: () => h.total.tk}, footL: 'Total', mark: r => r._b === b, click: r => { S.arB = r._b; renderPanel(); }, name: 'franjas_horarias'});
-    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b}),
+    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b, puntos: true}),
         {i: 'Cada anillo completo es la venta del día. Toca una franja, aquí o en la tabla, para ver sus productos más vendidos.'})
       + FIG(0, `Productos más vendidos · ${B.f}`, dt({cols: [{k: 'p', l: 'Producto', b: true}, {k: 'v', l: 'Ventas sin IVA', t: 'usd'}, {k: 'pct', l: '% de la franja', t: 'pct', heat: 1}],
         rows: B.p, search: false, foot: {v: 'sum', pct: 'sum'}, footL: `Los ${B.p.length} primeros`, name: 'productos_por_franja'}),
@@ -4609,9 +4619,9 @@ function areaHTML(k) {
   const t5 = P.rows.slice(0, 5), may = P.rows[0];
   const d = dt({cols: [{k: 'p', l: 'Proveedor', sub: 'tt'}, {k: 'usd', l: 'Entradas', t: 'usd'}, {k: 'pct', l: '% de las entradas', t: 'pct', heat: 1}, {k: 'prod', l: 'Productos', t: 'num'}, {k: 'meses', l: 'Meses con entregas', t: 'num'}],
     rows: P.rows.slice(0, 10), search: false, foot: {usd: 'sum', pct: 'sum'}, footL: 'Diez principales', name: 'proveedores_principales'});
-  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas']),
+  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas'], {puntos: true}),
       {i: 'Cada anillo completo es el total de entradas del periodo (compras y transferencias); la parte encendida es lo que aporta ese proveedor.'})
-    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas']),
+    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas'], {puntos: true}),
       {i: 'Peso de cada tipo de proveedor en las entradas del periodo.'});
   return arFicha({k: 'Abastecimiento · ' + selL(), t: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas',
     s: `Los cinco principales reúnen el ${pct(P.top5)} de las entradas de ${nf(P.n)} proveedores; el mayor, ${esc(may.p)}, aporta el ${pct(P.top1)}. Los diez principales llegan al ${pct(P.top10)}, el índice de concentración es ${nf(P.hhi, 0)} y el ${pct(P.agro.pct)} viene de productores agroecológicos.`,
@@ -4725,10 +4735,33 @@ function fzOss(h = 260) {
 }
 /* anillos concéntricos al estilo de Actividad de iOS: cada anillo es la parte de un total (una vuelta completa).
    filas: [{n, f (fracción 0 a 1), t (valor), d (detalle), c (color)}]; cab: [cifra, texto] destacados sobre la leyenda */
+// sector de anillo con esquinas redondeadas: se dibuja el sector reducido en cr y se le pone un trazo de 2·cr con uniones redondas del mismo color
+function anSector(r0, r1, a0, a1, gap, cr) {
+  const P = (r, a) => `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`, R = r1 - cr, Ri = r0 + cr, m = (a0 + a1) / 2;
+  let o0 = a0 + (gap / 2 + cr) / R, o1 = a1 - (gap / 2 + cr) / R, i0 = a0 + (gap / 2 + cr) / Ri, i1 = a1 - (gap / 2 + cr) / Ri;
+  if (o1 < o0) o0 = o1 = m; if (i1 < i0) i0 = i1 = m;
+  const lo = o1 - o0 > Math.PI ? 1 : 0, li = i1 - i0 > Math.PI ? 1 : 0;
+  return `M${P(R, o0)} A${R} ${R} 0 ${lo} 1 ${P(R, o1)} L${P(Ri, i1)} A${Ri} ${Ri} 0 ${li} 0 ${P(Ri, i0)} Z`;
+}
+// queso sólido: las partes de un total, como sectores redondeados con una separación fina
+function anQueso(filas) {
+  const tot = filas.reduce((a, x) => a + Math.max(0, x.f || 0), 0) || 1, cr = 5, gap = 3.2; let a = -Math.PI / 2;
+  return filas.map((x, j) => { const f = Math.max(0, x.f || 0) / tot, a0 = a, a1 = a + f * 2 * Math.PI; a = a1;
+    const d = f >= .999 ? 'M100 4 A96 96 0 1 1 99.99 4 Z' : f > 0 ? anSector(24, 96, a0, a1, gap, cr) : '';
+    return `<g class="an-g" data-k="${j}" style="--c:${x.c}">${d ? `<path class="an-p" d="${d}" stroke-width="${2 * cr}" style="--d:${j * 70}ms"/>` : ''}</g>`; }).join('');
+}
+// arcos sólidos concéntricos: cada fila es una fracción propia (no suman un total), con su pista tenue y extremos redondeados
+function anArcos(filas) {
+  const N = filas.length, g = 4, w = Math.min(20, (80 - (N - 1) * g) / N);
+  return filas.map((x, j) => { const r = 96 - w / 2 - j * (w + g), f = Math.max(-1, Math.min(1, x.f || 0)), C = 2 * Math.PI * r, L = Math.abs(f) * C;
+    return `<g class="an-g" data-k="${j}" style="--c:${x.c}"><circle class="an-t" cx="100" cy="100" r="${r.toFixed(2)}" stroke-width="${w.toFixed(2)}"/>${L > .5 ? `<circle class="an-a" cx="100" cy="100" r="${r.toFixed(2)}" stroke-width="${w.toFixed(2)}" transform="rotate(-90 100 100)${f < 0 ? ' scale(1 -1) translate(0 -200)' : ''}" style="stroke-dasharray:${Math.max(.01, L - .01).toFixed(2)} ${C.toFixed(2)};--L:${L.toFixed(2)};--d:${j * 70}ms"/>` : ''}</g>`; }).join('');
+}
 function anillos(filas, cab, o = {}) {
   const N = filas.length, g = 3.5, w = Math.min(22, (82 - (N - 1) * g) / N), sel = o.btn ? filas.findIndex(x => x.id === o.on) : -1, rd = Math.min(w * .36, 5.2);
+  // fuera del Resumen los diagramas son sólidos: queso si las filas son partes de un total; arcos concéntricos si son fracciones independientes
+  const fs = filas.map(x => x.f || 0), suma = fs.reduce((a, b) => a + b, 0), entero = fs.every(f => f >= 0) && suma > .97 && suma < 1.03;
   let q = 0;
-  const ar = filas.map((x, j) => { const r = 96 - w / 2 - j * (w + g), n = Math.max(8, Math.round(2 * Math.PI * r / (rd * 3.1))), f = x.f || 0, on = f ? Math.max(1, Math.round(Math.min(1, Math.abs(f)) * n)) : 0, sg = f < 0 ? -1 : 1;
+  const ar = !o.puntos ? (entero ? anQueso(filas) : anArcos(filas)) : filas.map((x, j) => { const r = 96 - w / 2 - j * (w + g), n = Math.max(8, Math.round(2 * Math.PI * r / (rd * 3.1))), f = x.f || 0, on = f ? Math.max(1, Math.round(Math.min(1, Math.abs(f)) * n)) : 0, sg = f < 0 ? -1 : 1;
     let p = ''; for (let i = 0; i < n; i++) { const t = (-90 + sg * i * 360 / n) * Math.PI / 180, l = i < on;
       p += `<circle class="an-d${l ? ' on' : ''}" cx="${(100 + r * Math.cos(t)).toFixed(1)}" cy="${(100 + r * Math.sin(t)).toFixed(1)}" r="${(l ? rd : rd * .55).toFixed(1)}"${l ? ` style="--d:${(q++) * 14}ms"` : ''}/>`; }
     return `<g class="an-g" data-k="${j}" style="--c:${x.c}">${p}</g>`; }).join('');
