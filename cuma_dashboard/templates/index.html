@@ -909,6 +909,7 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .dt-more{display:block;margin:12px auto 0;font-weight:600;color:var(--ink-strong)}
 .tgx{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font:600 10.5px var(--font);white-space:nowrap;background:var(--glass-flat);color:var(--ink)}
 .tgx.full{background:var(--accent-soft);color:var(--accent)}
+.tgx.bad{background:color-mix(in srgb,var(--sem-bad) 16%,transparent);color:color-mix(in srgb,var(--sem-bad) 75%,var(--ink-strong))}
 .tgx.part{background:color-mix(in srgb,var(--warn) 16%,transparent);color:color-mix(in srgb,var(--warn) 45%,var(--ink-strong))}
 .tgx.none{color:var(--muted)}
 .tgx.agro{background:color-mix(in srgb,var(--c2) 22%,transparent);color:color-mix(in srgb,var(--c2) 45%,var(--ink-strong))}
@@ -1530,6 +1531,25 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* ficha como ventana flotante centrada (ya no es un panel pegado al borde derecho de arriba abajo) */
+.drawer{inset:0;margin:auto;width:min(1120px,calc(100vw - 48px));height:fit-content;max-height:calc(100dvh - 48px);border:1px solid var(--line);border-radius:14px;background:var(--card-bg);box-shadow:0 24px 70px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.08)}
+.drawer::backdrop{background:color-mix(in srgb,var(--ink-strong) 34%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.drawer .side{padding:22px 26px 26px}
+.drawer__x{position:sticky;top:12px;float:right;margin:12px 12px -56px 0}
+.drawer .ficha{border:0;background:none;padding:0;box-shadow:none}
+.drawer .ficha__d{position:static}
+@media (max-width:760px){.drawer{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:12px}.drawer .side{padding:14px 12px 18px}.drawer__x{top:8px;margin:8px 8px -52px 0}}
+
+/* diagramas circulares sólidos (fuera del Resumen): sectores y arcos redondeados */
+.an-p{fill:var(--c);stroke:var(--c);stroke-linejoin:round;transform-box:view-box;transform-origin:100px 100px;animation:anPq .6s var(--spring) both;animation-delay:var(--d,0ms)}
+.an-t{fill:none;stroke:var(--c);opacity:.14}
+.an-a{fill:none;stroke:var(--c);stroke-linecap:round;animation:anArc .9s var(--ease) both;animation-delay:var(--d,0ms)}
+.an-s:has(.an-p){max-width:280px}
+.fg.xl .an-s:has(.an-p){max-width:400px}
+@keyframes anPq{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes anArc{from{stroke-dashoffset:var(--L)}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.an-p,.an-a{animation:none}}
+
 /* tarjetas del menú de cada sección: relleno de color sólido; tarjetas de detalle: solo datos, en blanco y sin etiqueta de estado */
 .fz-menu .kx-i{background:color-mix(in srgb,var(--accent) 17%,var(--card-bg));border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
 .fz-menu .kx-i:hover{background:color-mix(in srgb,var(--accent) 26%,var(--card-bg))}
@@ -2066,20 +2086,20 @@ function pick(id) {
   S.sel = id; S.area = null;
   if (DRW.open) { swap($('pin'), renderPanel); DRW.scrollTo({top: 0, behavior: reduce() ? 'auto' : 'smooth'}); return; }
   renderPanel(); DRW.showModal(); DRW.scrollTop = 0;
-  if (!reduce()) DRW.animate([{transform: 'translateX(56px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 480, easing: 'cubic-bezier(.32,.72,0,1)'});
+  if (!reduce()) DRW.animate([{transform: 'translateY(18px) scale(.97)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 420, easing: 'cubic-bezier(.32,.72,0,1)'});
 }
 // ficha de un área del resumen (franjas horarias o proveedores): se abre en el mismo panel que la de un indicador
 function pickArea(k) {
   S.sel = null; S.area = k; S.arB = null;
   if (DRW.open) { swap($('pin'), renderPanel); DRW.scrollTo({top: 0, behavior: reduce() ? 'auto' : 'smooth'}); return; }
   renderPanel(); DRW.showModal(); DRW.scrollTop = 0;
-  if (!reduce()) DRW.animate([{transform: 'translateX(56px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 480, easing: 'cubic-bezier(.32,.72,0,1)'});
+  if (!reduce()) DRW.animate([{transform: 'translateY(18px) scale(.97)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 420, easing: 'cubic-bezier(.32,.72,0,1)'});
 }
 function cierraFicha() {
   if (!DRW.open) { S.sel = null; S.area = null; syncHash(); return; }
   if (reduce()) { DRW.close(); return; }
   if (DRW._saliendo) return; DRW._saliendo = true;
-  DRW.animate([{transform: 'none', opacity: 1}, {transform: 'translateX(56px)', opacity: 0}], {duration: 240, easing: 'cubic-bezier(.55,.085,.68,.53)', fill: 'forwards'})
+  DRW.animate([{transform: 'none', opacity: 1}, {transform: 'translateY(12px) scale(.98)', opacity: 0}], {duration: 200, easing: 'cubic-bezier(.55,.085,.68,.53)', fill: 'forwards'})
     .onfinish = a => { DRW.close(); DRW.getAnimations().forEach(x => x.cancel()); DRW._saliendo = false; };
 }
 DRW.addEventListener('cancel', e => { e.preventDefault(); cierraFicha(); });
@@ -2239,7 +2259,7 @@ const fmtC = (c, v) => v == null || (typeof v === 'number' && !isFinite(v)) ? '�
 function dtBuild(el) {
   const st = DTS[el.dataset.dt], o = st.o, rows = o.rows;
   const flt = (o.filters || []).map(k => { const cnt = new Map(); rows.forEach(r => { const v = r[k]; if (v != null && v !== '' && v !== '—') cnt.set(v, (cnt.get(v) || 0) + 1); }); return [k, [...cnt].sort((a, b) => b[1] - a[1]).map(x => x[0])]; }).filter(x => x[1].length > 1);
-  const FL = {cat: 'Categoría', tipo: 'Tipo', c: 'Clase', mec: 'Mecanismo', grp: 'Grupo', g_: 'Grupo', base: 'Base', e: 'Dato', fam: 'Familia', nivel: 'Nivel', real: 'Costo'};
+  const FL = {cat: 'Categoría', tipo: 'Tipo', mov: 'Resultado', c: 'Clase', mec: 'Mecanismo', grp: 'Grupo', g_: 'Grupo', base: 'Base', e: 'Dato', fam: 'Familia', nivel: 'Nivel', real: 'Costo'};
   const col = k => o.cols.find(c => c.k === k) || {l: FL[k] || ''};
   const srch = o.search !== false && rows.length > 10;
   el.innerHTML = `${srch || flt.length ? `<div class="dt-bar">
@@ -2982,6 +3002,8 @@ const PLAN = {
 };
 const PLAN_IND = {I1: [2, 4], I2: [1], I3: [1, 2], I4: [1], I5: [6, 5], I6: [1, 2], I7: [6, 1], I11: [6, 5], I13: [2, 3], I14: [3, 2]};
 const planDe = id => (V[id].st === 'bad' || V[id].st === 'warn') && PLAN_IND[id] ? PLAN_IND[id].map(n => PLAN[n]) : [];
+// fichas que se muestran sin recomendaciones («Qué hacer»): crecimiento (I5), margen bruto (I1) y gasto sobre ventas (I2)
+const FICHA_SIN_PLAN = new Set(['I5', 'I1', 'I2']);
 function renderPanel() {
   syncHash();
   ['p1', 'p2', 'a1', 'a2'].forEach(kill);
@@ -2990,7 +3012,7 @@ function renderPanel() {
     pin.querySelectorAll('.dt-w:not([tabindex])').forEach(w => { const t = w.closest('.fg')?.querySelector('figcaption>b'); w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Tabla: ' + (t ? sinEt(t.textContent) : S.area === 'fr' ? 'franjas horarias' : 'proveedores principales')); });
     DRW.scrollTop = y; return; }
   if (!S.sel) { pin.innerHTML = ''; return; }   // sin indicador elegido, la ficha queda cerrada
-  const i = BY[S.sel], k = V[S.sel], u = U[S.sel], pl = planDe(S.sel);
+  const i = BY[S.sel], k = V[S.sel], u = U[S.sel], pl = FICHA_SIN_PLAN.has(S.sel) ? [] : planDe(S.sel);
   const OPC = [
     ['res', 'Qué mide', `<p>${i.d}</p>`],
     ['sem', 'Semáforo', `<div class="tl"><div><span>Estado</span><b><span class="dot sm ${k.st}"></span>${ST[k.st]}</b></div><div><span>Umbral</span><b style="font-size:12px;font-weight:600;white-space:normal">${u ? u.txt : 'Sin umbral: se lee por su tendencia'}</b></div>${u ? `<div><span>Base</span><b style="font-size:12px;font-weight:600;white-space:normal">${u.base}</b></div>` : ''}${REF[i.id] ? `<div><span>Referencia</span><b style="font-size:12px;font-weight:500;white-space:normal">${REF[i.id]}</b></div>` : ''}</div>`],
@@ -3025,12 +3047,12 @@ function detailViz(id) {
   const combo = (h = 250) => { const o = COMBO[id](); return FIG(0, o.t, `<div class="chart" style="height:${h}px"><canvas id="p1"></canvas></div>`, {i: o.cap}); };
   const gv = selGasto(), inv = D.inventario;
   const cat = () => FIG(0, 'Margen por categoría · % de su venta', hb(selCat().slice(0, 10).map(c => [c.cat, c.mgp, `${pct(c.mgp)} · ${usd(c.v)}`, c.mgp < qv('I1', 'q1') ? 'var(--chart-2)' : null]), 40), {i: `En gris, categorías bajo el cuartil 1 del sector (${pct(qv('I1', 'q1'))}).`});
-  if (id === 'I1') return FG.f3b(250) + secBlock('I1') + cat();
-  if (id === 'I2') return combo() + FG.f5a(230) + FIG(0, 'Gasto sobre ventas por rubro frente ' + (SM.gr === 'todas' ? 'al sector' : 'a las ' + GR[SM.gr].l) + yrB(), par([['Personal (socio y ocasional)', gv.personal, qv('I4', 'me')], ['Ocupación y energía', gv.ocup, PROF['Gasto de ocupación'].me * 100], ['Gasto total', calc(SI()).pgo, qv('I2', 'me')]], 35)) + secBlock('I2');
+  if (id === 'I1') return FG.f3b(270);   // solo la tabla (a la izquierda) y la gráfica mensual
+  if (id === 'I2') return FG.f5a(270);   // la tabla ya trae ventas, gasto y gasto sobre ventas: a la derecha, margen bruto frente al gasto
   if (id === 'I3') return FG.f4(270) + FG.f13() + secBlock('I3');
   if (id === 'I4') return FG.f6a() + FIG(0, 'Gasto sobre ventas frente a la mediana ' + deB(), par([['Personal (socio y ocasional)', gv.personal, qv('I4', 'me')], ['Ocupación y energía', gv.ocup, PROF['Gasto de ocupación'].me * 100]], 22)) + secBlock('I4');
   if (id === 'I6') return FG.f5b(230) + combo(230) + secBlock('I6');
-  if (id === 'I5') { const C = crecS(); return combo() + kp([['Tendencia del periodo', V.I5.v, 'promedio al mes'], [`${cap(nomMeta(1))} ${deB()}`, C.an.meta == null ? '—' : sgn(C.an.meta * 100), 'al año'], [`${cap(nomAcc(1))} ${deB()}`, C.an.acc == null ? '—' : sgn(C.an.acc * 100), 'al año']]); }
+  if (id === 'I5') return combo(280);   // solo la gráfica, sin las comparaciones del sector
   if (id === 'I7') { const v = D.sector.vesp, r7 = calc(SI()), Vm = r7.V / r7.n;
     return FIG(0, 'Ventas mensuales y punto de equilibrio', `<div class="chart" style="height:230px"><canvas id="p1"></canvas></div>`, {i: 'La franja es la zona de vigilancia: entre el 80\u00a0% y el 100\u00a0% del punto de equilibrio.'})
       + FIG(0, 'Ventas que corresponden a la inversión · USD al mes', hb([['ProDesarrollo hoy', Vm, usd(Vm), 'var(--accent)'], ...v.rows.map(r => [`Rotación del activo: ${r.lab.toLowerCase()}`, r.vm, usd(r.vm)]), ['Punto de equilibrio', r7.pe || 0, r7.pe ? usd(r7.pe) : 'no alcanzable', 'var(--ink-strong)']], 34000), {i: `Activo: inversión pública más inventario promedio. ProDesarrollo y su punto de equilibrio: ${selL()}.`}); }
@@ -3042,8 +3064,9 @@ function detailViz(id) {
   if (id === 'I12') { const P = selProd(), t10 = P.idx.slice(0, 10).map(p => pRow(P, p)); return FG.f7(250) + FIG(0, 'Los diez productos con más venta' + perT(), hb(t10.map(p => [p.p, p.v, `${usd(p.v)} · ${pct(p.mgp)}`]), t10.length ? t10[0].v : 1)); }
   if (id === 'I13') return secBlock('I13') + FIG(0, 'Días de inventario por categoría', hb(D.rot_cat.slice(0, 10).map(c => [c.cat, c.dias, `${nf(c.dias)} días · ${usd(c.inv)}`, c.dias > 120 ? 'var(--chart-2)' : null]), Math.max(...D.rot_cat.map(c => c.dias))), {i: 'Con los conteos del 30 de abril y del 30 de septiembre; los perecibles rotan en pocos días y elevan el promedio.'});
   if (id === 'I14') return secBlock('I14', 'Margen sobre inventario de cada compañía = margen bruto × rotación de inventario / (1 − margen bruto).') + kp([['Inventario promedio', usd(inv.promedio, 2), '30 abr y 30 sep'], ['Rotación', nf(inv.rot_anual, 1) + ' veces', nf(inv.dias, 0) + ' días'], ['Margen bruto', pct(SEC.I1.pd * 100), 'total del periodo']]);
-  if (id === 'I15') return FG.f11a(240) + FIG(0, 'Pérdida por categoría · % de sus entradas' + perT(), hb(selMerma().cat.filter(c => c.pct != null).slice(0, 9).map(c => [c.cat, c.pct, `${pct(c.pct)} · ${usd(c.perdida)}`, c.perec ? 'var(--accent)' : 'var(--chart-2)']), 16)
-    + leg([['var(--accent)', 'Perecibles'], ['var(--chart-2)', 'No perecibles']]));
+  if (id === 'I15') return FG.f11a(240) + FIG(0, 'Pérdida por categoría · % de sus entradas' + perT(), dt({cols: [{k: 'cat', l: 'Categoría', b: true}, {k: 'tipo', l: 'Tipo', t: 'tag', tc: v => v === 'Perecible' ? 'full' : ''}, {k: 'pct', l: '% de sus entradas', t: 'pct', heat: -1, bar: true}, {k: 'perdida', l: 'Pérdida neta', t: 'usd'}, {k: 'entradas', l: 'Entradas', t: 'usd'}],
+      rows: selMerma().cat.filter(c => c.pct != null).map(c => ({...c, tipo: c.perec ? 'Perecible' : 'No perecible'})), sort: ['pct', 'desc'], filters: ['tipo'], search: false, top: 10, unit: 'categorías', name: 'perdida_por_categoria'}),
+      {i: 'Pérdida neta de cada categoría sobre sus entradas al costo del periodo, de mayor a menor. Solo categorías con más de USD 100 de entradas.'});
   if (id === 'I17') return combo();
   if (id === 'I18') { const P = selProv(), ag = P.agro; return FIG(0, 'Entradas por tipo de proveedor' + perT(), hb(P.tipo.map((t, k) => [t.t, t.pct, `${pct(t.pct)} · ${usd(t.usd)}`, k ? null : 'var(--accent)']), 45))
     + FIG(0, 'Productoras y productores agroecológicos', ag.lista.length ? hb(ag.lista.map(p => [p.p, p.usd, usd(p.usd)]), ag.lista[0].usd) : '<div class="empty-st">Sin compras a productores agroecológicos en los meses elegidos.</div>', {i: `Suman ${usd(ag.usd)}, el ${pct(ag.pct)} de las entradas: el piso del rango.`}); }
@@ -3110,7 +3133,8 @@ function tablaDatos(id) {
   if (id === 'I12') { const P = selProd(), tot = P.Vt / 100;
     return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'c', l: 'Clase', t: 'tag', tc: v => 'c' + v}, {k: 'v', l: 'Ventas', t: 'usd', bar: true}, {k: 'pv', l: '% venta', t: 'pct', d: 2}, {k: 'mgp', l: 'Margen', t: 'pct', heat: 1}], rows: P.idx.slice(0, 600).map(p => pRow(P, p)).map(r => ({...r, pv: r.v / tot * 100})), filters: ['c', 'cat'], top: 10, unit: 'productos', name: 'productos_pareto'}); }
   if (id === 'I13' || id === 'I14') return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'inv', l: 'Inventario', t: 'usd', bar: true}, {k: 'rot', l: 'Rotación', t: 'num', d: 1, heat: 1}, {k: 'dias', l: 'Días', t: 'num', heat: -1}], rows: D.tabla.rot.map(rotRow), filters: ['cat'], sort: ['inv', 'desc'], top: 10, unit: 'productos', name: 'rotacion'});
-  if (id === 'I15') return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'neto', l: 'Pérdida', t: 'usd', d: 2, bar: true}, {k: 'n', l: 'Conteos', t: 'num'}], rows: selMerma().prod, filters: ['tipo'], top: 10, unit: 'productos', name: 'merma'});
+  if (id === 'I15') return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'mov', l: 'Resultado', t: 'tag', tc: v => v === 'Merma' ? 'bad' : 'full'}, {k: 'monto', l: 'Monto neto', t: 'usd', d: 2, bar: true}, {k: 'falt', l: 'Faltante', t: 'usd', d: 2}, {k: 'sobr', l: 'Sobrante', t: 'usd', d: 2}, {k: 'n', l: 'Conteos', t: 'num'}],
+    rows: selMerma().prod.filter(r => Math.abs(r.neto) >= .005).map(r => ({...r, mov: r.neto > 0 ? 'Merma' : 'Sobrante', monto: Math.abs(r.neto)})), filters: ['mov', 'tipo'], sort: ['monto', 'desc'], top: 10, unit: 'productos', foot: {falt: 'sum', sobr: 'sum', n: 'sum'}, name: 'merma'});
   if (id === 'I8') { const m = selIVA(); return dt({cols: [{k: 'n', l: 'Canasta', b: true}, {k: 'mg', l: 'Margen', t: 'pct'}, {k: 'pv', l: 'Peso en la venta', t: 'pct', bar: true}, {k: 'pa', l: 'Aporte al margen', t: 'pct', bar: true}],
     rows: [{n: 'Básicos (IVA 0\u00a0%)', mg: m.basicos, pv: 100 - m.nb_venta, pa: 100 - m.nb_aporte}, {n: 'No básicos', mg: m.no_basicos, pv: m.nb_venta, pa: m.nb_aporte}], search: false, name: 'subsidio_cruzado'}); }
   if (id === 'I21') { const R_ = recSel(); return dt({cols: [{k: 'mes', l: 'Mes', b: true}, {k: 'v', l: 'Repiten el mes siguiente', t: 'pct', bar: true}], rows: R_.k.map((m, j) => ({mes: `${lbl(m)} ${m.slice(0, 4)}`, v: R_.v[j]})), search: false, foot: {v: 'avg'}, footL: 'Promedio', name: 'recurrencia'}); }
@@ -4595,7 +4619,7 @@ function areaHTML(k) {
     const rows = fr.map((x, j) => ({f: x.f, usd: x.usd, pv: x.pv, pt: x.pt, tk: x.tk, p: tp(j), _b: j}));
     const d = dt({cols: [{k: 'f', l: 'Franja', b: true}, {k: 'usd', l: 'Ventas con IVA', t: 'usd'}, {k: 'pv', l: '% de la venta', t: 'pct', heat: 1}, {k: 'pt', l: '% de las órdenes', t: 'pct'}, {k: 'tk', l: 'Ticket', t: 'usd', d: 2}, {k: 'p', l: 'Más vendido'}],
       rows, search: false, foot: {usd: 'sum', pv: 'sum', pt: 'sum', tk: () => h.total.tk}, footL: 'Total', mark: r => r._b === b, click: r => { S.arB = r._b; renderPanel(); }, name: 'franjas_horarias'});
-    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b}),
+    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b, puntos: true}),
         {i: 'Cada anillo completo es la venta del día. Toca una franja, aquí o en la tabla, para ver sus productos más vendidos.'})
       + FIG(0, `Productos más vendidos · ${B.f}`, dt({cols: [{k: 'p', l: 'Producto', b: true}, {k: 'v', l: 'Ventas sin IVA', t: 'usd'}, {k: 'pct', l: '% de la franja', t: 'pct', heat: 1}],
         rows: B.p, search: false, foot: {v: 'sum', pct: 'sum'}, footL: `Los ${B.p.length} primeros`, name: 'productos_por_franja'}),
@@ -4609,9 +4633,9 @@ function areaHTML(k) {
   const t5 = P.rows.slice(0, 5), may = P.rows[0];
   const d = dt({cols: [{k: 'p', l: 'Proveedor', sub: 'tt'}, {k: 'usd', l: 'Entradas', t: 'usd'}, {k: 'pct', l: '% de las entradas', t: 'pct', heat: 1}, {k: 'prod', l: 'Productos', t: 'num'}, {k: 'meses', l: 'Meses con entregas', t: 'num'}],
     rows: P.rows.slice(0, 10), search: false, foot: {usd: 'sum', pct: 'sum'}, footL: 'Diez principales', name: 'proveedores_principales'});
-  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas']),
+  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas'], {puntos: true}),
       {i: 'Cada anillo completo es el total de entradas del periodo (compras y transferencias); la parte encendida es lo que aporta ese proveedor.'})
-    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas']),
+    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas'], {puntos: true}),
       {i: 'Peso de cada tipo de proveedor en las entradas del periodo.'});
   return arFicha({k: 'Abastecimiento · ' + selL(), t: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas',
     s: `Los cinco principales reúnen el ${pct(P.top5)} de las entradas de ${nf(P.n)} proveedores; el mayor, ${esc(may.p)}, aporta el ${pct(P.top1)}. Los diez principales llegan al ${pct(P.top10)}, el índice de concentración es ${nf(P.hhi, 0)} y el ${pct(P.agro.pct)} viene de productores agroecológicos.`,
@@ -4725,10 +4749,33 @@ function fzOss(h = 260) {
 }
 /* anillos concéntricos al estilo de Actividad de iOS: cada anillo es la parte de un total (una vuelta completa).
    filas: [{n, f (fracción 0 a 1), t (valor), d (detalle), c (color)}]; cab: [cifra, texto] destacados sobre la leyenda */
+// sector de anillo con esquinas redondeadas: se dibuja el sector reducido en cr y se le pone un trazo de 2·cr con uniones redondas del mismo color
+function anSector(r0, r1, a0, a1, gap, cr) {
+  const P = (r, a) => `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`, R = r1 - cr, Ri = r0 + cr, m = (a0 + a1) / 2;
+  let o0 = a0 + (gap / 2 + cr) / R, o1 = a1 - (gap / 2 + cr) / R, i0 = a0 + (gap / 2 + cr) / Ri, i1 = a1 - (gap / 2 + cr) / Ri;
+  if (o1 < o0) o0 = o1 = m; if (i1 < i0) i0 = i1 = m;
+  const lo = o1 - o0 > Math.PI ? 1 : 0, li = i1 - i0 > Math.PI ? 1 : 0;
+  return `M${P(R, o0)} A${R} ${R} 0 ${lo} 1 ${P(R, o1)} L${P(Ri, i1)} A${Ri} ${Ri} 0 ${li} 0 ${P(Ri, i0)} Z`;
+}
+// queso sólido: las partes de un total, como sectores redondeados con una separación fina
+function anQueso(filas) {
+  const tot = filas.reduce((a, x) => a + Math.max(0, x.f || 0), 0) || 1, cr = 5, gap = 3.2; let a = -Math.PI / 2;
+  return filas.map((x, j) => { const f = Math.max(0, x.f || 0) / tot, a0 = a, a1 = a + f * 2 * Math.PI; a = a1;
+    const d = f >= .999 ? 'M100 4 A96 96 0 1 1 99.99 4 Z' : f > 0 ? anSector(24, 96, a0, a1, gap, cr) : '';
+    return `<g class="an-g" data-k="${j}" style="--c:${x.c}">${d ? `<path class="an-p" d="${d}" stroke-width="${2 * cr}" style="--d:${j * 70}ms"/>` : ''}</g>`; }).join('');
+}
+// arcos sólidos concéntricos: cada fila es una fracción propia (no suman un total), con su pista tenue y extremos redondeados
+function anArcos(filas) {
+  const N = filas.length, g = 4, w = Math.min(20, (80 - (N - 1) * g) / N);
+  return filas.map((x, j) => { const r = 96 - w / 2 - j * (w + g), f = Math.max(-1, Math.min(1, x.f || 0)), C = 2 * Math.PI * r, L = Math.abs(f) * C;
+    return `<g class="an-g" data-k="${j}" style="--c:${x.c}"><circle class="an-t" cx="100" cy="100" r="${r.toFixed(2)}" stroke-width="${w.toFixed(2)}"/>${L > .5 ? `<circle class="an-a" cx="100" cy="100" r="${r.toFixed(2)}" stroke-width="${w.toFixed(2)}" transform="rotate(-90 100 100)${f < 0 ? ' scale(1 -1) translate(0 -200)' : ''}" style="stroke-dasharray:${Math.max(.01, L - .01).toFixed(2)} ${C.toFixed(2)};--L:${L.toFixed(2)};--d:${j * 70}ms"/>` : ''}</g>`; }).join('');
+}
 function anillos(filas, cab, o = {}) {
   const N = filas.length, g = 3.5, w = Math.min(22, (82 - (N - 1) * g) / N), sel = o.btn ? filas.findIndex(x => x.id === o.on) : -1, rd = Math.min(w * .36, 5.2);
+  // fuera del Resumen los diagramas son sólidos: queso si las filas son partes de un total; arcos concéntricos si son fracciones independientes
+  const fs = filas.map(x => x.f || 0), suma = fs.reduce((a, b) => a + b, 0), entero = fs.every(f => f >= 0) && suma > .97 && suma < 1.03;
   let q = 0;
-  const ar = filas.map((x, j) => { const r = 96 - w / 2 - j * (w + g), n = Math.max(8, Math.round(2 * Math.PI * r / (rd * 3.1))), f = x.f || 0, on = f ? Math.max(1, Math.round(Math.min(1, Math.abs(f)) * n)) : 0, sg = f < 0 ? -1 : 1;
+  const ar = !o.puntos ? (entero ? anQueso(filas) : anArcos(filas)) : filas.map((x, j) => { const r = 96 - w / 2 - j * (w + g), n = Math.max(8, Math.round(2 * Math.PI * r / (rd * 3.1))), f = x.f || 0, on = f ? Math.max(1, Math.round(Math.min(1, Math.abs(f)) * n)) : 0, sg = f < 0 ? -1 : 1;
     let p = ''; for (let i = 0; i < n; i++) { const t = (-90 + sg * i * 360 / n) * Math.PI / 180, l = i < on;
       p += `<circle class="an-d${l ? ' on' : ''}" cx="${(100 + r * Math.cos(t)).toFixed(1)}" cy="${(100 + r * Math.sin(t)).toFixed(1)}" r="${(l ? rd : rd * .55).toFixed(1)}"${l ? ` style="--d:${(q++) * 14}ms"` : ''}/>`; }
     return `<g class="an-g" data-k="${j}" style="--c:${x.c}">${p}</g>`; }).join('');
