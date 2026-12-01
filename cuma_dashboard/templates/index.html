@@ -1530,6 +1530,14 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* tarjetas del menú de cada sección: relleno de color sólido; tarjetas de detalle: solo datos, en blanco y sin etiqueta de estado */
+.fz-menu .kx-i{background:color-mix(in srgb,var(--accent) 17%,var(--card-bg));border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+.fz-menu .kx-i:hover{background:color-mix(in srgb,var(--accent) 26%,var(--card-bg))}
+.fz-menu .kx-i.on,.fz-menu .kx-i.on:hover{background:var(--band,var(--accent));border-color:var(--band,var(--accent))}
+.fz-menu .kx-i.on .kx-l,.fz-menu .kx-i.on .kx-v,.fz-menu .kx-i.on .kx-s,.fz-menu .kx-i.on .kx-l i,.fz-menu .kx-i.on .kx-v small{color:var(--on-band,#fff)}
+.fz-det .kx-i{background:var(--card-bg)}
+.fz-det .kx-st{display:none}
+
 .tmap-det{margin:8px 0 0;min-height:18px;font-size:12px;line-height:1.4;color:var(--ink)}
 .tm-modo button{padding:6px 12px}
 .gb.tm-modo button[aria-pressed="true"],.gb.tm-modo button[aria-pressed="true"]:hover{background:var(--band,var(--ink-strong));color:var(--on-band,#fff)}
@@ -1808,7 +1816,7 @@ function compute() {
     I3: {v: pct(r.mo), w: win, s: r.mo < 0 ? `La operación pierde unos ${usd(-(r.V - r.CV - r.GO) / r.n)} al mes antes de otros ingresos. Con la estructura de gasto de una compañía local y el mismo margen bruto tendría resultado positivo.` : 'El margen cubre el gasto de operación.', st: U.I3.f(r.mo), sp: sp.I3, f: v => pct(v), fx: v => pct(v, 2)},
     I7: peP == null
       ? {v: 'No alcanzable', txt: true, w: win, s: `Margen de contribución del periodo de ${pct(rP.mc)}: ningún nivel de ventas cubre el costo fijo.`, st: 'bad', sp: sp.I7, f: v => usd(v), fx: v => usd(v, 2)}
-      : {v: usd(rP.vmes), u: `de ${usd(peP)} al mes`, uc: `de ${usd(peP)}`, w: win, s: `Con un margen de contribución de ${pct(rP.mc)}, el punto de equilibrio es de ${usd(peP)} al mes: ${nf(peP / rP.vmes, 1)} veces lo que la tienda vende hoy. Es lo que vendería si usara su local con la intensidad de un supermercado local.`, st: U.I7.f(rP.vmes / peP), sp: sp.I7, f: v => usd(v), fx: v => usd(v, 2)},
+      : {v: usd(peP), u: 'al mes', uc: 'al mes', w: win, s: `Con un margen de contribución de ${pct(rP.mc)}, el punto de equilibrio es de ${usd(peP)} al mes: ${nf(peP / rP.vmes, 1)} veces lo que la tienda vende hoy. Es lo que vendería si usara su local con la intensidad de un supermercado local.`, st: U.I7.f(rP.vmes / peP), sp: sp.I7, f: v => usd(v), fx: v => usd(v, 2)},
     I5: {v: sgn(trm), u: 'promedio al mes', w: perCorto().toLowerCase(), s: trm == null ? 'Hace falta más de un mes para la tendencia.' : `De ${lblL(PER[0])} a ${lblL(D.meses[last])} las ventas cambian ${sgn(trm)} al mes en promedio (${sgn(((1 + trm / 100) ** 12 - 1) * 100)} al año)${g == null ? '' : `; ${lblL(D.meses[last])} ${sgn(g)} frente a ${lblL(D.meses[last - 1])}`}.${crecS().e.me == null ? '' : ` ${{todas: 'El sector creció', loc: 'Las compañías locales crecieron', nac: 'Las cadenas nacionales crecieron'}[SM.gr]} ${pct(crecS().e.me * 100)} en ${SM.an}.`}`, st: U.I5.f(trm), sp: sp.I5, f: v => sgn(v), fx: v => sgn(v, 2)},
     I11: {v: nf(rP.trans), w: win, u: needT ? `de ${nf(needT)} al mes` : 'transacciones al mes', uc: needT ? `de ${nf(needT)}` : '', s: needT ? `El punto de equilibrio exige unas ${nf(needT)} transacciones al mes con el ticket actual de ${usd(r.ticket, 2)}; la tienda hace ${nf(rP.trans)} (${nf(rP.trans / needT * 100, 0)}\u00a0%).${dTr == null ? '' : ` ${cap(lblL(D.meses[last]))}: ${nf(M.transacciones[last])} (${sgn(dTr / M.transacciones[last - 1] * 100)} frente al mes anterior).`}` : '', st: needT ? U.I11.f(rP.trans / needT) : 'na', sp: sp.I11, f: v => nf(v), fx: v => nf(v)},
     I15: {v: pct(mm.fh_pct), w: win, u: 'frutas y hortalizas', s: mm.fh_pct == null ? 'En los meses elegidos no hubo conteos de frutas y hortalizas: la pérdida no se puede medir.' : `Pérdida de inventario sobre las entradas de frutas y hortalizas. Perecibles en conjunto: ${pct(mm.perec_pct)}.`, st: 'na', bar: (mm.fh_pct || 0) / 15},
@@ -4371,7 +4379,7 @@ function cardUmbrales(db) {
   const ids = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I11', 'I13', 'I14', 'I20'];
   db.innerHTML = kp([['Dentro de la meta', ids.filter(id => V[id].st === 'ok').length, null, 'ok'], ['En vigilancia', ids.filter(id => V[id].st === 'warn').length, null, 'warn'], ['Requieren acción', ids.filter(id => V[id].st === 'bad').length, null, 'bad']])
     + FIG(0, 'Umbrales del semáforo', dt({cols: [{k: 'id', l: 'Indicador', b: true, sub: 'c'}, {k: 'v', l: 'Valor', t: 'tag', tc: () => 'val'}, {k: 'st', l: 'Estado', t: 'st'}, {k: 'm', l: 'Meta', t: 'tag', tc: () => 'u-ok'}, {k: 'w', l: 'Vigilancia', t: 'tag', tc: () => 'u-warn'}, {k: 'a', l: 'Acción', t: 'tag', tc: () => 'u-bad'}, {k: 'base', l: 'Base', t: 'tag'}],
-      rows: ids.map(id => { const [m, w, a_] = umb(id); return {id, c: BY[id].c, v: V[id].v, st: V[id].st, m, w, a: a_, base: U[id].cat}; }), search: false, filters: ['base'], top: 11, click: r => pick(r.id), name: 'umbrales'}),
+      rows: ids.map(id => { const [m, w, a_] = umb(id); return {id, c: BY[id].c, v: id === 'I7' && !V.I7.txt ? 'ventas ' + usd(calc(SI()).vmes) : V[id].v, st: V[id].st, m, w, a: a_, base: U[id].cat}; }), search: false, filters: ['base'], top: 11, click: r => pick(r.id), name: 'umbrales'}),
       {i: semNota() + ' I13 se lee también en días: ' + umb('I13d').join(' · ') + '. Toca una fila para abrir la ficha; la base se cambia en el menú del semáforo.'});
 }
 function cardFuentes(db) {
@@ -4798,18 +4806,19 @@ function fzMenu() {
   return kx([
     xi('I1', {fz: 'mb', s: `${usd(r.V - r.CV)} de margen${perT()}`}),
     xi('I3', {fz: 'mo', l: 'Margen operativo', s: `resultado ${usd(res)} · ${usd(res / r.n)} al mes`}),
-    xi('I6', {fz: 'oss', s: `ingresos ${usd(r.V)} · costos ${usd(r.CV + r.GO)}`}),
-    xi('I7', {fz: 'pe', s: `margen de contribución ${pct(r.mc)}`})].map(x => ({...x, on: x.fz === k})));
+    xi('I6', {fz: 'oss', s: `los ingresos cubren ${pct(r.oss)} de los costos`}),
+    xi('I7', {fz: 'pe', s: r.pe ? `ventas de ${usd(r.vmes)} al mes · ${pct(r.vmes / r.pe * 100, 0)} del equilibrio` : `no alcanzable · margen de contribución ${pct(r.mc)}`})].map(x => ({...x, on: x.fz === k})));
 }
 function fzDetalle(k) {
   if (!k) return '';
-  const r = calc(SI()), com = sum(M.comisiones || [], SI()), res = r.V - r.CV - r.GO;
+  const r = calc(SI()), com = sum(M.comisiones || [], SI()), res = r.V - r.CV - r.GO, F = D.fig, ii = SI(), gv = selGasto();
+  const mw = (sumI(F.f3_ventas, ii) - sumI(F.f3_costo, ii)) / sumI(F.f3_ventas, ii) * 100;
   const T = {
-    mb: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes${perT()}`}, {l: 'Costo de ventas', v: usd(r.CV), s: `${pct(r.CV / r.V * 100)} de las ventas`}, xi('I1', {s: `${usd(r.V - r.CV)} de margen`})],
-    mo: [{l: 'Margen bruto', v: usd(r.V - r.CV), s: `${pct(r.mb)} de las ventas`}, {l: 'Gasto operativo', v: usd(r.GO), s: `${pct(r.pgo)} de las ventas`}, xi('I3', {l: 'Margen operativo', s: `resultado ${usd(res)} · ${usd(res / r.n)} al mes`})],
-    oss: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes`}, {l: 'Costos totales', v: usd(r.CV + r.GO), s: 'costo de ventas y gasto operativo'}, xi('I6', {s: `los ingresos cubren ${pct(r.oss)} de los costos`})],
+    mb: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes${perT()}`}, {l: 'Costo de ventas', v: usd(r.CV), s: `${pct(r.CV / r.V * 100)} de las ventas`}, {l: 'Margen por producto', v: pct(mw), s: `${nf(mw - r.mb, 1)} p. p. sobre el contable: pérdidas y valoración`}],
+    mo: [{l: 'Margen bruto', v: usd(r.V - r.CV), s: `${pct(r.mb)} de las ventas`}, {l: 'Gasto operativo', v: usd(r.GO), s: `${pct(r.pgo)} de las ventas`}, {l: 'Gasto de personal', v: pct(gv.personal), s: `de las ventas · ${pct(gv.personal / r.pgo * 100, 0)} del gasto operativo`}],
+    oss: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes`}, {l: 'Costos totales', v: usd(r.CV + r.GO), s: 'costo de ventas y gasto operativo'}, {l: res < 0 ? 'Faltante' : 'Sobrante', v: usd(Math.abs(res)), s: `${usd(Math.abs(res) / r.n)} al mes ${res < 0 ? 'para cubrir los costos' : 'sobre los costos'}`}],
     pe: [{l: 'Margen de contribución', v: pct(r.mc), s: 'después del costo de ventas y las comisiones'}, {l: 'Costos fijos', v: usd((r.GO - com) / r.n), u: 'al mes', s: 'gasto operativo sin comisiones'},
-      xi('I7', {u: '', s: r.pe ? `ventas al mes · equilibrio en ${usd(r.pe)}` : `ventas de ${usd(r.vmes)} al mes`})]
+      {l: 'Ventas al mes', v: usd(r.vmes), s: r.pe ? `faltan ${usd(Math.max(0, r.pe - r.vmes))} al mes para el equilibrio` : 'margen de contribución negativo: no hay equilibrio'}]
   }[k];
   return kx(T.map(x => ({...x, nb: true})));
 }
@@ -4937,7 +4946,9 @@ S.vn = S.vn || {};
 const vnE = s => S.vn[s] || (S.vn[s] = {k: null, v: {}});
 const vnSub = s => { const C = VN[s], st = vnE(s); return st.k && C.sub[st.k] ? st.k : Object.keys(C.sub)[0]; };
 const vnVista = (s, lado) => { const u = vnSub(s), L = VN[s].sub[u][lado]; return L.find(x => x[0] === vnE(s).v[u + lado]) || L[0]; };
-const vnDet = (s, k) => k ? kx(VN[s].det(k).map(x => ({...x, nb: true}))) : '';
+// el detalle no repite la tarjeta del menú que lo abrió (mismo nombre y misma cifra)
+const vnDet = (s, k) => { if (!k) return ''; const m = VN[s].menu().find(x => x.fz === k), igual = x => m && sinEt(x.l) === sinEt(m.l) && sinEt(String(x.v)) === sinEt(String(m.v));
+  return kx(VN[s].det(k).filter(x => !igual(x)).map(x => ({...x, nb: true}))); };
 function vnSec(s, el) {
   const C = VN[s], st = vnE(s), M = C.menu();
   el.innerHTML = (C.arriba ? C.arriba() : '') + `<div class="fz-k${M.length === 3 ? ' m3' : ''}${st.k ? ' abierto' : ''}" id="vn-k"><div class="fz-menu" id="vn-menu">${kx(M.map(x => ({...x, on: x.fz === st.k})))}</div><div class="fz-det" id="vn-det">${vnDet(s, st.k)}</div></div><div id="vn-b"></div>`;
@@ -5128,7 +5139,7 @@ function secSector(el) {
   const Es = selEsc().map(([nn, e]) => ({n: nn, I1: e.I1 * 100, I2: e.I2 * 100, I3: e.I3 * 100, I6: e.I6 * 100, res: e.res}));
   const tb = panes('sec-t', [
     ['u', 'Umbrales del semáforo', dt({cols: [{k: 'id', l: 'Indicador', b: true, sub: 'c'}, {k: 'v', l: 'Valor', t: 'tag', tc: () => 'val'}, {k: 'st', l: 'Estado', t: 'st'}, {k: 'm', l: 'Meta', t: 'tag', tc: () => 'u-ok'}, {k: 'w', l: 'Vigilancia', t: 'tag', tc: () => 'u-warn'}, {k: 'a', l: 'Acción', t: 'tag', tc: () => 'u-bad'}, {k: 'base', l: 'Base', t: 'tag'}],
-      rows: UMB.map(id => { const [m, w, a_] = umb(id); return {id, c: BY[id].c, v: V[id].v, st: V[id].st, m, w, a: a_, base: U[id].cat}; }), search: false, filters: ['base'], top: 11, click: r_ => pick(r_.id), name: 'umbrales'})],
+      rows: UMB.map(id => { const [m, w, a_] = umb(id); return {id, c: BY[id].c, v: id === 'I7' && !V.I7.txt ? 'ventas ' + usd(calc(SI()).vmes) : V[id].v, st: V[id].st, m, w, a: a_, base: U[id].cat}; }), search: false, filters: ['base'], top: 11, click: r_ => pick(r_.id), name: 'umbrales'})],
     ['e', 'Escenarios', dt({cols: [{k: 'n', l: 'Escenario', b: true}, {k: 'I1', l: 'Margen', t: 'pct'}, {k: 'I2', l: 'Gasto', t: 'pct'}, {k: 'I3', l: 'Margen op.', t: 'pct', heat: 1}, {k: 'I6', l: 'Autosuf.', t: 'pct'}, {k: 'res', l: 'Resultado al mes', t: 'usd', bar: true}],
       rows: Es, search: false, mark: r_ => r_.n === 'Situación actual', name: 'escenarios'})],
     ['c', 'Compañías de referencia', dt({cols: [{k: 'c', l: 'Compañía', b: true}, {k: 'grp', l: 'Grupo', t: 'tag', tc: v => v === 'Local' ? 'full' : 'none'}, {k: 'v', l: 'Millones de USD', t: 'num', d: 1, bar: true}, {k: 'x', l: 'Veces ProDesarrollo', t: 'num'}],
