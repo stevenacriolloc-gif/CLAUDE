@@ -981,6 +981,17 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .ficha__vacio{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px dashed var(--line);border-radius:4px}
 .ficha__vacio b{font-size:13px;font-weight:600;color:var(--ink-strong)}
 .ficha__vacio span{font-size:12.5px;line-height:1.4;color:var(--ink)}
+.ficha-ar .ficha__v.txt{color:var(--ink-strong);white-space:normal;font-size:clamp(22px,2vw,28px)}
+.ar-pie{display:flex;align-items:center;justify-content:space-between;gap:14px 22px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
+.ar-is{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.ar-is>span{font-size:12px;color:var(--muted);margin-right:2px}
+.ar-i,.ar-go{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card-bg);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;transition:background-color .25s cubic-bezier(.32,.72,0,1),border-color .25s cubic-bezier(.32,.72,0,1),transform .2s cubic-bezier(.32,.72,0,1)}
+.ar-i b{font-weight:600;color:var(--ink-strong)}
+.ar-i:hover,.ar-go:hover{border-color:var(--muted)}
+.ar-i:active,.ar-go:active{transform:scale(.97)}
+.ar-go{border-color:var(--ink-strong);color:var(--ink-strong);font-weight:600}
+.ar-go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ficha-ar .dt tr.ck{cursor:pointer}
 .ficha__vacio em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
 @media (max-width:600px){.kits .kl{font-size:12px}.kits .ka{font-size:9.5px}}
 /* simulación Monte Carlo: ajustes en vivo con deslizadores de estilo iOS, semáforo simulado y causas del resultado */
@@ -2040,24 +2051,31 @@ function goSec(k) {
   scrollTo({top: 0, behavior: reduce() ? 'auto' : 'smooth'});
 }
 // tocar una tarjeta de indicador o el semáforo de una figura abre la ficha
-$('secp').addEventListener('click', e => { const b = e.target.closest('.kx-i[data-id], .kx-sb[data-id]'); if (b) pick(b.dataset.id); });
+$('secp').addEventListener('click', e => { const a = e.target.closest('.kx-i[data-ar]'); if (a) return pickArea(a.dataset.ar); const b = e.target.closest('.kx-i[data-id], .kx-sb[data-id]'); if (b) pick(b.dataset.id); });
 const DRW = $('drawer');
 function pick(id) {
   if (!id) return cierraFicha();
-  S.sel = id;
+  S.sel = id; S.area = null;
+  if (DRW.open) { swap($('pin'), renderPanel); DRW.scrollTo({top: 0, behavior: reduce() ? 'auto' : 'smooth'}); return; }
+  renderPanel(); DRW.showModal(); DRW.scrollTop = 0;
+  if (!reduce()) DRW.animate([{transform: 'translateX(56px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 480, easing: 'cubic-bezier(.32,.72,0,1)'});
+}
+// ficha de un área del resumen (franjas horarias o proveedores): se abre en el mismo panel que la de un indicador
+function pickArea(k) {
+  S.sel = null; S.area = k; S.arB = null;
   if (DRW.open) { swap($('pin'), renderPanel); DRW.scrollTo({top: 0, behavior: reduce() ? 'auto' : 'smooth'}); return; }
   renderPanel(); DRW.showModal(); DRW.scrollTop = 0;
   if (!reduce()) DRW.animate([{transform: 'translateX(56px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 480, easing: 'cubic-bezier(.32,.72,0,1)'});
 }
 function cierraFicha() {
-  if (!DRW.open) { S.sel = null; syncHash(); return; }
+  if (!DRW.open) { S.sel = null; S.area = null; syncHash(); return; }
   if (reduce()) { DRW.close(); return; }
   if (DRW._saliendo) return; DRW._saliendo = true;
   DRW.animate([{transform: 'none', opacity: 1}, {transform: 'translateX(56px)', opacity: 0}], {duration: 240, easing: 'cubic-bezier(.55,.085,.68,.53)', fill: 'forwards'})
     .onfinish = a => { DRW.close(); DRW.getAnimations().forEach(x => x.cancel()); DRW._saliendo = false; };
 }
 DRW.addEventListener('cancel', e => { e.preventDefault(); cierraFicha(); });
-DRW.addEventListener('close', () => { S.sel = null; closePop(true); syncHash(); $('pin').innerHTML = ''; gcCharts(); });
+DRW.addEventListener('close', () => { S.sel = null; S.area = null; closePop(true); syncHash(); $('pin').innerHTML = ''; gcCharts(); });
 DRW.addEventListener('click', e => { if (e.target === DRW) cierraFicha(); });   // clic en el fondo oscurecido
 $('drawer-x').onclick = cierraFicha;
 
@@ -2960,6 +2978,9 @@ function renderPanel() {
   syncHash();
   ['p1', 'p2', 'a1', 'a2'].forEach(kill);
   const pin = $('pin');
+  if (!S.sel && S.area) { const y = DRW.scrollTop; pin.innerHTML = areaHTML(S.area); areaMonta(pin); flush(pin);
+    pin.querySelectorAll('.dt-w:not([tabindex])').forEach(w => { const t = w.closest('.fg')?.querySelector('figcaption>b'); w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Tabla: ' + (t ? sinEt(t.textContent) : S.area === 'fr' ? 'franjas horarias' : 'proveedores principales')); });
+    DRW.scrollTop = y; return; }
   if (!S.sel) { pin.innerHTML = ''; return; }   // sin indicador elegido, la ficha queda cerrada
   const i = BY[S.sel], k = V[S.sel], u = U[S.sel], pl = planDe(S.sel);
   const OPC = [
@@ -4413,6 +4434,7 @@ function kx(items) {
     const txt = `<b class="kx-v num">${x.v}${x.u ? `<small>${x.u}</small>` : ''}</b>${x.s ? `<span class="kx-s">${x.s}</span>` : ''}`;
     const cuerpo = x.g ? `${cab}<span class="kx-b"><span class="kx-tx">${txt}</span><span class="kx-gr" aria-hidden="true">${x.g}</span></span>` : cab + txt;
     if (x.fz != null) return `<button type="button" class="kx-i kx-fz${x.on ? ' on' : ''}${x.st && STC[x.st] ? ' ' + x.st : ''}" data-fz="${x.fz}" aria-pressed="${!!x.on}" aria-label="${esc(sinEt(x.l))}: ${esc(sinEt(x.v))}${x.st && STC[x.st] ? '. ' + ST[x.st] : ''}. Ver sus indicadores">${cuerpo}</button>`;
+    if (x.ar) return `<button type="button" class="kx-i kx-g" data-ar="${x.ar}" aria-label="${esc(sinEt(x.l))}: ${esc(sinEt(x.v))}. Ver el detalle">${cuerpo}</button>`;
     return x.id && !x.nb
       ? `<button type="button" class="kx-i${x.st && STC[x.st] ? ' ' + x.st : ''}${x.g ? ' kx-g' : ''}" data-id="${x.id}" aria-label="${esc(sinEt(x.l))} (${x.id}): ${esc(sinEt(x.v))}${x.st && STC[x.st] ? '. ' + ST[x.st] : ''}. Abrir la ficha">${cuerpo}</button>`
       : `<div class="kx-i${x.st && STC[x.st] ? ' ' + x.st : ''}${x.g ? ' kx-g' : ''}">${cuerpo}</div>`;
@@ -4546,6 +4568,52 @@ function topFranjas() {
   for (let k = 0; k < X.n; k++) { const c = X.CM[k], m = c % NM; if (!enM[m]) continue; const b = FJ[((c / NM) | 0) % NH]; if (b < 0) continue; const p = X.P[k]; P[b].set(p, (P[b].get(p) || 0) + X.V[k]); }
   return P.map(mp => { let bp = -1, bv = 0; mp.forEach((v, p) => { if (v > bv) { bv = v; bp = p; } }); return {p: bp >= 0 ? DET.p.n[bp] : null, v: bv / 100}; });
 }
+// ficha de un área: encabezado como el de un indicador, la tabla a la izquierda, anillos de puntos a la derecha,
+// los indicadores de esa área (abren su ficha) y un acceso a la sección completa
+const AR_COL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
+const arInd = ids => `<div class="ar-is"><span>Indicadores de esta área</span>${ids.filter(i => BY[i] && V[i]).map(i => `<button type="button" class="ar-i" data-id="${i}"><span class="dot sm ${V[i].st}"></span>${i} · ${BY[i].c}<b class="num">${sinEt(V[i].v)}</b></button>`).join('')}</div>`;
+const arFicha = (o) => `<article class="ficha ficha-ar">
+    <header class="ficha__h"><div class="ficha__t"><span class="ficha__k">${o.k}</span><h2>${o.t}</h2><div class="ficha__v num${o.tx ? ' txt' : ''}">${o.v}${o.u ? `<small>${o.u}</small>` : ''}</div></div>
+      <div class="ficha__s"><p>${o.s}</p></div></header>
+    ${o.d ? `<div class="ficha__g"><div class="ficha__d">${o.d}</div><div class="ficha__c">${o.c}</div></div>` : ''}
+    <footer class="ar-pie">${o.ind}<button type="button" class="ar-go" data-go="${o.go[0]}">${o.go[1]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></footer>
+  </article>`;
+function areaHTML(k) {
+  if (k === 'fr') {
+    const h = selHoras(), F = selFranjas(), go = ['fr', 'Ver ventas por hora'], ind = arInd(['I11']);
+    if (!h || !F) return arFicha({k: 'Ventas por hora · ' + selL(), t: 'Top de productos por franja horaria', v: '—', s: 'Los meses elegidos no tienen ventas por hora.', ind, go});
+    const fr = h.franjas, pk = fr.reduce((b, x, j) => x.pv > fr[b].pv ? j : b, 0), b = S.arB ?? pk, B = F[b], T = VH ? topFranjas() : null;
+    const tp = j => (T && T[j] && T[j].p) || (F[j].p[0] && F[j].p[0].p) || '—';
+    const rows = fr.map((x, j) => ({f: x.f, usd: x.usd, pv: x.pv, pt: x.pt, tk: x.tk, p: tp(j), _b: j}));
+    const d = dt({cols: [{k: 'f', l: 'Franja', b: true}, {k: 'usd', l: 'Ventas con IVA', t: 'usd'}, {k: 'pv', l: '% de la venta', t: 'pct', heat: 1}, {k: 'pt', l: '% de las órdenes', t: 'pct'}, {k: 'tk', l: 'Ticket', t: 'usd', d: 2}, {k: 'p', l: 'Más vendido'}],
+      rows, search: false, foot: {usd: 'sum', pv: 'sum', pt: 'sum', tk: () => h.total.tk}, footL: 'Total', mark: r => r._b === b, click: r => { S.arB = r._b; renderPanel(); }, name: 'franjas_horarias'});
+    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b}),
+        {i: 'Cada anillo completo es la venta del día. Toca una franja, aquí o en la tabla, para ver sus productos más vendidos.'})
+      + FIG(0, `Productos más vendidos · ${B.f}`, dt({cols: [{k: 'p', l: 'Producto', b: true}, {k: 'v', l: 'Ventas sin IVA', t: 'usd'}, {k: 'pct', l: '% de la franja', t: 'pct', heat: 1}],
+        rows: B.p, search: false, foot: {v: 'sum', pct: 'sum'}, footL: `Los ${B.p.length} primeros`, name: 'productos_por_franja'}),
+        {i: `Los ${B.p.length} productos con más venta en la franja, sin IVA, de las órdenes de caja unidas a sus facturas.`});
+    return arFicha({k: 'Ventas por hora · ' + selL(), t: 'Top de productos por franja horaria', v: esc(tp(pk)), tx: true,
+      s: `Entre las ${fr[pk].f.replace(' – ', ' y las ')} se hace el ${pct(fr[pk].pv)} de la venta del día y entra el ${pct(fr[pk].pt)} de las órdenes; ahí el producto más vendido es ${esc(tp(pk))}. La hora con más clientes es la de las ${h.pico_hora} (${nf(h.pico_tr, 1)} órdenes por día) y el ticket promedio es ${usd(h.total.tk, 2)}.`,
+      d, c, ind, go});
+  }
+  const P = selProv(), go = ['pv', 'Ver proveedores'], ind = arInd(['I20', 'I18', 'I21']);
+  if (!P || !P.rows.length) return arFicha({k: 'Abastecimiento · ' + selL(), t: 'Top de proveedores', v: '—', s: 'Sin entradas en los meses elegidos.', ind, go});
+  const t5 = P.rows.slice(0, 5), may = P.rows[0];
+  const d = dt({cols: [{k: 'p', l: 'Proveedor', sub: 'tt'}, {k: 'usd', l: 'Entradas', t: 'usd'}, {k: 'pct', l: '% de las entradas', t: 'pct', heat: 1}, {k: 'prod', l: 'Productos', t: 'num'}, {k: 'meses', l: 'Meses con entregas', t: 'num'}],
+    rows: P.rows.slice(0, 10), search: false, foot: {usd: 'sum', pct: 'sum'}, footL: 'Diez principales', name: 'proveedores_principales'});
+  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas']),
+      {i: 'Cada anillo completo es el total de entradas del periodo (compras y transferencias); la parte encendida es lo que aporta ese proveedor.'})
+    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas']),
+      {i: 'Peso de cada tipo de proveedor en las entradas del periodo.'});
+  return arFicha({k: 'Abastecimiento · ' + selL(), t: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas',
+    s: `Los cinco principales reúnen el ${pct(P.top5)} de las entradas de ${nf(P.n)} proveedores; el mayor, ${esc(may.p)}, aporta el ${pct(P.top1)}. Los diez principales llegan al ${pct(P.top10)}, el índice de concentración es ${nf(P.hhi, 0)} y el ${pct(P.agro.pct)} viene de productores agroecológicos.`,
+    d, c, ind, go});
+}
+function areaMonta(pin) {
+  pin.querySelectorAll('.ar-i').forEach(b => b.onclick = () => pick(b.dataset.id));
+  pin.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => { S.arB = +b.dataset.fb; renderPanel(); });
+  pin.querySelectorAll('.ar-go').forEach(b => b.onclick = () => { const g = b.dataset.go; cierraFicha(); g === 'fr' ? mapaIr('ven', null, null, ['hor']) : mapaIr('abs', null, null, ['prov', 't']); });
+}
 // avance hacia la meta de un indicador con umbral: valor sobre meta, o meta sobre valor si menor es mejor
 const avance = id => { const m = V[id] && V[id].mt; if (!m || !m.L || !m.L.meta || !isFinite(m.v)) return null; return m.s > 0 ? m.v / m.L.meta : m.v > 0 ? m.L.meta / m.v : 1; };
 
@@ -4564,8 +4632,8 @@ function secResumen(el) {
     xi('I15', {l: 'Merma neta', v: usd(perd), u: '', s: `${pct(perd / r.V * 100)} de las ventas · frutas y hortalizas ${V.I15.v}`, g: MG.red(perd / r.V * 100, ['Frutas y hortalizas', V.I15.v])}),
     xi('I13', {l: 'Rotación de inventario', v: nf(inv.dias, 0) + ' días', u: '', s: `${nf(inv.rot_anual, 1)} veces al año · conteos de abril y septiembre`, g: mt('I13') ? MG.vueltas(inv.rot_anual, mt('I13').L.meta, inv.dias) : ''}),
     xi('I14', {l: 'Margen sobre inventario', u: 'al año', g: pI14 == null ? '' : MG.espiral(pI14, mt('I14').v, mt('I14').L.meta, x => '$ ' + nf(x, 2))}),
-    {l: 'Top de productos por franja horaria', v: `<span id="kx-frv">${fr ? T ? esc(T[pk].p || '—') : '…' : '—'}</span>`, s: fr ? `el más vendido de ${FRJ[pk][2]}, la franja con más venta (${pct(fr[pk].pv)})` : 'sin ventas por hora en los meses elegidos', g: fr ? MG.franjas(fr, T, pk) : ''},
-    {l: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas', s: `cinco principales de ${nf(P.n)} proveedores`, g: tp.length ? MG.proveedores(tp) : ''}]);
+    {ar: 'fr', l: 'Top de productos por franja horaria', v: `<span id="kx-frv">${fr ? T ? esc(T[pk].p || '—') : '…' : '—'}</span>`, s: fr ? `el más vendido de ${FRJ[pk][2]}, la franja con más venta (${pct(fr[pk].pv)})` : 'sin ventas por hora en los meses elegidos', g: fr ? MG.franjas(fr, T, pk) : ''},
+    {ar: 'pv', l: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas', s: `cinco principales de ${nf(P.n)} proveedores`, g: tp.length ? MG.proveedores(tp) : ''}]);
   // el producto más vendido de cada franja necesita el detalle por hora: se completa cuando llega
   if (fr && !T) cargaVH().then(() => { const d = $('mg-frd'), v = $('kx-frv'); if (!d || S.sec !== 'res') return; const t = topFranjas(); d.innerHTML = mgFranjasD(t); if (v) v.textContent = t[pk].p || '—'; }).catch(() => { const d = $('mg-frd'); if (d) d.innerHTML = mgTx(166, 66, 'Sin detalle por hora', 'mg-u'); });
 }
@@ -5823,7 +5891,7 @@ function abrirInforme() {
 /* ---------- periodo ---------- */
 function refresh() {
   compute(); renderHead(); syncHash(); swap($('secp'), renderSeccion);
-  if (S.sel && DRW.open) renderPanel();
+  if ((S.sel || S.area) && DRW.open) renderPanel();
 }
 function setInicio(k) {
   PER = D.meses.slice(ix(k));
@@ -5863,7 +5931,7 @@ const TEMAS = [
 let theme = 'oliva';
 try { const g = localStorage.getItem('pd-tema'); theme = TEMAS.some(t => t.id === g) ? g : theme; } catch (e) {}
 const applyTheme = () => { document.documentElement.dataset.theme = theme; $('themetip').textContent = 'Tema: ' + TEMAS.find(t => t.id === theme).n; };
-const repaint = () => { applyTheme(); defaults(); compute(); renderHead(); renderSeccion(); if (S.sel && DRW.open) renderPanel(); };
+const repaint = () => { applyTheme(); defaults(); compute(); renderHead(); renderSeccion(); if ((S.sel || S.area) && DRW.open) renderPanel(); };
 function setTheme(id) { theme = id; try { localStorage.setItem('pd-tema', theme); } catch (e) {} repaint(); }
 function cycleTheme() {
   openPop($('theme'), `<div class="pop__head">Apariencia <small>${TEMAS.length} temas</small></div><div class="temas" role="radiogroup" aria-label="Tema de color">${TEMAS.map(t => `<button type="button" class="tema" role="radio" data-t="${t.id}" aria-checked="${t.id === theme}"><span class="tema__sw">${t.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><span><b>${t.n}</b><small>${t.d}</small></span>${t.id === theme ? '<em>ACTIVO</em>' : ''}</button>`).join('')}</div>`,
