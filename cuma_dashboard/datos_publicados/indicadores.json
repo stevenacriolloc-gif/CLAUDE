@@ -662,8 +662,8 @@
  },
  "cobertura": {
   "completos": 14,
-  "parciales": 3,
-  "sin_datos": 6,
+  "parciales": 4,
+  "sin_datos": 5,
   "tablero_pct": 100,
   "tablero_completos": 9
  },
@@ -206493,6 +206493,413 @@
    0,
    0,
    9500
+  ]
+ },
+ "quiebre": {
+  "n": 274,
+  "dias": 153,
+  "z": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1047,
+   708,
+   642,
+   694,
+   883
+  ],
+  "dp": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   8494,
+   8220,
+   8494,
+   8494,
+   8220
+  ],
+  "tasa": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   12.3,
+   8.6,
+   7.6,
+   8.2,
+   10.7
+  ],
+  "productos": 3291,
+  "coinciden": 2772,
+  "costo_pct": 53.5,
+  "rot": 4.93,
+  "inv": 12182.0,
+  "top": [
+   {
+    "p": "Yogurt Regeneris Kefir Vainilla 180g",
+    "cat": "Lacteos",
+    "z": 97,
+    "tasa": 63.4,
+    "inv": 0.51,
+    "dias": 7.0,
+    "rot": 48.9
+   },
+   {
+    "p": "Pan Integral Rustico 400g",
+    "cat": "Panaderia",
+    "z": 85,
+    "tasa": 55.6,
+    "inv": 1.22,
+    "dias": 4.0,
+    "rot": 101.8
+   },
+   {
+    "p": "Yogurt Regeneris Kefir Frut Rojos 180g",
+    "cat": "Lacteos",
+    "z": 83,
+    "tasa": 54.2,
+    "inv": 0.65,
+    "dias": 7.0,
+    "rot": 52.3
+   },
+   {
+    "p": "Galleta Hogareña 200g",
+    "cat": "Confiteria",
+    "z": 83,
+    "tasa": 54.2,
+    "inv": 2.09,
+    "dias": 24.0,
+    "rot": 15.1
+   },
+   {
+    "p": "Yogurt Chiveria Semidescremado Frutilla 950g",
+    "cat": "Lacteos",
+    "z": 80,
+    "tasa": 52.3,
+    "inv": 2.62,
+    "dias": 11.0,
+    "rot": 33.7
+   },
+   {
+    "p": "Patatas Natural 180g",
+    "cat": "Snack",
+    "z": 79,
+    "tasa": 51.6,
+    "inv": 1.65,
+    "dias": 14.0,
+    "rot": 25.3
+   },
+   {
+    "p": "Patatas Cebolla 280g",
+    "cat": "Snack",
+    "z": 70,
+    "tasa": 45.8,
+    "inv": 2.0,
+    "dias": 13.0,
+    "rot": 28.9
+   },
+   {
+    "p": "Queso Crema Ligh Toni 225g",
+    "cat": "Lacteos",
+    "z": 68,
+    "tasa": 44.4,
+    "inv": 2.87,
+    "dias": 22.0,
+    "rot": 16.3
+   },
+   {
+    "p": "Yogurt la Hacienda Frutilla Funda 900lt",
+    "cat": "Lacteos",
+    "z": 68,
+    "tasa": 44.4,
+    "inv": 0.68,
+    "dias": 11.0,
+    "rot": 34.0
+   },
+   {
+    "p": "Papas Rizadas Limon 45g",
+    "cat": "Snack",
+    "z": 68,
+    "tasa": 44.4,
+    "inv": 0.8,
+    "dias": 20.0,
+    "rot": 18.7
+   },
+   {
+    "p": "Cereal de Trigo Chichitos 300g",
+    "cat": "Confiteria",
+    "z": 61,
+    "tasa": 39.9,
+    "inv": 3.2,
+    "dias": 18.0,
+    "rot": 20.7
+   },
+   {
+    "p": "Papas Tostitos 150g",
+    "cat": "Snack",
+    "z": 58,
+    "tasa": 37.9,
+    "inv": 2.17,
+    "dias": 14.0,
+    "rot": 25.5
+   },
+   {
+    "p": "Cola Pepsi 300ml",
+    "cat": "Bebidas sin Alcohol",
+    "z": 57,
+    "tasa": 37.3,
+    "inv": 0.56,
+    "dias": 18.0,
+    "rot": 20.4
+   },
+   {
+    "p": "Mantequilla con Sal Kiosco 250g",
+    "cat": "Aceites y Grasas",
+    "z": 56,
+    "tasa": 36.6,
+    "inv": 3.44,
+    "dias": 13.0,
+    "rot": 28.4
+   },
+   {
+    "p": "Pan Artesanal Integral Bimbo 560g",
+    "cat": "Panaderia",
+    "z": 54,
+    "tasa": 35.3,
+    "inv": 3.52,
+    "dias": 9.0,
+    "rot": 41.7
+   },
+   {
+    "p": "Fuze Tea Negro Limon 1lt",
+    "cat": "Bebidas sin Alcohol",
+    "z": 53,
+    "tasa": 34.6,
+    "inv": 1.98,
+    "dias": 25.0,
+    "rot": 14.6
+   },
+   {
+    "p": "Papas Fritas Albricias 100g",
+    "cat": "Snack",
+    "z": 52,
+    "tasa": 34.0,
+    "inv": 1.09,
+    "dias": 12.0,
+    "rot": 31.5
+   },
+   {
+    "p": "Patatas Cebolla 90g",
+    "cat": "Snack",
+    "z": 52,
+    "tasa": 34.0,
+    "inv": 0.72,
+    "dias": 16.0,
+    "rot": 23.0
+   },
+   {
+    "p": "Yogurt Griego El Tokte 900g",
+    "cat": "Lacteos",
+    "z": 51,
+    "tasa": 33.3,
+    "inv": 5.04,
+    "dias": 6.0,
+    "rot": 62.0
+   },
+   {
+    "p": "Huevo Runa la Hacienda X12",
+    "cat": "Huevos",
+    "z": 51,
+    "tasa": 33.3,
+    "inv": 6.95,
+    "dias": 13.0,
+    "rot": 27.2
+   },
+   {
+    "p": "Tostado Grande",
+    "cat": "Snack",
+    "z": 51,
+    "tasa": 33.3,
+    "inv": 1.25,
+    "dias": 17.0,
+    "rot": 21.8
+   },
+   {
+    "p": "Huevo la Hacienda X30",
+    "cat": "Huevos",
+    "z": 50,
+    "tasa": 32.7,
+    "inv": 7.91,
+    "dias": 16.0,
+    "rot": 22.8
+   },
+   {
+    "p": "Pan Blanco de Masa Madre",
+    "cat": "Panaderia",
+    "z": 49,
+    "tasa": 32.0,
+    "inv": 1.72,
+    "dias": 5.0,
+    "rot": 68.8
+   },
+   {
+    "p": "Patatas Natural 115g",
+    "cat": "Snack",
+    "z": 48,
+    "tasa": 31.4,
+    "inv": 1.36,
+    "dias": 18.0,
+    "rot": 20.1
+   },
+   {
+    "p": "Carne Molida la Italiana 450g",
+    "cat": "Carnes",
+    "z": 47,
+    "tasa": 30.7,
+    "inv": 3.29,
+    "dias": 10.0,
+    "rot": 36.6
+   },
+   {
+    "p": "Queso Mozzarella la Hacienda 500g",
+    "cat": "Lacteos",
+    "z": 46,
+    "tasa": 30.1,
+    "inv": 3.39,
+    "dias": 16.0,
+    "rot": 23.0
+   },
+   {
+    "p": "Patacon Chifle Sal 200g",
+    "cat": "Snack",
+    "z": 43,
+    "tasa": 28.1,
+    "inv": 2.6,
+    "dias": 19.0,
+    "rot": 18.9
+   },
+   {
+    "p": "Patatas Natural 280g",
+    "cat": "Snack",
+    "z": 43,
+    "tasa": 28.1,
+    "inv": 2.57,
+    "dias": 23.0,
+    "rot": 15.8
+   },
+   {
+    "p": "Galleta Maria 165g",
+    "cat": "Confiteria",
+    "z": 43,
+    "tasa": 28.1,
+    "inv": 1.82,
+    "dias": 35.0,
+    "rot": 10.3
+   },
+   {
+    "p": "Huevo la Hacienda X15",
+    "cat": "Huevos",
+    "z": 42,
+    "tasa": 27.5,
+    "inv": 8.63,
+    "dias": 18.0,
+    "rot": 20.0
+   },
+   {
+    "p": "Yogurt Alpina Mora 180g",
+    "cat": "Lacteos",
+    "z": 42,
+    "tasa": 27.5,
+    "inv": 1.1,
+    "dias": 13.0,
+    "rot": 28.3
+   },
+   {
+    "p": "Funda Rollo Negra 30x35 la Dura X 10",
+    "cat": "Limpieza",
+    "z": 39,
+    "tasa": 25.5,
+    "inv": 4.48,
+    "dias": 55.0,
+    "rot": 6.6
+   },
+   {
+    "p": "Azucar Morena San Carlos 2kg",
+    "cat": "Arroz, Azucar, Endulcorantes",
+    "z": 38,
+    "tasa": 24.8,
+    "inv": 6.02,
+    "dias": 55.0,
+    "rot": 6.7
+   },
+   {
+    "p": "Fuze Tea Negro Limon 1.5lt",
+    "cat": "Bebidas sin Alcohol",
+    "z": 38,
+    "tasa": 24.8,
+    "inv": 1.92,
+    "dias": 29.0,
+    "rot": 12.4
+   },
+   {
+    "p": "Vivant Lipotermica 500cc",
+    "cat": "Bebidas sin Alcohol",
+    "z": 37,
+    "tasa": 24.2,
+    "inv": 1.87,
+    "dias": 26.0,
+    "rot": 13.9
+   },
+   {
+    "p": "Bebida de Manzana Frutaris 2lt",
+    "cat": "Bebidas sin Alcohol",
+    "z": 37,
+    "tasa": 24.2,
+    "inv": 1.19,
+    "dias": 19.0,
+    "rot": 19.2
+   },
+   {
+    "p": "Tortilla Mama Fany Integral 400g",
+    "cat": "Confiteria",
+    "z": 36,
+    "tasa": 23.5,
+    "inv": 4.37,
+    "dias": 18.0,
+    "rot": 20.8
+   },
+   {
+    "p": "Helado San Sebas Limon 350ml",
+    "cat": "Congelados",
+    "z": 35,
+    "tasa": 22.9,
+    "inv": 13.38,
+    "dias": 41.0,
+    "rot": 9.0
+   },
+   {
+    "p": "Patatas Palitos 60g",
+    "cat": "Snack",
+    "z": 35,
+    "tasa": 22.9,
+    "inv": 0.5,
+    "dias": 15.0,
+    "rot": 23.6
+   },
+   {
+    "p": "Yogurt Griego Natural El Tokte 400g",
+    "cat": "Lacteos",
+    "z": 34,
+    "tasa": 22.2,
+    "inv": 3.46,
+    "dias": 8.0,
+    "rot": 48.3
+   }
   ]
  }
 }
