@@ -1587,28 +1587,44 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .pm-ctl{position:sticky;top:calc(var(--toph,64px) + 8px);display:block;padding:16px;border:1px solid var(--line);border-radius:var(--r-card,10px);background:var(--card-bg);max-height:calc(100dvh - var(--toph,64px) - 24px);overflow-y:auto;scrollbar-width:thin}
 .pm-ct{margin:0;font-size:14px;font-weight:700;color:var(--ink-strong);list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 .pm-ct::-webkit-details-marker{display:none}
-.pm-ct::after{content:"−";font-weight:700;color:var(--muted)}.pm-pc:not([open]) .pm-ct::after{content:"+"}
-.pm-pcb{display:flex;flex-direction:column;gap:12px;margin-top:12px}
-.pm-b{display:flex;flex-direction:column;gap:6px;position:relative}
+.pm-ct::after,.pm-d summary::after{content:"";width:7px;height:7px;margin-right:3px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .3s cubic-bezier(.2,0,0,1)}
+.pm-pc[open]>.pm-ct::after,.pm-d[open]>summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+.pm-pcb{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.pm-b{display:flex;flex-direction:column;gap:7px;position:relative}
 .pm-lb{font-size:11px;font-weight:600;color:var(--muted)}
-.pm-seg{justify-content:flex-start;padding:3px}.pm-seg button{flex:1;padding:6px 8px}
-.pm-seg button[aria-pressed="true"],.pm-seg button[aria-pressed="true"]:hover{background:var(--band,var(--ink-strong));color:var(--on-band,#fff)}
-.pm-q{display:flex;flex:none;max-width:none;height:38px}.pm-q input{width:100%}
+/* botones segmentados: una pista lisa y un indicador que se desliza */
+.pm-seg{position:relative;display:flex;padding:3px;border-radius:9px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.pm-seg::before{content:"";position:absolute;top:3px;bottom:3px;left:calc(3px + (100% - 6px) / var(--n) * var(--i));width:calc((100% - 6px) / var(--n));border-radius:7px;background:var(--band,var(--ink-strong));transition:left .38s cubic-bezier(.2,.9,.25,1)}
+.pm-seg button{appearance:none;position:relative;z-index:1;flex:1;padding:7px 6px;border:0;border-radius:7px;background:transparent;font:600 12px var(--font);color:var(--ink);cursor:pointer;transition:color .3s}
+.pm-seg button[aria-pressed="true"]{color:var(--on-band,#fff)}
+.pm-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* buscador relleno, sin contorno */
+.pm-q{display:flex;flex:none;max-width:none;height:36px}
+.pm-ctl .pm-q input{width:100%;border:0;border-radius:9px;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:none;transition:background-color .25s}
+.pm-ctl .pm-q input:focus{outline:none;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .pm-res[hidden]{display:none}
-.pm-res{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;padding:5px;border:1px solid var(--line);border-radius:var(--r-ctl,8px);background:var(--pop-bg,var(--card-bg));box-shadow:0 12px 28px var(--glass-shadow)}
+.pm-res{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;padding:5px;border-radius:9px;background:var(--pop-bg,var(--card-bg));box-shadow:0 14px 30px -10px var(--glass-shadow),0 0 0 1px var(--line)}
 .pm-res button{appearance:none;display:flex;flex-direction:column;gap:1px;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
-.pm-res button:hover{background:var(--glass-flat)}.pm-res b{font-size:12px;color:var(--ink-strong)}.pm-res small{font-size:10.5px;color:var(--muted)}
-.pm-d{border:1px solid var(--line);border-radius:var(--r-ctl,8px);padding:0 10px}
-.pm-d summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;font-size:12.5px;font-weight:600;color:var(--ink-strong);cursor:pointer;list-style:none}
+.pm-res button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.pm-res b{font-size:12px;color:var(--ink-strong)}.pm-res small{font-size:10.5px;color:var(--muted)}
+/* secciones desplegables: solo un filete fino entre ellas */
+.pm-d{border-top:1px solid var(--line);padding:0}
+.pm-d+.pm-d{margin-top:-14px}
+.pm-d summary{display:flex;align-items:center;gap:8px;padding:11px 0;font-size:12.5px;font-weight:600;color:var(--ink-strong);cursor:pointer;list-style:none}
 .pm-d summary::-webkit-details-marker{display:none}
-.pm-d summary::before{content:"+";font-weight:700;color:var(--muted);margin-right:-2px}.pm-d[open] summary::before{content:"−"}
 .pm-d summary small{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted)}
-.pm-ls{display:flex;flex-direction:column;gap:2px;padding-bottom:8px}
+.pm-ls{display:flex;flex-direction:column;gap:1px;padding-bottom:10px}
 .pm-lsc{max-height:220px;overflow-y:auto;scrollbar-width:thin}
-.pm-ls label{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:7px;padding:4px 2px;font-size:12px;color:var(--ink);cursor:pointer;border-radius:5px}
-.pm-ls label:hover{background:var(--glass-flat)}.pm-ls small{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.pm-ls input{accent-color:var(--band,var(--accent));margin:0}
-.pm-qk{display:flex;gap:5px;flex-wrap:wrap;padding-bottom:6px}.pm-qk .mcb{padding:4px 8px;font-size:11px}
+.pm-ls label{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 4px;font-size:12px;color:var(--ink);cursor:pointer;border-radius:6px;transition:background-color .2s}
+.pm-ls label:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.pm-ls small{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* casillas propias: cuadro fino que se rellena al marcar */
+.pm-ls input{appearance:none;-webkit-appearance:none;width:15px;height:15px;margin:0;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:4px;background:transparent center/10px no-repeat;cursor:pointer;transition:background-color .2s,border-color .2s}
+.pm-ls input:checked{border-color:var(--band,var(--ink-strong));background-color:var(--band,var(--ink-strong));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.6' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pm-ls input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* atajos y botones del panel: texto sobre un fondo apenas visible */
+.pm-qk{display:flex;gap:5px;flex-wrap:wrap;padding-bottom:6px}
+.pm-bt{appearance:none;padding:5px 10px;border:0;border-radius:7px;background:color-mix(in srgb,var(--ink) 6%,transparent);font:600 11px var(--font);color:var(--ink-strong);cursor:pointer;transition:background-color .2s}
+.pm-bt:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.pm-bt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pm-nt{margin:0 0 8px;font-size:11px;line-height:1.4;color:var(--muted)}
 .pm-lg{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:10.5px;color:var(--muted)}
 .pm-lg span{display:inline-flex;align-items:center;gap:5px}
@@ -1619,7 +1635,7 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .pm-fs{display:flex;flex-direction:column;margin-top:4px}
 .pm-fs div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:12px}
 .pm-fs span{color:var(--muted)}.pm-fs b{font-weight:600;color:var(--ink-strong);text-align:right}
-.pm-go{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pm-go .mcb{padding:6px 10px;font-size:11.5px}
+.pm-go{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 @media (max-width:1100px){.pm{grid-template-columns:minmax(0,1fr)}.pm-ctl{position:static;max-height:none;order:-1}}
 
 /* tema Carmesí: la hoja de ProDesarrollo de fondo, abajo a la derecha, detrás de las tarjetas */
@@ -5985,8 +6001,9 @@ function secProductos(el) {
     if (!IV) cargaIV().then(() => { if (S.sec === 'prod' && $('pm-m')) { delete AGG.pm; pmPanel(); pmMatriz(); } }).catch(() => { const m = $('pm-m'); if (m) m.innerHTML = '<div class="empty-st">No se pudo cargar el inventario de cada producto.</div>'; }); });
 }
 
-function pmMatriz() {
+function pmMatriz(suave) {
   const el = $('pm-m'); if (!el) return; const st = pmSt();
+  if (suave && !reduce() && el.firstElementChild) { el.getAnimations().forEach(a => a.cancel()); el.animate([{opacity: .35}, {opacity: 1}], {duration: 320, easing: 'cubic-bezier(.2,0,0,1)'}); }
   if (!IV) { el.innerHTML = '<div class="empty-st">Cargando el inventario de cada producto…</div>'; return; }
   const C = PM_COL[st.x], A = pmFilas();
   const F = A.filter(r => (!st.tp.length || st.tp.includes(r.tp)) && (!st.cat.length || st.cat.includes(r.c)));
@@ -6013,7 +6030,7 @@ function pmMatriz() {
     <p class="fg-src">Fuente: líneas de venta del periodo (sin IVA), conteos físicos y existencia diaria para la rotación, y diferencias de conteo sobre las entradas del periodo para la merma. ${nf(A.length - F.length)} productos ocultos por los filtros.</p>`;
   el.onclick = e => { const t = e.target.closest('.pm-t'), m = e.target.closest('.pm-mas');
     if (t) { st.p = st.p === +t.dataset.p ? null : +t.dataset.p; el.querySelectorAll('.pm-t.on').forEach(x => x.classList.remove('on')); if (st.p != null) t.classList.add('on'); pmDet(); }
-    else if (m) { st.abre = m.dataset.k || null; pmMatriz(); } };
+    else if (m) { st.abre = m.dataset.k || null; pmMatriz(true); } };
 }
 // lleva un producto a la vista: abre su casilla si estaba oculto y lo marca
 function pmMarca(id) { const st = pmSt(), A = pmFilas(), r = A.find(x => x.id === id); if (!r) return; st.p = id;
@@ -6024,8 +6041,10 @@ function pmMarca(id) { const st = pmSt(), A = pmFilas(), r = A.find(x => x.id ==
 function pmPanel() {
   const el = $('pm-ctl'); if (!el) return; const st = pmSt();
   const A = IV ? pmFilas() : [], cuenta = f => A.filter(f).length;
-  const seg = (k, ops) => `<nav class="gb pm-seg" data-s="${k}">${ops.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(st[k]) === String(v)}">${l}</button>`).join('')}</nav>`;
+  const seg = (k, ops) => { const i = Math.max(0, ops.findIndex(([v]) => String(st[k]) === String(v)));
+    return `<nav class="pm-seg" data-s="${k}" style="--n:${ops.length};--i:${i}">${ops.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(st[k]) === String(v)}">${l}</button>`).join('')}</nav>`; };
   const cats = DET.cats.map((n, c) => [c, n, cuenta(r => r.c === c)]).filter(x => x[2]).sort((a, b) => b[2] - a[2]);
+  const ordenCats = () => { const ls = el.querySelector('.pm-lsc'); if (!ls) return; [...ls.children].sort((a, b) => (b.querySelector('input').checked - a.querySelector('input').checked) || 0).forEach(x => ls.appendChild(x)); ls.scrollTop = 0; };   // las elegidas suben arriba
   const ab = el.querySelector('.pm-pc'), abierto = ab ? ab.open : innerWidth > 1100;   // en pantallas angostas empieza plegado
   el.innerHTML = `<details class="pm-pc"${abierto ? ' open' : ''}><summary class="pm-ct">Panel de control</summary><div class="pm-pcb">
     <div class="pm-b"><span class="pm-lb">Totales en</span>${seg('u', [['$', '$ dólares'], ['%', '% del total']])}</div>
@@ -6035,17 +6054,18 @@ function pmPanel() {
       <div class="pm-ls">${PM_TIPOS.map(t => [t, cuenta(r => r.tp === t)]).filter(x => x[1]).map(([t, n]) => `<label><input type="checkbox" data-tp="${esc(t)}"${st.tp.includes(t) ? ' checked' : ''}><span>${t}</span><small>${nf(n)}</small></label>`).join('')}</div>
       <p class="pm-nt">Según el proveedor que más meses le entregó.</p></details>
     <details class="pm-d"${st.cat.length ? ' open' : ''}><summary>Categorías <small>${st.cat.length ? st.cat.length + ' elegidas' : 'todas'}</small></summary>
-      <div class="pm-qk"><button type="button" class="mcb" data-cq="todas">Todas</button><button type="button" class="mcb" data-cq="per">Perecibles</button><button type="button" class="mcb" data-cq="nop">No perecibles</button></div>
+      <div class="pm-qk"><button type="button" class="pm-bt" data-cq="todas">Todas</button><button type="button" class="pm-bt" data-cq="per">Perecibles</button><button type="button" class="pm-bt" data-cq="nop">No perecibles</button></div>
       <div class="pm-ls pm-lsc">${cats.map(([c, n, k]) => `<label><input type="checkbox" data-cat="${c}"${st.cat.includes(c) ? ' checked' : ''}><span>${esc(n)}</span><small>${nf(k)}</small></label>`).join('')}</div></details>
     <div class="pm-b"><span class="pm-lb">Productos por casilla</span>${seg('max', [[6, '6'], [12, '12'], [0, 'Todos']])}</div>
     <div class="pm-b"><span class="pm-lb">Merma: avance del cuadro</span><div class="pm-lg">${[[0, '0 %'], [2.5, '2,5 %'], [7, '7 %'], [14, '14 %'], [20, '20 % o más']].map(([m, l]) => `<span><i class="pm-t pm-mini" style="--m:${Math.min(1, m / 20)}"><i class="pm-l"></i></i>${l}</span>`).join('')}</div></div>
     <div class="pm-det" id="pm-det"></div></div></details>`;
+  el.querySelectorAll('details').forEach(pmPliega);
   el.querySelectorAll('.pm-seg').forEach(nav => nav.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; const k = nav.dataset.s, v = b.dataset.v;
-    st[k] = k === 'max' ? +v : v; nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (k === 'x') st.abre = null; pmMatriz(); });
-  el.querySelectorAll('[data-tp]').forEach(c => c.onchange = () => { st.tp = [...el.querySelectorAll('[data-tp]:checked')].map(x => x.dataset.tp); st.abre = null; pmPanelCuenta(); pmMatriz(); });
-  el.querySelectorAll('[data-cat]').forEach(c => c.onchange = () => { st.cat = [...el.querySelectorAll('[data-cat]:checked')].map(x => +x.dataset.cat); st.abre = null; pmPanelCuenta(); pmMatriz(); });
+    if (String(st[k]) === v) return; st[k] = k === 'max' ? +v : v; const bs = [...nav.querySelectorAll('button')]; nav.style.setProperty('--i', bs.indexOf(b)); bs.forEach(x => x.setAttribute('aria-pressed', x === b)); if (k === 'x') st.abre = null; pmMatriz(true); });
+  el.querySelectorAll('[data-tp]').forEach(c => c.onchange = () => { st.tp = [...el.querySelectorAll('[data-tp]:checked')].map(x => x.dataset.tp); st.abre = null; pmPanelCuenta(); pmMatriz(true); });
+  el.querySelectorAll('[data-cat]').forEach(c => c.onchange = () => { st.cat = [...el.querySelectorAll('[data-cat]:checked')].map(x => +x.dataset.cat); st.abre = null; pmPanelCuenta(); pmMatriz(true); });
   el.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const k = b.dataset.cq; st.cat = k === 'todas' ? [] : cats.map(x => x[0]).filter(c => !!DET.perec[c] === (k === 'per'));
-    el.querySelectorAll('[data-cat]').forEach(x => { x.checked = st.cat.includes(+x.dataset.cat); }); st.abre = null; pmPanelCuenta(); pmMatriz(); });
+    el.querySelectorAll('[data-cat]').forEach(x => { x.checked = st.cat.includes(+x.dataset.cat); }); ordenCats(); st.abre = null; pmPanelCuenta(); pmMatriz(true); });
   const qi = $('pm-q'), res = $('pm-res');
   qi.oninput = () => { st.q = qi.value; const t = norm(qi.value.trim()); if (t.length < 2) { res.hidden = true; return; }
     const hits = pmFilas().filter(r => norm(r.n).includes(t)).sort((a, b) => b.v - a.v).slice(0, 7);
@@ -6056,6 +6076,17 @@ function pmPanel() {
   qi.onkeydown = e => { if (e.key === 'Enter') { const b = res.querySelector('[data-p]'); if (b) b.click(); } if (e.key === 'Escape') res.hidden = true; };
   pmDet();
 }
+// abre o cierra un <details> deslizando su contenido (sin saltos)
+function pmPliega(d) {
+  const sm = d.querySelector(':scope>summary'), body = [...d.children].filter(x => x !== sm);
+  sm.onclick = e => { e.preventDefault(); if (d._an) return; const abrir = !d.open;
+    if (reduce()) { d.open = abrir; return; }
+    const h0 = d.offsetHeight; if (abrir) d.open = true; const h1 = abrir ? d.scrollHeight : sm.offsetHeight + parseFloat(getComputedStyle(d).paddingTop) + parseFloat(getComputedStyle(d).paddingBottom);
+    d.style.overflow = 'hidden'; d.classList.toggle('abriendo', abrir);
+    d._an = d.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], {duration: abrir ? 340 : 260, easing: 'cubic-bezier(.2,0,0,1)'});
+    body.forEach(x => x.animate([{opacity: abrir ? 0 : 1}, {opacity: abrir ? 1 : 0}], {duration: abrir ? 340 : 200, easing: 'ease'}));
+    d._an.onfinish = () => { if (!abrir) d.open = false; d.style.overflow = ''; d._an = null; d.classList.remove('abriendo'); }; };
+}
 const pmPanelCuenta = () => { const el = $('pm-ctl'); if (!el) return; const st = pmSt(), s = el.querySelectorAll('.pm-d summary small'); if (s[0]) s[0].textContent = st.tp.length ? st.tp.length + ' elegidos' : 'todos'; if (s[1]) s[1].textContent = st.cat.length ? st.cat.length + ' elegidas' : 'todas'; };
 // producto elegido: sus cifras y el acceso a Ventas e Inventario ya filtrados por él
 function pmDet() {
@@ -6064,7 +6095,8 @@ function pmDet() {
   const fila = (l, v) => `<div><span>${l}</span><b class="num">${v}</b></div>`;
   el.innerHTML = `<span class="pm-lb">Producto elegido</span><h4>${esc(r.n)}</h4><small class="pm-cat">${esc(r.cat)}${r.prov ? ' · ' + esc(r.prov) : ''}</small>
     <div class="pm-fs">${fila('Venta', usd(r.v))}${fila('Margen', r.mgp == null ? '—' : `${pct(r.mgp)} · ${usd(r.mg)}`)}${fila('Rotación', r.rot ? `${nf(r.rot, 1)} vueltas · ${nf(r.dias, 0)} días` : 'sin venta')}${fila('Existencia promedio', usd(r.inv))}${fila('Merma', r.mp == null ? 'sin entradas' : `${pct(r.mp)} · ${usd(r.perd)}`)}</div>
-    <div class="pm-go"><button type="button" class="mcb" data-go="ven">Ver en Ventas</button><button type="button" class="mcb" data-go="inv">Ver en Inventario</button></div>`;
+    <div class="pm-go"><button type="button" class="pm-bt" data-go="ven">Ver en Ventas</button><button type="button" class="pm-bt" data-go="inv">Ver en Inventario</button></div>`;
+  if (!reduce()) el.animate([{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}], {duration: 280, easing: 'cubic-bezier(.2,0,0,1)'});
   el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === 'ven') { S.vx = {cel: null, cat: null, prod: r.id}; goSec('ven'); } else { S.ix = {area: null, tipo: null, cat: null, orig: null, prod: r.id}; goSec('inv'); } });
 }
 const SECB = {prod: secProductos, res: secResumen, fin: secFinanzas, ven: secVentas, inv: secInventario, abs: secAbastecimientoVN, sec: secSector, mc: secMC, mapa: secMapa};
