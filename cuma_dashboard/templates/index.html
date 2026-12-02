@@ -2175,6 +2175,9 @@ const LEC = [
     'Conteos físicos valorados al costo.'],
   ['Entradas y costo de lo vendido', () => 'Cuando las entradas (compras y transferencias) superan el costo de lo vendido, el inventario crece; cuando quedan por debajo, se consume existencia.',
     'Compras netas, transferencias del centro de acopio y costo de ventas contable.'],
+  ['Diferencias de conteo por mes', () => { const m = selMerma(), r = calc(SI()), perd = -m.neto;
+    return `La merma neta del periodo es <b>${usd(perd)}</b>, el ${pct(perd / r.V * 100)} de las ventas: faltan ${usd(m.faltantes)} en los conteos y sobran ${usd(m.sobrantes)}. En frutas y hortalizas se pierde el ${V.I15.v} de lo que entra; en el conjunto de perecibles, el ${pct(m.perec_pct)}.`; },
+    'Conteos físicos frente a la existencia del sistema, al costo. Merma neta = faltantes − sobrantes.'],
   ['Concentración de compras', () => { const ii = SI(), h = ii.map(i => D.hhi_mes[i]), s = h.filter(v => v != null), on = s.filter(v => v > 1500).length, mx = mesMax(h, ii.map(i => D.meses[i]));
     return s.length ? `En <b>${on} de ${s.length} meses</b> el índice supera 1.500 (concentración moderada)${mx ? `; el máximo fue en ${lblL(mx.k)} (${nf(mx.v)})` : ''}. Depender de pocos proveedores eleva el riesgo de desabastecimiento.` : null; },
     'Compras netas y transferencias. HHI (índice Herfindahl-Hirschman) = suma de los cuadrados de la participación de cada proveedor; sobre 1.500 hay concentración moderada y sobre 2.500, alta.'],
@@ -3058,7 +3061,7 @@ function renderPanel() {
   pin.innerHTML = `
     <article class="ficha">
       <header class="ficha__h"><div class="ficha__t"><span class="ficha__k"><span class="dot sm ${k.st}"></span>${i.id} · ${k.st === 'na' ? (i.e === 'none' ? 'Sin datos' : 'Se lee por su tendencia') : ST[k.st]}</span><h2>${i.n}</h2><div class="ficha__v num ${k.txt ? 'txt' : ''}">${k.v}${k.u ? `<small>${k.u}</small>` : ''}</div></div>
-        <div class="ficha__s"><p>${k.nt || k.s}${k.nt ? ' ' + info(k.s) : ''}</p>${pl.length ? `<div class="ficha__qh"><span>Qué hacer</span><ul>${pl.map(x => `<li><b>${x.a}</b> · ${x.r}</li>`).join('')}</ul></div>` : ''}</div>
+        <div class="ficha__s"><p class="ficha__p">${k.s || k.nt || ''}</p>${pl.length ? `<div class="ficha__qh"><span>Qué hacer</span><ul>${pl.map(x => `<li><b>${x.a}</b> · ${x.r}</li>`).join('')}</ul></div>` : ''}</div>
         <div class="ficha__b"><button type="button" class="tbtn" id="f-comp" aria-label="Compartir esta ficha"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M8.5 9.5H7.4c-1.9 0-2.9 0-3.5.6-.6.6-.6 1.6-.6 3.5v3.1c0 1.9 0 2.9.6 3.5.6.6 1.6.6 3.5.6h9.2c1.9 0 2.9 0 3.5-.6.6-.6.6-1.6.6-3.5v-3.1c0-1.9 0-2.9-.6-3.5-.6-.6-1.6-.6-3.5-.6h-1.1" opacity=".5"/><path d="M12 15V3m0 0L8.7 6.3M12 3l3.3 3.3"/></g></svg><span class="tip">Compartir</span></button><button type="button" class="tbtn ficha__info" id="f-info" aria-haspopup="dialog" aria-expanded="false" aria-label="Fórmula y especificaciones"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10" opacity=".5"/><path d="M12 17v-6"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></g></svg><span class="tip">Fórmula y especificaciones</span></button></div></header>
       <div class="ficha__g"><div class="ficha__d">${tab || `<div class="ficha__vacio"><b>Sin datos en los archivos</b>${D.faltan.filter(f => f[1].split(/,\s*/).includes(i.id)).map(f => `<span>${f[0]}<em>${f[3]}</em></span>`).join('') || `<span>${i.q}</span>`}</div>`}</div>
         <div class="ficha__c">${detailViz(i.id)}</div></div>
@@ -3068,6 +3071,8 @@ function renderPanel() {
   $('f-info').onclick = () => openPop($('f-info'), `<div class="pop__head">${i.id} · ${i.c}</div>
     ${OPC.map(([, t, h]) => `<div class="pop__sub">${t}</div><div class="pop__blk">${h}</div>`).join('')}
     ${falta.length ? `<div class="pop__sub">Datos que faltan</div><div class="pop__blk">${falta.map(f => `<p>${f[0]} <small>· ${f[3]} · ${f[4]}</small></p>`).join('')}</div>` : ''}`, null, 'pop--sema pop--info');
+  // el párrafo que interpreta el análisis va junto a la cifra grande, como en las fichas de franjas y proveedores: si la primera gráfica trae su lectura, esa reemplaza a la nota general
+  const lec = pin.querySelector('.ficha__c .fg-lec'), par = pin.querySelector('.ficha__p'); if (lec && par) { par.innerHTML = lec.innerHTML; lec.remove(); }
   flush(pin);
   drawDetail(i.id);
 }
