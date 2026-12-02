@@ -4817,17 +4817,14 @@ function areaMonta(pin) {
 const avance = id => { const m = V[id] && V[id].mt; if (!m || !m.L || !m.L.meta || !isFinite(m.v)) return null; return m.s > 0 ? m.v / m.L.meta : m.v > 0 ? m.L.meta / m.v : 1; };
 
 /* ---------- 1. Resumen ejecutivo ---------- */
-// pestañas de las cuatro secciones, arriba del Resumen ejecutivo: nombre, una cifra clave y acceso directo
+// pestañas de las cuatro secciones, arriba del Resumen ejecutivo: nombre y acceso directo
 const RS_ICO = {
   fin: '<path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/>',
   ven: '<path d="M4 5h2l2 10h10l2-7H7.2"/><circle cx="10" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
   inv: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>',
   abs: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>'};
-function rsSecs() {
-  const r = calc(SI()), inv = D.inventario, P = selProv(), perd = -selMerma().neto;
-  const d = {fin: `margen ${pct(r.mb)} · resultado ${usd(r.V - r.CV - r.GO)}`, ven: `${usd(r.vmes)} al mes · ticket ${usd(r.ticket, 2)}`,
-    inv: `${nf(inv.rot_anual, 1)} vueltas al año · merma ${usd(perd)}`, abs: `${nf(P.n)} proveedores · los cinco primeros ${pct(P.top5, 0)}`};
-  return `<nav class="rs-secs" aria-label="Secciones del tablero">${SECS.map(([k, n]) => `<button type="button" class="rs-sec" data-go="${k}"><svg class="rs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${RS_ICO[k] || ''}</g></svg><span class="rs-t"><b>${n}</b><small>${d[k] || ''}</small></span>${CHEV}</button>`).join('')}</nav>`;
+function rsSecs() {   // solo el nombre de cada sección, sin cifras
+  return `<nav class="rs-secs" aria-label="Secciones del tablero">${SECS.map(([k, n]) => `<button type="button" class="rs-sec" data-go="${k}"><svg class="rs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${RS_ICO[k] || ''}</g></svg><span class="rs-t"><b>${n}</b></span>${CHEV}</button>`).join('')}</nav>`;
 }
 function secResumen(el) {
   const r = calc(SI()), perd = -selMerma().neto, inv = D.inventario;
