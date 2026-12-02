@@ -983,7 +983,7 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .ficha__vacio b{font-size:13px;font-weight:600;color:var(--ink-strong)}
 .ficha__vacio span{font-size:12.5px;line-height:1.4;color:var(--ink)}
 .ficha-ar .ficha__v.txt{color:var(--ink-strong);white-space:normal;font-size:clamp(22px,2vw,28px)}
-.ar-pie{display:flex;align-items:center;justify-content:space-between;gap:14px 22px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
+.ar-pie{display:flex;align-items:center;justify-content:flex-end;gap:14px 22px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
 .ar-is{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .ar-is>span{font-size:12px;color:var(--muted);margin-right:2px}
 .ar-i,.ar-go{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card-bg);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;transition:background-color .25s cubic-bezier(.32,.72,0,1),border-color .25s cubic-bezier(.32,.72,0,1),transform .2s cubic-bezier(.32,.72,0,1)}
@@ -2296,7 +2296,7 @@ function dtBuild(el) {
         ? `<nav class="dt-f" data-k="${k}" aria-label="Filtrar por ${esc(col(k).l)}">${['', ...vals].map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === ''}">${v === '' ? 'Todos' : esc(v)}</button>`).join('')}</nav>`
         : `<label class="dt-s"><select data-k="${k}" aria-label="Filtrar por ${esc(col(k).l)}"><option value="">${esc(FL[k] || col(k).l || 'Filtro')}: todas</option>${vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></label>`).join('')}
       <span class="dt-n"></span>
-      <button type="button" class="dt-csv" title="Descargar CSV" aria-label="Descargar la tabla en CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg></button></div>` : ''}
+      ${o.csv === false ? '' : `<button type="button" class="dt-csv" title="Descargar CSV" aria-label="Descargar la tabla en CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>`}</div>` : ''}
     <div class="dt-w"${o.h ? ` style="max-height:${o.h}px"` : ''}><table class="dt-tbl dyn"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
     <button type="button" class="dt-more" hidden></button>`;
   // dentro de una ventana de alto fijo, la tabla se desplaza: se puede recorrer con el teclado
@@ -2418,16 +2418,17 @@ Chart.register({id: 'wfc', afterDatasetsDraw(ch) {
   });
 }});
 Chart.register({id: 'plab', afterDatasetsDraw(ch) {
-  const ctx = ch.ctx;
-  ch.data.datasets.forEach((ds, i) => {
+  const ctx = ch.ctx, usados = [];   // rótulos ya escritos en este dibujo (para no encimarlos); los de negrita, primero
+  ch.data.datasets.map((ds, i) => [ds, i]).sort((a, b) => (b[0].nameW || 0) - (a[0].nameW || 0)).forEach(([ds, i]) => {
     if (!ds.names) return; const meta = ch.getDatasetMeta(i); if (meta.hidden) return;
     ctx.save(); ctx.font = `${ds.nameW || 500} ${ds.nameS || 10.5}px ${FONT()}`;
     meta.data.forEach((el, j) => {
       const nm = ds.names[j]; if (!nm) return; const lp = ds.lpos && ds.lpos[j];
-      const x0 = el.x, y0 = el.y, lx = lp ? ch.scales.x.getPixelForValue(lp[0]) : x0 + 9, ly = lp ? ch.scales.y.getPixelForValue(lp[1]) : y0;
+      const x0 = el.x, y0 = el.y, bb = ch.config.type === 'bubble' && el.options && el.options.radius, izq = bb && x0 > (ch.chartArea.left + ch.chartArea.right) / 2, lx = lp ? ch.scales.x.getPixelForValue(lp[0]) : bb ? (izq ? x0 - el.options.radius - 5 : x0 + el.options.radius + 5) : x0 + 9, ly = lp ? ch.scales.y.getPixelForValue(lp[1]) : y0;
       if (lp) { ctx.strokeStyle = css('--line'); ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(lx, ly); ctx.stroke(); }
-      ctx.fillStyle = ds.nameC || css('--muted'); ctx.textAlign = lp ? 'center' : 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = ds.nameC || css('--muted'); ctx.textAlign = lp ? 'center' : izq ? 'right' : 'left'; ctx.textBaseline = 'middle';
       if (lp) { const w = ctx.measureText(nm).width; ctx.fillStyle = css('--surface'); ctx.fillRect(lx - w / 2 - 3, ly - 7, w + 6, 14); ctx.fillStyle = ds.nameC || css('--muted'); }
+      if (ds.sinChoque) { const w = ctx.measureText(nm).width, x1 = ctx.textAlign === 'right' ? lx - w : ctx.textAlign === 'center' ? lx - w / 2 : lx, r = [x1 - 2, ly - 7, x1 + w + 2, ly + 7]; if (usados.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) return; usados.push(r); }
       ctx.fillText(nm, lx, ly);
     });
     ctx.restore();
@@ -3031,7 +3032,7 @@ const PLAN = {
 const PLAN_IND = {I1: [2, 4], I2: [1], I3: [1, 2], I4: [1], I5: [6, 5], I6: [1, 2], I7: [6, 1], I11: [6, 5], I13: [2, 3], I14: [3, 2]};
 const planDe = id => (V[id].st === 'bad' || V[id].st === 'warn') && PLAN_IND[id] ? PLAN_IND[id].map(n => PLAN[n]) : [];
 // fichas que se muestran sin recomendaciones («Qué hacer»): crecimiento (I5), margen bruto (I1) y gasto sobre ventas (I2)
-const FICHA_SIN_PLAN = new Set(['I5', 'I1', 'I2']);
+const FICHA_SIN_PLAN = new Set(['I5', 'I1', 'I2', 'I13', 'I14']);
 function renderPanel() {
   syncHash();
   ['p1', 'p2', 'a1', 'a2'].forEach(kill);
@@ -3071,6 +3072,15 @@ function renderPanel() {
   drawDetail(i.id);
 }
 // gráficas de cada indicador: las figuras del informe y la posición frente al sector
+// margen sobre inventario por categoría: inventario promedio y costo vendido de cada producto (conteos y archivos) con el margen de la categoría en el periodo
+function gmCats() {
+  if (!IV) return null;
+  const n = DET.cats.length, inv = new Float64Array(n), cv = new Float64Array(n), mg = Object.fromEntries(selCat().map(c => [c.cat, c]));
+  for (let p = 0; p < DET.p.n.length; p++) { const c = DET.p.c[p]; if (c == null || c < 0) continue; inv[c] += (IV.K[p * 3 + 1] + IV.K[p * 3 + 2]) / 200; cv[c] += IV.CV5[p] * 12 / 5 / 100; }
+  return DET.cats.map((cat, c) => { const m = mg[cat], mgp = m ? m.mgp : null, rot = inv[c] > 0 && cv[c] > 0 ? cv[c] / inv[c] : null, g = mgp != null && rot ? mgp / (100 - mgp) * rot : null;
+    return {cat, inv: inv[c], rot, dias: rot ? 365 / rot : null, mgp, gm: g, mga: g != null ? g * inv[c] : null}; }).filter(x => x.inv >= 20 && x.mgp != null);
+}
+const gmNec = () => { const inv = D.inventario, mb = SEC.I1.pd, meta = qv('I14', 'me'), rot = inv.rot_anual; return {meta, mb: mb * 100, rot, rotN: meta * (1 - mb) / mb, mbN: meta / (meta + rot) * 100}; };
 function detailViz(id) {
   const combo = (h = 250) => { const o = COMBO[id](); return FIG(0, o.t, `<div class="chart" style="height:${h}px"><canvas id="p1"></canvas></div>`, {i: o.cap}); };
   const gv = selGasto(), inv = D.inventario;
@@ -3090,8 +3100,31 @@ function detailViz(id) {
     return FG.f6b(250) + FIG(0, 'Ventas por franja horaria', vbars(h.franjas.map(f => f.pv), k => k === 1 || k === 3, h.franjas.map(f => f.c), v => nf(v, 0) + '\u00a0%')
       + kp([['Ticket fin de semana', usd(h.semana.fin_tk, 2), pct(h.semana.fin_pv) + ' de la venta'], ['Ticket entre semana', usd(h.semana.sem_tk, 2), nf(h.semana.sem_tr) + ' trans. al día']]), {i: horasNota(h)}); }
   if (id === 'I12') { const P = selProd(), t10 = P.idx.slice(0, 10).map(p => pRow(P, p)); return FG.f7(250) + FIG(0, 'Los diez productos con más venta' + perT(), hb(t10.map(p => [p.p, p.v, `${usd(p.v)} · ${pct(p.mgp)}`]), t10.length ? t10[0].v : 1)); }
-  if (id === 'I13') return secBlock('I13') + FIG(0, 'Días de inventario por categoría', hb(D.rot_cat.slice(0, 10).map(c => [c.cat, c.dias, `${nf(c.dias)} días · ${usd(c.inv)}`, c.dias > 120 ? 'var(--chart-2)' : null]), Math.max(...D.rot_cat.map(c => c.dias))), {i: 'Con los conteos del 30 de abril y del 30 de septiembre; los perecibles rotan en pocos días y elevan el promedio.'});
-  if (id === 'I14') return secBlock('I14', 'Margen sobre inventario de cada compañía = margen bruto × rotación de inventario / (1 − margen bruto).') + kp([['Inventario promedio', usd(inv.promedio, 2), '30 abr y 30 sep'], ['Rotación', nf(inv.rot_anual, 1) + ' veces', nf(inv.dias, 0) + ' días'], ['Margen bruto', pct(SEC.I1.pd * 100), 'total del periodo']]);
+  if (id === 'I13') { const ref = qv('I13d', 'me') || 47.5, C = D.rot_cat.map(c => ({...c, n: CAT_N[c.cat] || c.cat})).sort((x, y) => y.dias - x.dias), vmax = Math.max(...C.map(c => c.inv));
+    // gráfica de puntos: una fila por categoría, el punto en sus días de inventario y su tamaño según el dinero en existencia
+    const rot = {id: 'rcv', afterDatasetsDraw(ch) { const x = ch.ctx, m = ch.getDatasetMeta(0); x.save(); x.font = `500 10.5px ${FONT()}`; x.textBaseline = 'middle'; x.fillStyle = css('--ink');
+      m.data.forEach((e, j) => { const r = e.options.radius || 6, t = `${nf(C[j].dias)} días · ${usd(C[j].inv)}`, w = x.measureText(t).width, izq = e.x + r + 6 + w > ch.chartArea.right; x.textAlign = izq ? 'right' : 'left'; x.fillText(t, izq ? e.x - r - 6 : e.x + r + 6, e.y); }); x.restore(); }};
+    return FIG(0, 'Días de inventario por categoría', cv(34 * C.length + 70, id => { const k = K();
+      mk(id, {type: 'bubble', data: {datasets: [{label: 'Categorías', data: C.map(c => ({x: c.dias, y: c.n, r: 5 + 11 * Math.sqrt(c.inv / vmax)})), backgroundColor: C.map(c => tmDiasCol(c.dias, ref).c), borderColor: k.sf, borderWidth: 1.5}]},
+        options: {...opt({legend: false, mode: 'nearest'}), interaction: {mode: 'nearest', intersect: true}, layout: {padding: {top: 18, right: 10, left: 2}},
+          plugins: {...opt().plugins, legend: {display: false}, hl: {lines: [{v: ref, axis: 'x', c: k.mu, t: `mediana del sector: ${nf(ref, 0)} días`}]}, tooltip: {callbacks: {label: c => { const x = C[c.dataIndex]; return ` ${x.n}: ${nf(x.dias)} días de inventario · ${usd(x.inv)} en existencia · ${nf(x.rot, 1)} vueltas al año`; }}}},
+          scales: {x: {type: 'logarithmic', min: 10, max: 1500, grid: {color: css('--line-soft')}, border: {display: false}, title: {display: true, text: 'días de inventario (escala logarítmica)', font: {size: 10}}, ticks: {maxRotation: 0, autoSkip: false, callback: v => [10, 20, 50, 100, 200, 500, 1000].includes(v) ? nf(v) : ''}},
+            y: {type: 'category', labels: C.map(c => c.n), offset: true, grid: {color: css('--line-soft')}, border: {display: false}, ticks: {font: {size: 11}, color: css('--ink')}}}}, plugins: [rot]}); }),
+      {lec: false, i: 'Una fila por categoría: el punto marca sus días de inventario (más a la derecha, más lenta) y su tamaño el dinero en existencia; el color va de verde (rápida) a terracota (lenta) frente a la mediana del sector. Con los conteos del 30 de abril y del 30 de septiembre.'}); }
+  if (id === 'I14') { const N = gmNec(), G = gmCats(), g0 = inv.gmroi_anual;
+    const cards = kp([['Hoy', nf(g0, 2), `meta ${nf(N.meta, 2)}`], ['Rotación necesaria', nf(N.rotN, 1) + ' veces', `hoy ${nf(N.rot, 1)} veces`], ['Margen necesario', pct(N.mbN), `hoy ${pct(N.mb)}`]]);
+    if (!G) return cards + '<div class="empty-st">Cargando el inventario de cada producto…</div>';
+    const Gc = G.filter(x => x.inv >= 80), xs = [.5, 1, 2, 4, 8, 16, 32, 64], vmax = Math.max(...Gc.map(x => x.inv)), top = new Set([...[...Gc].sort((a, b) => b.inv - a.inv).slice(0, 6), ...[...Gc].sort((a, b) => b.gm - a.gm).slice(0, 3)].map(x => x.cat)), cl = (v, a, b) => Math.max(a, Math.min(b, v)), iso = g => xs.map(x => ({x, y: g / (g + x) * 100}));
+    return cards + FIG(0, 'Margen y rotación de cada categoría', cv(360, id => { const k = K();
+      mk(id, {type: 'bubble', data: {datasets: [
+          ...[[N.meta, 'meta ' + nf(N.meta, 2), k.dk, [5, 4]], [1, 'margen sobre inventario 1', k.mu, [2, 3]], [4, '4', k.mu, [2, 3]]].map(([g, l, c, d]) => ({type: 'line', label: '_' + l, data: iso(g), borderColor: c, borderDash: d, borderWidth: g === N.meta ? 1.6 : 1, pointRadius: 0, tension: .35, fill: false, order: 2})),
+          {label: 'Categorías', data: Gc.map(x => ({x: cl(x.rot, .5, 64), y: cl(x.mgp, 0, 40), r: 5 + 14 * Math.sqrt(x.inv / vmax)})), backgroundColor: Gc.map(x => tmCol(x.gm == null ? null : cl((x.gm - N.meta) / N.meta, -1, 1)).c), borderColor: k.sf, borderWidth: 1.4, names: Gc.map(x => top.has(x.cat) ? x.cat : ''), nameC: css('--ink'), nameS: 10.5, sinChoque: true, order: 1},
+          {label: 'ProDesarrollo', data: [{x: N.rot, y: N.mb, r: 7}], backgroundColor: k.dk, borderColor: k.sf, borderWidth: 2, pointStyle: 'rectRot', names: ['ProDesarrollo'], nameC: k.dk, nameW: 700, nameS: 11, sinChoque: true, order: 0}]},
+        options: {...opt({legend: false, mode: 'nearest'}), interaction: {mode: 'nearest', intersect: true}, layout: {padding: {top: 14, right: 14, left: 2}},
+          plugins: {...opt().plugins, legend: {display: false}, tooltip: {filter: c => !String(c.dataset.label).startsWith('_'), callbacks: {label: c => { if (c.dataset.label === 'ProDesarrollo') return ` Tienda: margen ${pct(N.mb)} · ${nf(N.rot, 1)} vueltas · ${nf(g0, 2)} por dólar`; const x = Gc[c.dataIndex]; return ` ${x.cat}: margen ${pct(x.mgp)} · ${nf(x.rot, 1)} vueltas · ${nf(x.gm, 2)} por dólar · ${usd(x.inv)} en existencia`; }}}},
+          scales: {x: {type: 'logarithmic', min: .5, max: 64, grid: {color: css('--line-soft')}, border: {display: false}, title: {display: true, text: 'rotación: vueltas al año del inventario (escala logarítmica)', font: {size: 10}}, ticks: {maxRotation: 0, autoSkip: false, callback: v => xs.includes(v) ? nf(v, v < 1 ? 1 : 0) : ''}},
+            y: {...axY(v => v + '\u00a0%'), min: 0, max: 40, title: {display: true, text: 'margen bruto', font: {size: 10}}}}}}); }),
+      {lec: false, i: `Cada burbuja es una categoría con más de USD 80 en existencia (su tamaño, ese dinero; su color, de terracota a verde según quede bajo o sobre la meta). Las curvas unen las combinaciones de margen y rotación que dan el mismo margen por dólar en existencia: la oscura es la meta (${nf(N.meta, 2)}). Margen sobre inventario = margen ÷ (1 − margen) × rotación; se sube con más margen, con más rotación o con ambos.`}); }
   if (id === 'I15') return FG.f11a(240) + FIG(0, 'Pérdida por categoría · % de sus entradas' + perT(), dt({cols: [{k: 'cat', l: 'Categoría', b: true}, {k: 'tipo', l: 'Tipo', t: 'tag', tc: v => v === 'Perecible' ? 'full' : ''}, {k: 'pct', l: '% de sus entradas', t: 'pct', heat: -1, bar: true}, {k: 'perdida', l: 'Pérdida neta', t: 'usd'}, {k: 'entradas', l: 'Entradas', t: 'usd'}],
       rows: selMerma().cat.filter(c => c.pct != null).map(c => ({...c, tipo: c.perec ? 'Perecible' : 'No perecible'})), sort: ['pct', 'desc'], filters: ['tipo'], search: false, top: 10, unit: 'categorías', name: 'perdida_por_categoria'}),
       {i: 'Pérdida neta de cada categoría sobre sus entradas al costo del periodo, de mayor a menor. Solo categorías con más de USD 100 de entradas.'});
@@ -3166,7 +3199,12 @@ function tablaDatos(id) {
     return dt({cols: [{k: 'rubro', l: 'Rubro', b: true}, {k: 'usd', l: 'USD', t: 'usd', bar: true}, {k: 'pct', l: '% del gasto', t: 'pct', heat: 1}], rows, search: false, foot: {usd: 'sum', pct: 'sum'}, footL: 'Total', name: 'estructura_gastos'}); }
   if (id === 'I12') { const P = selProd(), tot = P.Vt / 100;
     return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'c', l: 'Clase', t: 'tag', tc: v => 'c' + v}, {k: 'v', l: 'Ventas', t: 'usd', bar: true}, {k: 'pv', l: '% venta', t: 'pct', d: 2}, {k: 'mgp', l: 'Margen', t: 'pct', heat: 1}], rows: P.idx.slice(0, 600).map(p => pRow(P, p)).map(r => ({...r, pv: r.v / tot * 100})), filters: ['c', 'cat'], top: 10, unit: 'productos', name: 'productos_pareto'}); }
-  if (id === 'I13' || id === 'I14') return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'inv', l: 'Inventario', t: 'usd', bar: true}, {k: 'rot', l: 'Rotación', t: 'num', d: 1, heat: 1}, {k: 'dias', l: 'Días', t: 'num', heat: -1}], rows: D.tabla.rot.map(rotRow), filters: ['cat'], sort: ['inv', 'desc'], top: 10, unit: 'productos', name: 'rotacion'});
+  if (id === 'I14') { const G = gmCats(); if (!G) { cargaIV().then(() => { if (S.sel === 'I14' && DRW.open) renderPanel(); }).catch(() => {}); return '<div class="empty-st">Cargando el inventario de cada producto…</div>'; }
+    const T = G.reduce((a, x) => ({inv: a.inv + x.inv, mga: a.mga + (x.mga || 0)}), {inv: 0, mga: 0});
+    return dt({csv: false, cols: [{k: 'cat', l: 'Categoría', b: true}, {k: 'gm', l: 'Por dólar', t: 'num', d: 2, mid: qv('I14', 'me'), heat: 1}, {k: 'mgp', l: 'Margen', t: 'pct'}, {k: 'rot', l: 'Vueltas al año', t: 'num', d: 1}, {k: 'inv', l: 'Inventario', t: 'usd', bar: true}, {k: 'mga', l: 'Margen al año', t: 'usd'}],
+      rows: G, search: false, sort: ['gm', 'desc'], top: 12, unit: 'categorías', foot: {inv: 'sum', mga: 'sum', gm: () => T.inv ? T.mga / T.inv : null}, footL: 'Total', name: 'margen_sobre_inventario_categorias'})
+      + `<p class="fg-src">Por dólar: margen bruto al año por cada dólar en existencia. Con el margen de cada venta (${pct(selProd().mg)}). El indicador, ${nf(D.inventario.gmroi_anual, 2)}, usa el margen contable (${pct(SEC.I1.pd * 100)}), que descuenta las pérdidas de inventario.</p>`; }
+  if (id === 'I13' || id === 'I14') return dt({csv: id !== 'I13', cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'inv', l: 'Inventario', t: 'usd', bar: true}, {k: 'rot', l: 'Rotación', t: 'num', d: 1, heat: 1}, {k: 'dias', l: 'Días', t: 'num', heat: -1}], rows: D.tabla.rot.map(rotRow), filters: ['cat'], sort: ['inv', 'desc'], top: 10, unit: 'productos', name: 'rotacion'});
   if (id === 'I15') return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'mov', l: 'Resultado', t: 'tag', tc: v => v === 'Merma' ? 'bad' : 'full'}, {k: 'monto', l: 'Monto neto', t: 'usd', d: 2, bar: true}, {k: 'falt', l: 'Faltante', t: 'usd', d: 2}, {k: 'sobr', l: 'Sobrante', t: 'usd', d: 2}, {k: 'n', l: 'Conteos', t: 'num'}],
     rows: selMerma().prod.filter(r => Math.abs(r.neto) >= .005).map(r => ({...r, mov: r.neto > 0 ? 'Merma' : 'Sobrante', monto: Math.abs(r.neto)})), filters: ['mov', 'tipo'], sort: ['monto', 'desc'], top: 10, unit: 'productos', foot: {falt: 'sum', sobr: 'sum', n: 'sum'}, name: 'merma'});
   if (id === 'I8') { const m = selIVA(); return dt({cols: [{k: 'n', l: 'Canasta', b: true}, {k: 'mg', l: 'Margen', t: 'pct'}, {k: 'pv', l: 'Peso en la venta', t: 'pct', bar: true}, {k: 'pa', l: 'Aporte al margen', t: 'pct', bar: true}],
@@ -4687,7 +4725,7 @@ const arFicha = (o) => `<article class="ficha ficha-ar">
     <header class="ficha__h"><div class="ficha__t"><span class="ficha__k">${o.k}</span><h2>${o.t}</h2><div class="ficha__v num${o.tx ? ' txt' : ''}">${o.v}${o.u ? `<small>${o.u}</small>` : ''}</div></div>
       <div class="ficha__s"><p>${o.s}</p></div></header>
     ${o.d ? `<div class="ficha__g"><div class="ficha__d">${o.d}</div><div class="ficha__c">${o.c}</div></div>` : ''}
-    <footer class="ar-pie">${o.ind}<button type="button" class="ar-go" data-go="${o.go[0]}">${o.go[1]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></footer>
+    <footer class="ar-pie"><button type="button" class="ar-go" data-go="${o.go[0]}">${o.go[1]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></footer>
   </article>`;
 function areaHTML(k) {
   if (k === 'fr') {
@@ -4698,7 +4736,7 @@ function areaHTML(k) {
     const rows = fr.map((x, j) => ({f: x.f, usd: x.usd, pv: x.pv, pt: x.pt, tk: x.tk, p: tp(j), _b: j}));
     const d = dt({cols: [{k: 'f', l: 'Franja', b: true}, {k: 'usd', l: 'Ventas con IVA', t: 'usd'}, {k: 'pv', l: '% de la venta', t: 'pct', heat: 1}, {k: 'pt', l: '% de las órdenes', t: 'pct'}, {k: 'tk', l: 'Ticket', t: 'usd', d: 2}, {k: 'p', l: 'Más vendido'}],
       rows, search: false, foot: {usd: 'sum', pv: 'sum', pt: 'sum', tk: () => h.total.tk}, footL: 'Total', mark: r => r._b === b, click: r => { S.arB = r._b; renderPanel(); }, name: 'franjas_horarias'});
-    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b, puntos: true}),
+    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b}),
         {i: 'Cada anillo completo es la venta del día. Toca una franja, aquí o en la tabla, para ver sus productos más vendidos.'})
       + FIG(0, `Productos más vendidos · ${B.f}`, dt({cols: [{k: 'p', l: 'Producto', b: true}, {k: 'v', l: 'Ventas sin IVA', t: 'usd'}, {k: 'pct', l: '% de la franja', t: 'pct', heat: 1}],
         rows: B.p, search: false, foot: {v: 'sum', pct: 'sum'}, footL: `Los ${B.p.length} primeros`, name: 'productos_por_franja'}),
@@ -4712,9 +4750,9 @@ function areaHTML(k) {
   const t5 = P.rows.slice(0, 5), may = P.rows[0];
   const d = dt({cols: [{k: 'p', l: 'Proveedor', sub: 'tt'}, {k: 'usd', l: 'Entradas', t: 'usd'}, {k: 'pct', l: '% de las entradas', t: 'pct', heat: 1}, {k: 'prod', l: 'Productos', t: 'num'}, {k: 'meses', l: 'Meses con entregas', t: 'num'}],
     rows: P.rows.slice(0, 10), search: false, foot: {usd: 'sum', pct: 'sum'}, footL: 'Diez principales', name: 'proveedores_principales'});
-  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas'], {puntos: true}),
+  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas']),
       {i: 'Cada anillo completo es el total de entradas del periodo (compras y transferencias); la parte encendida es lo que aporta ese proveedor.'})
-    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas'], {puntos: true}),
+    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas']),
       {i: 'Peso de cada tipo de proveedor en las entradas del periodo.'});
   return arFicha({k: 'Abastecimiento · ' + selL(), t: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas',
     s: `Los cinco principales reúnen el ${pct(P.top5)} de las entradas de ${nf(P.n)} proveedores; el mayor, ${esc(may.p)}, aporta el ${pct(P.top1)}. Los diez principales llegan al ${pct(P.top10)}, el índice de concentración es ${nf(P.hhi, 0)} y el ${pct(P.agro.pct)} viene de productores agroecológicos.`,
