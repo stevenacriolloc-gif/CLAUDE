@@ -1371,7 +1371,7 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .fz-col .fgb>.kp .kp-i>span{font-size:12px}
 .fz-col .fgb>.kp .kp-i>b{font-size:clamp(24px,2.3vw,32px)}
 .fz-col .fgb>.kp .kp-i>em{font-size:11.5px;white-space:normal}
-@media (max-width:640px){.fz-col>.fg:not(.xl){height:500px}.fz-col .fgb>.kp .kp-i{padding:14px}}
+@media (max-width:640px){.fz-col .fgb>.kp .kp-i{padding:14px}}
 .fz-pr{cursor:pointer}
 .fz-pr:hover,.fz-pr.on{background:var(--glass-flat)}
 .fz-pr:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -1531,6 +1531,8 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* en el celular los paneles van uno debajo de otro: alto según su contenido y cada gráfica con su alto reducido (va al final para ganar a las reglas de los paneles) */
+@media (max-width:640px){.fz-col>.fg:not(.xl){height:auto}.fz-col>.fg:not(.xl)>.fgb{flex:none;overflow:visible}.fz-col>.fg:not(.xl)>.fgb>:first-child{margin-top:0}.fz-col>.fg:not(.xl)>.fgb>:last-child{margin-bottom:0}.fz-col>.fg:not(.xl)>.fgb>.dt{flex:none}.fz-col>.fg:not(.xl)>.fgb>.tmw{flex:none}.fz-col>.fg:not(.xl)>.fgb>div:has(>.chart,>.cw,>.dt),.fz-col>.fg:not(.xl)>.fgb>div>.cw,.fz-col>.fg:not(.xl)>.fgb>div>.dt{flex:none}.fz-col>.fg:not(.xl)>.fgb>div>.chart,.fz-col>.fg:not(.xl)>.fgb>div>.cw>.chart{flex:none;height:var(--ch,200px)!important}.fz-col>.fg:not(.xl)>.fgb>.chart,.fz-col>.fg:not(.xl)>.fgb>.cw>.chart{flex:none;height:var(--ch,200px)!important}.fz-col>.fg:not(.xl)>.fgb>.cw{flex:none}.fz-col>.fg:not(.xl) .dt-w{max-height:440px}.tmw{min-height:340px}}
 /* análisis de productos */
 .pa-bar{position:relative;max-width:560px}
 .pa-bar .dt-q.pa-q{display:flex;width:100%;max-width:none;height:42px}.pa-q input{width:100%;font-size:14px}
@@ -2253,9 +2255,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && $('fgdlg') && $('fg
 let CVN = 0; const PEND = [];
 // lienzo para una gráfica: se dibuja cuando el HTML ya está en la página (flush)
 // mw: ancho mínimo; en pantallas angostas la gráfica se desliza de lado en vez de apretar sus rótulos
+// en el celular las gráficas son más bajas (tres cuartos de su alto, sin bajar de 180 px)
+const cvAlto = h => innerWidth < 640 ? Math.max(180, Math.round(h * .74)) : h;
 function cv(h, draw, mw) {
-  const id = 'c' + (++CVN); PEND.push(() => { if ($(id)) draw(id); });
-  const c = `<div class="chart" style="height:${h}px${mw ? `;min-width:${mw}px` : ''}"><canvas id="${id}"></canvas></div>`;
+  h = cvAlto(h); const id = 'c' + (++CVN); PEND.push(() => { if ($(id)) draw(id); });
+  const c = `<div class="chart" style="height:${h}px;--ch:${h}px${mw ? `;min-width:${mw}px` : ''}"><canvas id="${id}"></canvas></div>`;
   return mw ? `<div class="cw">${c}</div>` : c;
 }
 // vistas dentro de una tarjeta: botones segmentados que cambian el contenido sin recargar el resto
@@ -4174,7 +4178,7 @@ function ixStock(R) {
   if (ch && ch.canvas && ch.canvas.isConnected) { ch.data.datasets.forEach((d, w) => { d.data = datos(w); d.backgroundColor = tinte(w); }); ch.update(); return; }
   const rot = {id: 'ixv', afterDatasetsDraw(c) { const x = c.ctx; x.save(); x.font = `500 10px ${FONT()}`; x.fillStyle = css('--ink'); x.textBaseline = 'middle';
     c.data.datasets.forEach((d, i) => c.getDatasetMeta(i).data.forEach((e, j) => { if (d.data[j] != null) x.fillText(usd(d.data[j]), e.x + 5, e.y); })); x.restore(); }};
-  el.innerHTML = cv(300, id => { IXC.s = mk(id, {type: 'bar', data: {labels: [1, 2, 3, 4].map(AREA_N), datasets: [0, 1, 2].map(w => ({label: 'Conteo del ' + C[w], data: datos(w), backgroundColor: tinte(w), borderRadius: 3, barPercentage: .9, categoryPercentage: .78, fmt: v => usd(v)}))},
+  el.innerHTML = cv(innerWidth < 640 ? 400 : 300, id => { IXC.s = mk(id, {type: 'bar', data: {labels: [1, 2, 3, 4].map(AREA_N), datasets: [0, 1, 2].map(w => ({label: 'Conteo del ' + C[w], data: datos(w), backgroundColor: tinte(w), borderRadius: 3, barPercentage: .9, categoryPercentage: .78, fmt: v => usd(v)}))},
     options: {...opt({hz: true, legend: true, mode: 'nearest', pr: 58}), indexAxis: 'y', animation: {duration: 450, easing: 'easeOutQuart'},
       onClick: (e, els) => { if (els.length) ixSet('area', els[0].index + 1); }, onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
       scales: {x: {...axY(v => nf(v)), beginAtZero: true}, y: {...axX, ticks: {autoSkip: false, font: {size: 10.5}, callback(v) { const t = this.getLabelForValue(v); return t.length > 18 ? t.split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= 18) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []) : t; }}}}}, plugins: [rot]}); });
