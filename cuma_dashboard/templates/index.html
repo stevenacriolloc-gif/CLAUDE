@@ -1531,6 +1531,12 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* Resumen: la cifra grande no recorta las partes bajas de las letras (g, p, y) y el nombre de la tarjeta usa dos líneas antes de cortarse */
+.kx-v{line-height:1.22;padding-bottom:.04em}
+.kx-g .kx-l{white-space:normal;line-height:1.28;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.mg-vn{font:700 9.5px var(--font);fill:var(--ink-strong);font-variant-numeric:tabular-nums}
+.mg-vf{font-size:7.5px}
+
 /* pestañas de las cuatro secciones, arriba del Resumen ejecutivo (relleno sólido, como las tarjetas de menú) */
 .rs-secs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .rs-sec{appearance:none;display:flex;align-items:center;gap:12px;min-width:0;padding:14px 14px 14px 16px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:var(--r-card,10px);background:color-mix(in srgb,var(--accent) 17%,var(--card-bg));color:var(--ink-strong);font:inherit;text-align:left;cursor:pointer;transition:background-color .25s,border-color .25s,transform .4s var(--spring)}
@@ -4676,8 +4682,8 @@ const MG = {
     const c = mgTx(110, 92, 'meta', 'mg-u') + mgTx(110, 112, f(meta), 'mg-t mg-ts');
     const d = mgTx(110, 96, f(v), 'mg-t') + mgTx(110, 112, 'gasto actual', 'mg-u')
       + mgTx(20, 124, '0', 'mg-dt') + mgTx(200, 124, f(top), 'mg-dt')
-      + mgTx((cx + 108 * Math.cos(gm)).toFixed(1), (cy + 108 * Math.sin(gm) + 4).toFixed(1), 'meta ' + f(meta), 'mg-dt mg-b', Math.cos(gm) < -.2 ? 'end' : Math.cos(gm) > .2 ? 'start' : 'middle');
-    return mgSvg(a, c, d, 'translateY(-3px)');
+      + mgTx((cx + 104 * Math.cos(gm) + (Math.cos(gm) < -.2 ? -6 : Math.cos(gm) > .2 ? 6 : 0)).toFixed(1), Math.max(9, cy + 104 * Math.sin(gm)).toFixed(1), 'meta ' + f(meta), 'mg-dt mg-b', Math.cos(gm) < -.2 ? 'end' : Math.cos(gm) > .2 ? 'start' : 'middle');
+    return mgSvg(a, c, d, '');
   },
   // red de 100 puntos: cada punto es el 1 % de las ventas
   red(pc, extra) {
@@ -4695,9 +4701,9 @@ const MG = {
     for (let k = 0; k < tot; k++) { const x = x0 + (k % col) * gx, y = y0 + Math.floor(k / col) * gy, fr = Math.max(0, Math.min(1, v - k)), on = Math.round(fr * P);
       for (let q = 0; q < P; q++) { const g = (-90 + q * 360 / P) * Math.PI / 180, l = q < on;
         a += `<circle class="${l ? (fr >= 1 ? 'mg-on' : 'mg-hi') + ' mg-p' : fr > 0 ? 'mg-off' : 'mg-dim'}" cx="${(x + r * Math.cos(g)).toFixed(1)}" cy="${(y + r * Math.sin(g)).toFixed(1)}" r="${l ? 2.7 : 2}"${l ? ` style="--d:${k * 90 + q * 18}ms"` : ''}/>`; }
-      d += mgTx(x, y + 4, fr >= 1 ? k + 1 : fr > 0 ? nf(fr, 1) : '', fr > 0 ? 'mg-dt mg-b' : 'mg-dt'); }
+      if (fr > 0) d += `<text class="mg-vn${fr < 1 ? ' mg-vf' : ''}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${fr >= 1 ? k + 1 : nf(fr, 1)}</text>`; }
     const yc = fil > 1 ? 118 : 96;
-    return mgSvg(a, mgTx(110, yc, `meta ${nf(meta, 1)} vueltas al año`, 'mg-u'), d + mgTx(110, yc, `una vuelta cada ${nf(dias, 0)} días`, 'mg-dt mg-b'), 'translateY(-2px)');
+    return mgSvg(a, mgTx(110, yc, `meta ${nf(meta, 1)} vueltas al año`, 'mg-u'), d + mgTx(110, yc, `una vuelta cada ${nf(dias, 0)} días`, 'mg-dt mg-b'), '');
   },
   // espiral de puntos: cada punto es una parte del camino hacia la meta; se encienden hasta el valor y la meta es el punto oscuro del final.
   // Al desplegarse se corre a la izquierda y muestra valor, meta y lo que falta
