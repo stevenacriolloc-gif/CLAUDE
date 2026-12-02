@@ -5019,8 +5019,8 @@ function fzDetalle(k) {
   const r = calc(SI()), com = sum(M.comisiones || [], SI()), res = r.V - r.CV - r.GO, F = D.fig, ii = SI(), gv = selGasto();
   const mw = (sumI(F.f3_ventas, ii) - sumI(F.f3_costo, ii)) / sumI(F.f3_ventas, ii) * 100;
   const T = {
-    mb: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes${perT()}`}, {l: 'Costo de ventas', v: usd(r.CV), s: `${pct(r.CV / r.V * 100)} de las ventas`}, {l: 'Margen por producto', v: pct(mw), s: `${nf(mw - r.mb, 1)} p. p. sobre el contable: pérdidas y valoración`}],
-    mo: [{l: 'Margen bruto', v: usd(r.V - r.CV), s: `${pct(r.mb)} de las ventas`}, {l: 'Gasto operativo', v: usd(r.GO), s: `${pct(r.pgo)} de las ventas`}, {l: 'Gasto de personal', v: pct(gv.personal), s: `de las ventas · ${pct(gv.personal / r.pgo * 100, 0)} del gasto operativo`}],
+    mb: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes${perT()}`}, {l: 'Costo de ventas', v: usd(r.CV), s: `${pct(r.CV / r.V * 100)} de las ventas`}, {l: 'Utilidad bruta', v: usd(r.V - r.CV), s: 'lo que queda de la venta tras su costo'}],
+    mo: [{l: 'Utilidad bruta', v: usd(r.V - r.CV), s: `${usd((r.V - r.CV) / r.n)} al mes`}, {l: 'Gasto al mes', v: usd(r.GO / r.n), s: 'gasto operativo promedio'}, {l: 'Resultado operativo', v: usd(res), s: `${usd(res / r.n)} al mes`}],
     oss: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes`}, {l: 'Costos totales', v: usd(r.CV + r.GO), s: 'costo de ventas y gasto operativo'}, {l: res < 0 ? 'Faltante' : 'Sobrante', v: usd(Math.abs(res)), s: `${usd(Math.abs(res) / r.n)} al mes ${res < 0 ? 'para cubrir los costos' : 'sobre los costos'}`}],
     pe: [{l: 'Margen de contribución', v: pct(r.mc), s: 'después del costo de ventas y las comisiones'}, {l: 'Costos fijos', v: usd((r.GO - com) / r.n), u: 'al mes', s: 'gasto operativo sin comisiones'},
       {l: 'Ventas al mes', v: usd(r.vmes), s: r.pe ? `faltan ${usd(Math.max(0, r.pe - r.vmes))} al mes para el equilibrio` : 'margen de contribución negativo: no hay equilibrio'}]
@@ -5065,7 +5065,7 @@ function fzIzq(anim) { const d = $('fz-izq'); if (!d) return; const pinta = () =
 // la composición se calcula con el mes elegido en la evolución; en el gasto, los anillos del peso ya muestran esas cifras y no lleva franja de indicadores
 function fzDerHTML() {
   SIX = S.fz.m != null ? [S.fz.m] : null;
-  try { const v = fzVistaD(fzS()), h = v[2](); return fzS() === 'mo' ? h : h.replace(/<\/div>(<\/figure>)$/, fzTira(fzS()) + '</div>$1'); } finally { SIX = null; }
+  try { return fzVistaD(fzS())[2](); } finally { SIX = null; }   // sin franja de indicadores al pie: esas cifras ya están en las tarjetas de arriba
 }
 function fzDer(anim) { const d = $('fz-der'); if (!d) return; const pinta = () => { d.innerHTML = fzDerHTML(); flush(d); fzNavD(); fzVincula(); }; anim ? swap(d, pinta) : pinta(); }
 // botones de la tarjeta derecha, cuando tiene más de una vista
