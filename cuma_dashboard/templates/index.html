@@ -4784,7 +4784,18 @@ const MG = {
         a += `<circle class="${l ? (fr >= 1 ? 'mg-on' : 'mg-hi') + ' mg-p' : fr > 0 ? 'mg-off' : 'mg-dim'}" cx="${(x + r * Math.cos(g)).toFixed(1)}" cy="${(y + r * Math.sin(g)).toFixed(1)}" r="${l ? 2.7 : 2}"${l ? ` style="--d:${k * 90 + q * 18}ms"` : ''}/>`; }
       if (fr > 0) d += `<text class="mg-vn${fr < 1 ? ' mg-vf' : ''}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${fr >= 1 ? k + 1 : nf(fr, 1)}</text>`; }
     const yc = fil > 1 ? 118 : 96;
-    return mgSvg(a, mgTx(110, yc, `meta ${nf(meta, 1)} vueltas al año`, 'mg-u'), d + mgTx(110, yc, `una vuelta cada ${nf(dias, 0)} días`, 'mg-dt mg-b'), '');
+    return mgSvg(a, mgTx(110, yc, meta == null ? `${nf(v, 1)} vueltas al año` : `meta ${nf(meta, 1)} vueltas al año`, 'mg-u'), d + mgTx(110, yc, `una vuelta cada ${nf(dias, 0)} días`, 'mg-dt mg-b'), '');
+  },
+  // margen sobre inventario sin referencia externa: una fila de puntos es $ 1 en existencia y la otra, el margen que deja en un año (10 puntos = $ 1).
+  // Al pasar el cursor, los rótulos dan paso a los montos del periodo
+  pordolar(g, mg, inv) {
+    const n0 = 10, n1 = Math.max(1, Math.min(30, Math.round(g * 10))), dx = 11, x0 = 110 - (Math.max(n0, n1) - 1) * dx / 2;
+    let a = '';
+    for (let k = 0; k < n0; k++) a += `<circle class="mg-dim mg-p" cx="${(x0 + k * dx).toFixed(1)}" cy="48" r="4" style="--d:${k * 40}ms"/>`;
+    for (let k = 0; k < n1; k++) a += `<circle class="${k === n1 - 1 ? 'mg-hi' : 'mg-on'} mg-p" cx="${(x0 + k * dx).toFixed(1)}" cy="92" r="4" style="--d:${300 + k * 40}ms"/>`;
+    const c = mgTx(x0 - 3, 30, '$ 1 en existencia', 'mg-u', 'start') + mgTx(x0 - 3, 74, `$ ${nf(g, 2)} de margen al año`, 'mg-u', 'start');
+    const d = mgTx(x0 - 3, 30, `Existencia promedio ${usd(inv)}`, 'mg-dt mg-b', 'start') + mgTx(x0 - 3, 74, `Margen bruto al año ${usd(mg)}`, 'mg-dt mg-b', 'start');
+    return mgSvg(a, c, d, '');
   },
   // espiral de puntos: cada punto es una parte del camino hacia la meta; se encienden hasta el valor y la meta es el punto oscuro del final.
   // Al desplegarse se corre a la izquierda y muestra valor, meta y lo que falta
@@ -4836,6 +4847,8 @@ const arFicha = (o) => `<article class="ficha ficha-ar">
     ${o.d ? `<div class="ficha__g"><div class="ficha__d">${o.d}</div><div class="ficha__c">${o.c}</div></div>` : ''}
     <footer class="ar-pie"><button type="button" class="ar-go" data-go="${o.go[0]}">${o.go[1]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></footer>
   </article>`;
+// nombre corto de un proveedor para los textos: sin la razón social (C. A., S. A., Cía. Ltda.) y el centro de acopio abreviado
+const provCorto = n => /^Centro de acopio/i.test(n) ? 'Centro de acopio municipal' : String(n || '').replace(/[\s,]*(C\.\s*A\.|S\.\s*A\.(\s*S\.)?|C[ií]a\.\s*Ltda\.)\s*$/i, '').trim();
 function areaHTML(k) {
   if (k === 'fr') {
     const h = selHoras(), F = selFranjas(), go = ['fr', 'Ver ventas por hora'], ind = arInd(['I11']);
@@ -4851,7 +4864,7 @@ function areaHTML(k) {
         rows: B.p, search: false, foot: {v: 'sum', pct: 'sum'}, footL: `Los ${B.p.length} primeros`, name: 'productos_por_franja'}),
         {i: `Los ${B.p.length} productos con más venta en la franja, sin IVA, de las órdenes de caja unidas a sus facturas.`});
     return arFicha({k: 'Ventas por hora · ' + selL(), t: 'Top de productos por franja horaria', v: esc(tp(pk)), tx: true,
-      s: `Entre las ${fr[pk].f.replace(' – ', ' y las ')} se hace el ${pct(fr[pk].pv)} de la venta del día y entra el ${pct(fr[pk].pt)} de las órdenes; ahí el producto más vendido es ${esc(tp(pk))}. La hora con más clientes es la de las ${h.pico_hora} (${nf(h.pico_tr, 1)} órdenes por día) y el ticket promedio es ${usd(h.total.tk, 2)}.`,
+      s: `Entre las ${fr[pk].f.replace(' – ', ' y las ')} se hace el ${pct(fr[pk].pv)} de la venta del día y entra el ${pct(fr[pk].pt)} de las órdenes; ahí el producto más vendido es ${esc(tp(pk))}. La hora de más venta es la de las ${(hv => `${String(hv).padStart(2, '0')}:00`)(h.mapa.horas[(sv => sv.indexOf(Math.max(...sv)))(h.mapa.horas.map((_, j) => h.mapa.v.reduce((s_, r) => s_ + (r[j] || 0), 0)))])} y el ticket promedio es ${usd(h.total.tk, 2)}.`,
       d, c, ind, go});
   }
   const P = selProv(), go = ['pv', 'Ver proveedores'], ind = arInd(['I20', 'I18', 'I21']);
@@ -4859,12 +4872,10 @@ function areaHTML(k) {
   const t5 = P.rows.slice(0, 5), may = P.rows[0];
   const d = dt({cols: [{k: 'p', l: 'Proveedor', sub: 'tt'}, {k: 'usd', l: 'Entradas', t: 'usd'}, {k: 'pct', l: '% de las entradas', t: 'pct', heat: 1}, {k: 'prod', l: 'Productos', t: 'num'}, {k: 'meses', l: 'Meses con entregas', t: 'num'}],
     rows: P.rows.slice(0, 10), search: false, foot: {usd: 'sum', pct: 'sum'}, footL: 'Diez principales', name: 'proveedores_principales'});
-  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas']),
-      {i: 'Cada anillo completo es el total de entradas del periodo (compras y transferencias); la parte encendida es lo que aporta ese proveedor.'})
-    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas']),
+  const c = FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas']),
       {i: 'Peso de cada tipo de proveedor en las entradas del periodo.'});
   return arFicha({k: 'Abastecimiento · ' + selL(), t: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas',
-    s: `Los cinco principales reúnen el ${pct(P.top5)} de las entradas de ${nf(P.n)} proveedores; el mayor, ${esc(may.p)}, aporta el ${pct(P.top1)}. Los diez principales llegan al ${pct(P.top10)}, el índice de concentración es ${nf(P.hhi, 0)} y el ${pct(P.agro.pct)} viene de productores agroecológicos.`,
+    s: `Las compras dependen de pocos proveedores: de ${nf(P.n)}, los cinco principales entregan el ${pct(P.top5)} de las entradas. Siendo los mayores ${t5.slice(0, 2).map(x => `${/^Centro de acopio/i.test(x.p) ? 'el ' : ''}${esc(provCorto(x.p))} (${pct(x.pct)})`).join(' y ')}.`,
     d, c, ind, go});
 }
 function areaMonta(pin) {
@@ -4897,8 +4908,8 @@ function secResumen(el) {
     xi('I1', {g: pI1 == null ? '' : MG.anillo(pI1, pct(Math.min(1, pI1) * 100, 0), [['Actual', pct(mt('I1').v)], ['Meta', pct(mt('I1').L.meta)], [mt('I1').v >= mt('I1').L.meta ? 'Sobre la meta' : 'Faltan', nf(Math.abs(mt('I1').L.meta - mt('I1').v), 1) + ' p. p.']])}),
     xi('I2', {g: mt('I2') ? MG.medidor(mt('I2').v, mt('I2').L.meta, x => pct(x)) : ''}),
     xi('I15', {l: 'Merma neta', v: usd(perd), u: '', s: `${pct(perd / r.V * 100)} de las ventas · frutas y hortalizas ${V.I15.v}`, g: MG.red(perd / r.V * 100, ['Frutas y hortalizas', V.I15.v])}),
-    xi('I13', {l: 'Rotación de inventario', v: nf(inv.dias, 0) + ' días', u: '', s: `${nf(inv.rot_anual, 1)} veces al año · conteos de abril y septiembre`, g: mt('I13') ? MG.vueltas(inv.rot_anual, mt('I13').L.meta, inv.dias) : ''}),
-    xi('I14', {l: 'Margen sobre inventario', u: 'al año', g: pI14 == null ? '' : MG.espiral(pI14, mt('I14').v, mt('I14').L.meta, x => '$ ' + nf(x, 2))}),
+    xi('I13', {l: 'Rotación de inventario', v: nf(inv.dias, 0) + ' días', u: '', s: `${nf(inv.rot_anual, 1)} veces al año · conteos de abril y septiembre`, st: null, g: MG.vueltas(inv.rot_anual, null, inv.dias)}),   // sin semáforo: solo datos de ProDesarrollo
+    xi('I14', {l: 'Margen sobre inventario', u: 'al año', s: `$ ${nf(inv.gmroi_anual, 2)} de margen bruto al año por cada $ 1 en existencia`, st: null, g: MG.pordolar(inv.gmroi_anual, inv.gmroi_anual * inv.promedio, inv.promedio)}),
     {ar: 'fr', l: 'Top de productos por franja horaria', v: `<span id="kx-frv">${fr ? T ? esc(T[pk].p || '—') : '…' : '—'}</span>`, s: fr ? `el más vendido de ${FRJ[pk][2]}, la franja con más venta (${pct(fr[pk].pv)})` : 'sin ventas por hora en los meses elegidos', g: fr ? MG.franjas(fr, T, pk) : ''},
     {ar: 'pv', l: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas', s: `cinco principales de ${nf(P.n)} proveedores`, g: tp.length ? MG.proveedores(tp) : ''}]);
   el.querySelectorAll('.rs-sec').forEach(b => b.onclick = () => goSec(b.dataset.go));
