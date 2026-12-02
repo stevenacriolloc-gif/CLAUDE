@@ -4509,10 +4509,11 @@ const tintaSobre = (a, b, p) => { const L = luz(a.map((x, i) => x * p + b[i] * (
 
 /* ---------- secciones del tablero: un menú y una página por tema ---------- */
 // Cada página sigue el mismo orden: arriba los indicadores con su semáforo, al centro una o dos gráficas y abajo las tablas, agrupadas en pestañas.
-const SECS = [['res', 'Resumen ejecutivo'], ['fin', 'Finanzas y rentabilidad'], ['ven', 'Ventas y clientes'], ['inv', 'Inventario y mermas'], ['abs', 'Abastecimiento y proveedores']];
+const SECS = [['fin', 'Finanzas y rentabilidad'], ['ven', 'Ventas y clientes'], ['inv', 'Inventario y mermas'], ['abs', 'Abastecimiento y proveedores']];
 // secciones aparte: Monte Carlo y Sector y escenarios con su propio ícono en la barra superior; el mapa y la gobernanza de datos se abren desde Ajustes
-const SECX = [['mc', 'Simulación Monte Carlo'], ['sec', 'Sector y escenarios'], ['mapa', 'Mapa y gobernanza de datos']];
-const SECX_BTN = {mc: 'b-mc', sec: 'b-sector', mapa: 'b-ajustes'};
+// el Resumen ejecutivo se abre con el botón ProDesarrollo (ya no está en el menú de secciones)
+const SECX = [['res', 'Resumen ejecutivo'], ['mc', 'Simulación Monte Carlo'], ['sec', 'Sector y escenarios'], ['mapa', 'Mapa y gobernanza de datos']];
+const SECX_BTN = {res: 'brand', mc: 'b-mc', sec: 'b-sector', mapa: 'b-ajustes'};
 const SECN = Object.fromEntries([...SECS, ...SECX]);
 S.sec = 'res';
 const STC = {ok: 'Meta', warn: 'Vigilar', bad: 'Acción'};
