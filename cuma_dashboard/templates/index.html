@@ -126,6 +126,21 @@
   --lens:#F0EADB; --lens-shadow:inset 0 0 0 1px #1A1714;
   --chrome-bg:#F8F4EA; --pop-bg:#F8F4EA; --pop-solid:#F8F4EA; --card-bg:#F8F4EA; --sheen:transparent;
   color-scheme:light}
+:root[data-theme="carmesi"]{
+  --bg:#0F0C0C; --surface:#181313; --surface2:color-mix(in srgb,#F6EEEE 6%,#181313); --ink:#D6CACA; --ink-strong:#F6EEEE;
+  --muted:#A08F8F; --line:#3A2C2C; --line-soft:color-mix(in srgb,#3A2C2C 55%,transparent); --accent:#E5383B; --accent-soft:#2B1416; --neg:#FF8A65;
+  --chart:#F28B8D; --chart-2:#5E4949; --chart-3:#F2D7D7;
+  --ok:#7FB98A; --warn:#E8B04B; --bad:#FF6B5B; --na:#8C7F7F;
+  --ok-halo:color-mix(in srgb,#7FB98A 22%,transparent); --warn-halo:color-mix(in srgb,#E8B04B 26%,transparent); --bad-halo:color-mix(in srgb,#FF6B5B 22%,transparent); --na-halo:color-mix(in srgb,#8C7F7F 20%,transparent);
+  --dedge:#3A2C2C; --dglass:#181313; --dscrim:color-mix(in srgb,#0F0C0C 30%,transparent);
+  --glass-flat:color-mix(in srgb,#F6EEEE 6%,transparent); --glass-hi:transparent; --glass-shadow:color-mix(in srgb,#000 50%,transparent);
+  --gold:#E5383B; --c1:#E5383B; --c2:#F28B8D; --c3:#F6C9C9; --c4:#9C8E8E; --c5:#8E1B1F; --c6:#4A3A3A;
+  --blob-a:transparent; --blob-b:transparent; --blob-c:transparent; --blob-d:transparent;
+  --brand:#F6EEEE; --logo-letra:#E5383B; --logo-hoja:#F28B8D; --band:#D1262B; --on-band:#FFFFFF;
+  --rim-line:transparent; --rim-hi:transparent; --rim-mid:transparent; --rim-lo:transparent; --ripple:color-mix(in srgb,#F6EEEE 14%,transparent);
+  --lens:#0F0C0C; --lens-shadow:inset 0 0 0 1px #F6EEEE;
+  --chrome-bg:#181313; --pop-bg:#181313; --pop-solid:#181313; --card-bg:#181313; --sheen:transparent;
+  color-scheme:dark}
 :root[data-theme="night-edition"]{
   --bg:#121318; --surface:#1C1E25; --surface2:color-mix(in srgb,#ECEAF2 6%,#1C1E25); --ink:#B9B6C4; --ink-strong:#ECEAF2;
   --muted:#9893A3; --line:#3A3C47; --line-soft:color-mix(in srgb,#3A3C47 55%,transparent); --accent:#A9B6FF; --accent-soft:#1E2133; --neg:#FF8F73;
@@ -226,7 +241,7 @@ button{font:inherit;color:inherit}
 .tbtn:hover .tip,.tbtn:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
 .tbtn[aria-expanded="true"] .tip{opacity:0}
 .top .ico--sun{display:none}
-:root[data-theme="night-edition"] .top .ico--sun,:root[data-theme="oliva-noche"] .top .ico--sun{display:block}:root[data-theme="night-edition"] .top .ico--moon,:root[data-theme="oliva-noche"] .top .ico--moon{display:none}
+:root[data-theme="night-edition"] .top .ico--sun,:root[data-theme="oliva-noche"] .top .ico--sun,:root[data-theme="carmesi"] .top .ico--sun{display:block}:root[data-theme="night-edition"] .top .ico--moon,:root[data-theme="oliva-noche"] .top .ico--moon,:root[data-theme="carmesi"] .top .ico--moon{display:none}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;padding:4px 12px 10px;font-size:12.5px;color:var(--muted)}
 .keys kbd{font:600 11px var(--font);border:1px solid var(--line);border-radius:7px;padding:2px 7px;color:var(--ink);justify-self:start}
 .top>*{pointer-events:auto}
@@ -282,7 +297,7 @@ button{font:inherit;color:inherit}
 .gb{position:relative;display:flex;flex-wrap:nowrap;justify-content:center;gap:3px;padding:4px;isolation:isolate;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .gb::-webkit-scrollbar{display:none}
 .gb button{appearance:none;margin:0;position:relative;z-index:1;cursor:pointer;background:transparent;border:0;border-radius:4px;padding:8px 16px;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;transition:color .45s var(--spring),background-color .2s}
-:root[data-theme="night-edition"] .gb button,:root[data-theme="oliva-noche"] .gb button{color:var(--ink)}
+:root[data-theme="night-edition"] .gb button,:root[data-theme="oliva-noche"] .gb button,:root[data-theme="carmesi"] .gb button{color:var(--ink)}
 .gb button:hover,.gb button[aria-pressed="true"]{color:var(--ink-strong)}
 .gb button:not([aria-pressed="true"]):hover{background:var(--glass-flat)}
 /* lente: los bordes izquierdo y derecho viajan a ritmos distintos y al llegar rebota como gelatina */
@@ -758,6 +773,8 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 :root[data-theme="oliva"]{--sem-ok:#6E8B23;--sem-warn:#C29A22;--sem-bad:#5C3D22;--sem-na:#ABABA2}
 :root[data-theme="oliva"] .trk{height:8px;border-radius:4px}:root[data-theme="oliva"] .trk i{border-radius:4px}
 :root[data-theme="oliva-noche"]{--sem-ok:#9DBA48;--sem-warn:#D9B443;--sem-bad:#BF8E62;--sem-na:#6F7163}
+:root[data-theme="carmesi"]{--sem-ok:#7FB98A;--sem-warn:#E8B04B;--sem-bad:#FF6B5B;--sem-na:#6E6262}
+:root[data-theme="carmesi"] .trk{height:8px;border-radius:4px}:root[data-theme="carmesi"] .trk i{border-radius:4px}
 :root[data-theme="oliva-noche"] .trk{height:8px;border-radius:4px}:root[data-theme="oliva-noche"] .trk i{border-radius:4px}
 .strip{display:block;width:100%;height:auto;overflow:visible}
 .strip .s-trk{stroke:color-mix(in srgb,var(--ink) 9%,transparent);stroke-width:9;stroke-linecap:round}
@@ -818,7 +835,7 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .tipbox.on{opacity:1;transform:none}
 .fg .chart canvas{display:block}
 .fimg{display:block;width:100%;height:auto;border-radius:3px;mix-blend-mode:multiply}
-:root[data-theme="night-edition"] .fimg,:root[data-theme="oliva-noche"] .fimg{mix-blend-mode:normal;background:#fff;padding:6px}
+:root[data-theme="night-edition"] .fimg,:root[data-theme="oliva-noche"] .fimg,:root[data-theme="carmesi"] .fimg{mix-blend-mode:normal;background:#fff;padding:6px}
 .f3{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:center}
 .f3b{display:flex;flex-direction:column;gap:4px;padding-left:16px;border-left:1px solid var(--line)}
 .f3b b{font-size:32px;font-weight:300;letter-spacing:-.03em;line-height:1;color:var(--accent)}
@@ -1531,6 +1548,11 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* tema Carmesí: la hoja de ProDesarrollo de fondo, abajo a la derecha, detrás de las tarjetas */
+:root[data-theme="carmesi"] body::after{content:"";position:fixed;right:1vmin;bottom:0;width:min(46vmin,460px);aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E5383B' stroke-width='.55' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.28 1 1 0 0 0-1.76-.33C15.83 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20' fill='%23E5383B' fill-opacity='.35'/%3E%3Cpath d='M2 21a5 5 0 0 1 2.91-4.54C7.61 15.21 8.35 15.24 11 13'/%3E%3Cpath d='M11 13c2.2-1.9 4.6-3.6 7.2-5.3' stroke-opacity='.8'/%3E%3C/svg%3E") no-repeat center/contain;opacity:.16;pointer-events:none;z-index:-1}
+@media (max-width:640px){:root[data-theme="carmesi"] body::after{width:62vmin;opacity:.12}}
+@media print{:root[data-theme="carmesi"] body::after{display:none}}
+
 /* Resumen: la cifra grande no recorta las partes bajas de las letras (g, p, y) y el nombre de la tarjeta usa dos líneas antes de cortarse */
 .kx-v{line-height:1.22;padding-bottom:.04em}
 .kx-g .kx-l{white-space:normal;line-height:1.28;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
@@ -6297,6 +6319,7 @@ addEventListener('resize', () => { closePop(true); document.querySelectorAll('.g
 const TEMAS = [
   {id: 'oliva', n: 'Oliva', d: 'Verde oliva amarillento y grises del informe', sw: ['#F2F2EA', '#3B4718', '#7A8B2E', '#ABABA2']},
   {id: 'oliva-noche', n: 'Oliva Noche', d: 'Versión oscura del oliva: fondo casi negro y verdes claros', sw: ['#13140E', '#BCCB72', '#93A63E', '#8C8E7D']},
+  {id: 'carmesi', n: 'Carmesí Noche', d: 'Oscuro casi negro con rojo carmesí para el contraste y la hoja de fondo', sw: ['#0F0C0C', '#E5383B', '#F28B8D', '#9C8E8E']},
   {id: 'forest-ochre', n: 'Forest & Ochre', d: 'Guía de campo: verdes, ocre y óxido sobre papel avena', sw: ['#EAE6D6', '#24432E', '#2C5E3B', '#B84A24']},
   {id: 'lavender-press', n: 'Lavender Press', d: 'Lavanda y violeta con acentos bermellón', sw: ['#E8E6EF', '#6C50F6', '#7C63FF', '#E2492C']},
   {id: 'newsprint', n: 'Newsprint', d: 'Papel de periódico, tinta negra y azul de imprenta', sw: ['#F0EADB', '#1A1714', '#2C4F8C', '#B23A1E']},
