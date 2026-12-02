@@ -1548,6 +1548,85 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* análisis de productos: matriz de cuadros de vidrio y panel de control a la derecha */
+.pm{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+.pm-main{min-width:0}.pm-main>.fg{padding-bottom:12px}
+.pm-w{overflow-x:auto;scrollbar-width:thin}
+.pm-g{display:grid;grid-template-columns:118px repeat(var(--nc),minmax(150px,1fr)) 112px;min-width:980px;border-radius:var(--r-ctl,8px)}
+.pm-ax{display:flex;flex-direction:column;justify-content:flex-end;gap:1px;padding:0 8px 6px;font-size:11.5px;font-weight:700;color:var(--ink-strong)}
+.pm-ax small{font-size:10.5px;font-weight:500;color:var(--muted)}
+.pm-axx{align-items:center;text-align:center}
+.pm-axt{align-items:flex-end;text-align:right}
+.pm-h0{border-bottom:1px solid var(--line)}
+.pm-hc{padding:6px 8px;font-size:11.5px;font-weight:600;color:var(--ink);text-align:center;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.pm-hr{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 10px 8px 4px;border-bottom:1px solid var(--line-soft)}
+.pm-hr b{font-size:13px;font-weight:600;color:var(--ink-strong)}.pm-hr small{font-size:10.5px;line-height:1.3;color:var(--muted)}
+.pm-hr.sec b::after{content:" · sector";font-weight:500;font-size:10.5px;color:var(--accent)}
+.pm-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));align-content:start;gap:5px;padding:6px;border-left:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);min-height:64px}
+.pm-c.abierta{max-height:420px;overflow-y:auto;scrollbar-width:thin;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.pm-0{grid-column:1 / -1;align-self:center;text-align:center;color:var(--muted);font-size:12px;padding-top:14px}
+.pm-tr,.pm-tc{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 10px;border-left:1px solid var(--line);border-bottom:1px solid var(--line-soft);background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.pm-tr{align-items:flex-end;text-align:right}
+.pm-tc{align-items:center;text-align:center;border-top:1.5px solid var(--ink-strong);border-bottom:0}
+.pm-tl{border-top:1.5px solid var(--ink-strong);border-bottom:0}
+.pm-tg{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.pm-tr b,.pm-tc b{font-size:13px;font-weight:700;color:var(--ink-strong)}.pm-tr small,.pm-tc small{font-size:10.5px;color:var(--muted)}
+/* cuadro de vidrio: fondo translúcido con brillo arriba; el líquido sube según la merma */
+.pm-t{appearance:none;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-width:0;min-height:52px;padding:6px 7px 5px;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:9px;font:inherit;text-align:left;color:var(--ink-strong);cursor:pointer;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--card-bg) 86%,#fff 14%),color-mix(in srgb,var(--card-bg) 94%,var(--ink) 6%));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 60%,transparent),inset 0 -1px 3px color-mix(in srgb,#000 8%,transparent),0 1px 2px color-mix(in srgb,#000 8%,transparent);
+  transition:transform .3s var(--spring),box-shadow .25s,border-color .25s}
+.pm-t::after{content:"";position:absolute;left:5%;right:42%;top:3px;height:38%;border-radius:7px 7px 40% 40%;background:linear-gradient(180deg,color-mix(in srgb,#fff 38%,transparent),transparent);pointer-events:none}
+.pm-l{position:absolute;left:0;right:0;bottom:0;height:calc(var(--m,0) * 100%);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 34%,transparent),color-mix(in srgb,var(--mc) 58%,transparent));border-top:1.5px solid color-mix(in srgb,var(--mc) 80%,#fff 20%);pointer-events:none;transition:height .6s var(--ease)}
+.pm-t b,.pm-t span{position:relative;z-index:1}
+.pm-t b{font-size:10.5px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.pm-t span{font-size:10px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pm-t:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--ink) 40%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 60%,transparent),0 6px 14px -8px color-mix(in srgb,#000 45%,transparent)}
+.pm-t.on{border-color:var(--ink-strong);box-shadow:0 0 0 2px var(--ink-strong)}
+.pm-t:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pm-mas{appearance:none;min-height:30px;border:1px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:9px;background:transparent;font:600 11px var(--font);color:var(--ink);cursor:pointer}
+.pm-mas:hover{border-color:var(--ink-strong);color:var(--ink-strong)}
+/* panel de control */
+.pm-ctl{position:sticky;top:calc(var(--toph,64px) + 8px);display:block;padding:16px;border:1px solid var(--line);border-radius:var(--r-card,10px);background:var(--card-bg);max-height:calc(100dvh - var(--toph,64px) - 24px);overflow-y:auto;scrollbar-width:thin}
+.pm-ct{margin:0;font-size:14px;font-weight:700;color:var(--ink-strong);list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.pm-ct::-webkit-details-marker{display:none}
+.pm-ct::after{content:"−";font-weight:700;color:var(--muted)}.pm-pc:not([open]) .pm-ct::after{content:"+"}
+.pm-pcb{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.pm-b{display:flex;flex-direction:column;gap:6px;position:relative}
+.pm-lb{font-size:11px;font-weight:600;color:var(--muted)}
+.pm-seg{justify-content:flex-start;padding:3px}.pm-seg button{flex:1;padding:6px 8px}
+.pm-seg button[aria-pressed="true"],.pm-seg button[aria-pressed="true"]:hover{background:var(--band,var(--ink-strong));color:var(--on-band,#fff)}
+.pm-q{display:flex;flex:none;max-width:none;height:38px}.pm-q input{width:100%}
+.pm-res[hidden]{display:none}
+.pm-res{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;padding:5px;border:1px solid var(--line);border-radius:var(--r-ctl,8px);background:var(--pop-bg,var(--card-bg));box-shadow:0 12px 28px var(--glass-shadow)}
+.pm-res button{appearance:none;display:flex;flex-direction:column;gap:1px;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
+.pm-res button:hover{background:var(--glass-flat)}.pm-res b{font-size:12px;color:var(--ink-strong)}.pm-res small{font-size:10.5px;color:var(--muted)}
+.pm-d{border:1px solid var(--line);border-radius:var(--r-ctl,8px);padding:0 10px}
+.pm-d summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;font-size:12.5px;font-weight:600;color:var(--ink-strong);cursor:pointer;list-style:none}
+.pm-d summary::-webkit-details-marker{display:none}
+.pm-d summary::before{content:"+";font-weight:700;color:var(--muted);margin-right:-2px}.pm-d[open] summary::before{content:"−"}
+.pm-d summary small{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted)}
+.pm-ls{display:flex;flex-direction:column;gap:2px;padding-bottom:8px}
+.pm-lsc{max-height:220px;overflow-y:auto;scrollbar-width:thin}
+.pm-ls label{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:7px;padding:4px 2px;font-size:12px;color:var(--ink);cursor:pointer;border-radius:5px}
+.pm-ls label:hover{background:var(--glass-flat)}.pm-ls small{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pm-ls input{accent-color:var(--band,var(--accent));margin:0}
+.pm-qk{display:flex;gap:5px;flex-wrap:wrap;padding-bottom:6px}.pm-qk .mcb{padding:4px 8px;font-size:11px}
+.pm-nt{margin:0 0 8px;font-size:11px;line-height:1.4;color:var(--muted)}
+.pm-lg{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:10.5px;color:var(--muted)}
+.pm-lg span{display:inline-flex;align-items:center;gap:5px}
+.pm-t.pm-mini{display:inline-block;width:16px;min-height:0;height:20px;padding:0;border-radius:5px;cursor:default}
+.pm-t.pm-mini::after{display:none}
+.pm-det{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.pm-det h4{margin:0;font-size:14px;font-weight:700;line-height:1.3;color:var(--ink-strong)}
+.pm-cat{font-size:11px;color:var(--muted);line-height:1.35}
+.pm-fs{display:flex;flex-direction:column;margin-top:4px}
+.pm-fs div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:12px}
+.pm-fs span{color:var(--muted)}.pm-fs b{font-weight:600;color:var(--ink-strong);text-align:right}
+.pm-go{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pm-go .mcb{padding:6px 10px;font-size:11.5px}
+@media (max-width:1100px){.pm{grid-template-columns:minmax(0,1fr)}.pm-ctl{position:static;max-height:none;order:-1}}
+
 /* tema Carmesí: la hoja de ProDesarrollo de fondo, abajo a la derecha, detrás de las tarjetas */
 :root[data-theme="carmesi"] body::after{content:"";position:fixed;right:1vmin;bottom:0;width:min(46vmin,460px);aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E5383B' stroke-width='.55' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.28 1 1 0 0 0-1.76-.33C15.83 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20' fill='%23E5383B' fill-opacity='.35'/%3E%3Cpath d='M2 21a5 5 0 0 1 2.91-4.54C7.61 15.21 8.35 15.24 11 13'/%3E%3Cpath d='M11 13c2.2-1.9 4.6-3.6 7.2-5.3' stroke-opacity='.8'/%3E%3C/svg%3E") no-repeat center/contain;opacity:.16;pointer-events:none;z-index:-1}
 @media (max-width:640px){:root[data-theme="carmesi"] body::after{width:62vmin;opacity:.12}}
@@ -1576,21 +1655,6 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 
 /* celular: en el Resumen ejecutivo, gráficas de las tarjetas más bajas y tarjetas más compactas (las demás secciones no cambian) */
 @media (max-width:640px){#secp[data-s="res"] .kx-gr{height:48px}#secp[data-s="res"] .kx-b{gap:6px}#secp[data-s="res"] .kx-i{padding:12px 13px 11px;gap:4px}}
-/* análisis de productos */
-.pa-bar{position:relative;max-width:560px}
-.pa-bar .dt-q.pa-q{display:flex;width:100%;max-width:none;height:42px}.pa-q input{width:100%;font-size:14px}
-.pa-res{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;padding:6px;border:1px solid var(--line);border-radius:var(--r-card,10px);background:var(--pop-bg,var(--card-bg));box-shadow:0 12px 32px var(--glass-shadow)}
-.pa-res button{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border:0;border-radius:8px;background:transparent;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
-.pa-res button:hover,.pa-res button:focus-visible{background:var(--glass-flat);outline:none}
-.pa-res b{font-size:13px;font-weight:600;color:var(--ink-strong)}.pa-res small{font-size:11.5px;color:var(--muted)}
-.pa-nada{margin:6px 10px;font-size:12.5px;color:var(--muted)}
-#pa-ficha{display:flex;flex-direction:column;gap:14px;scroll-margin-top:calc(var(--toph,64px) + 12px)}
-.pa-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.pa-h h2{margin:2px 0 0;font-size:1.45rem;font-weight:600;color:var(--ink-strong)}
-.pa-k{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.pa-k i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.pa-go{display:flex;gap:8px}.pa-go .mcb{padding:8px 14px;border-radius:var(--r-ctl,8px);white-space:nowrap}
-.pa-cl,.pa-vm{justify-content:flex-start;margin:-2px 0 8px;padding-left:0}
-#pa-chip{margin-bottom:6px}
 
 /* ficha como ventana flotante centrada (ya no es un panel pegado al borde derecho de arriba abajo) */
 .drawer{inset:0;margin:auto;width:min(1120px,calc(100vw - 48px));height:fit-content;max-height:calc(100dvh - 48px);border:1px solid var(--line);border-radius:14px;background:var(--card-bg);box-shadow:0 24px 70px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.08)}
@@ -5879,160 +5943,125 @@ function abMapa() {
 }
 // al cambiar el tamaño de la ventana, los mapas a la vista se vuelven a medir
 let TMR = 0; addEventListener('resize', () => { clearTimeout(TMR); TMR = setTimeout(() => { if ($('vx-mapa')) vxMapa(VXR); if ($('ix-mapa') && IV) ixMapa(ixCalc()); if ($('ab-mapa')) abMapa(); }, 200); });
-/* ---------- análisis de productos: un producto a la vez, el mapa de importancia de todos y el cruce de productos con proveedores ---------- */
-// cuadrantes del mapa: margen frente a la meta del sector y rotación frente a la mediana del sector
-const PA_CUAD = [['Estrella', '#4f8a3a', 'buen margen y gira rápido'], ['Volumen', '#9bb54a', 'gira rápido con poco margen'], ['Margen', '#d9a441', 'buen margen pero gira lento'], ['Revisar', '#c0583a', 'poco margen y gira lento']];
-const paSt = () => S.pa || (S.pa = {p: null, vm: 'par', prov: null, cl: 'todas'});
-const paRef = () => ({meta: qv('I1', 'me') ?? 17, rot: qv('I13', 'me') || 7.9});
-// rotación y existencia de un producto con los datos de inventario (solo si ya se cargaron)
-function paInv(p) { if (!IV || p == null) return null; const x = {p, cv5: IV.CV5[p], k4: IV.K[p * 3 + 1], k9: IV.K[p * 3 + 2]}; if (!x.k4 && !x.k9 && !(IV.KF && IV.KF[p] & 1)) return null;
-  const r = ixRotP(x); return {...r, dias: r.rot ? 365 / r.rot : null, k4: x.k4 / 100, k9: x.k9 / 100}; }
-const paCuad = (mgp, rot) => { const R = paRef(); if (mgp == null || rot == null) return null; return mgp >= R.meta ? (rot >= R.rot ? 0 : 2) : (rot >= R.rot ? 1 : 3); };
-// filas de todos los productos con venta en el periodo: venta, margen, aporte al margen, rotación y cuadrante
-function paFilas() { return memo('pa', () => {
-  const P = selProd(); if (!P) return [];
-  const mgT = P.Vt - P.Ct;
-  return P.idx.map((p, j) => { const r = pRow(P, p), inv = paInv(p), q = paCuad(r.mgp, inv && inv.rot);
-    return {id: p, p: r.p, cat: r.cat, c: r.c, v: r.v, pv: P.Vt ? P.V[p] / P.Vt * 100 : 0, mg: r.mg, mgp: r.mgp, am: mgT ? (P.V[p] - P.C[p]) / mgT * 100 : null, q: r.q, n: r.n, rk: j + 1,
-      rot: inv ? inv.rot : null, dias: inv ? inv.dias : null, cuad: q == null ? (IV ? 'Sin inventario' : 'Cargando') : PA_CUAD[q][0], _q: q}; }); }); }
-// pares producto–proveedor con entregas en los meses elegidos
-function paPares() { return memo('pa-pp', () => {
-  const msk = dMask(), P = selProd(), out = [], np = new Map(), nq = new Map(), bits = x => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
-  for (let i = 0; i < DET.pp.length; i += 3) { const m = DET.pp[i + 2] & msk; if (!m) continue; const r = DET.pp[i], p = DET.pp[i + 1];
-    out.push({r, id: p, meses: bits(m)}); np.set(p, (np.get(p) || 0) + 1); nq.set(r, (nq.get(r) || 0) + 1); }
-  return out.map(x => { const V = P ? P.V[x.id] : 0, C = P ? P.C[x.id] : 0, k = np.get(x.id);
-    return {...x, p: DET.p.n[x.id] || '—', cat: DET.cats[DET.p.c[x.id]], prov: DET.pr.n[x.r], tipo: DET.pr.t[x.r], v: V / 100, mgp: V ? (V - C) / V * 100 : null, c: P && P.cls[x.id] >= 0 ? CL[P.cls[x.id]] : '—',
-      np: k, nq: nq.get(x.r), excl: k === 1 ? 'Un solo proveedor' : 'Varios proveedores'}; }); }); }
+/* ---------- análisis de productos: matriz de rotación (filas) por venta o margen (columnas); cada producto es un cuadro de vidrio
+   llenado según su merma. A la derecha, el panel de control; al pie y a la derecha de la matriz, los totales de cada columna y fila ---------- */
+// filas: vueltas al año del inventario (arriba gira más); columnas: venta del periodo o margen (a la izquierda, más)
+const PM_FIL = [[24, Infinity, 'Más de 24', 'cada 2 semanas o menos'], [12, 24, '12 a 24', 'cada 2 a 4 semanas'], [6, 12, '6 a 12', 'cada 1 a 2 meses'], [2, 6, '2 a 6', 'cada 2 a 6 meses'], [-Infinity, 2, 'Menos de 2', 'o sin venta']];
+const PM_COL = {v: [[40, Infinity, '$ 40 o más'], [15, 40, '$ 15 a 40'], [5, 15, '$ 5 a 15'], [2, 5, '$ 2 a 5'], [-Infinity, 2, 'Menos de $ 2']],
+  m: [[30, Infinity, '30 % o más'], [20, 30, '20 a 30 %'], [10, 20, '10 a 20 %'], [0, 10, '0 a 10 %'], [-Infinity, 0, 'Negativo o sin venta']]};
+const PM_TIPOS = ['Centro de acopio', 'Sociedad', 'Persona natural', 'Agroecológico', 'Sin determinar', 'Sin entradas registradas'];
+const pmSt = () => S.pm || (S.pm = {x: 'v', u: '$', tp: [], cat: [], max: 6, abre: null, p: null, q: ''});
+// proveedor principal de cada producto en los meses elegidos: el que le entregó en más meses
+function pmProv() { return memo('pm-pv', () => {
+  const msk = dMask(), best = new Map(), bits = x => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
+  for (let i = 0; i < DET.pp.length; i += 3) { const m = DET.pp[i + 2] & msk; if (!m) continue; const r = DET.pp[i], p = DET.pp[i + 1], n = bits(m), b = best.get(p); if (!b || n > b[1]) best.set(p, [r, n]); }
+  return best; }); }
+// una fila por producto con existencia en los conteos: venta, margen, rotación, merma sobre sus entradas y proveedor principal
+function pmFilas() { return memo('pm', () => {
+  const P = selProd(), sv = S.ix; S.ix = {area: null, tipo: null, cat: null, orig: null, prod: null}; let R; try { R = ixCalc(); } finally { S.ix = sv; }
+  const pv = pmProv();
+  return R.Pr.map(x => { const ro = ixRotP(x); if (!(ro.inv > 0)) return null;
+    const v = P ? P.V[x.p] / 100 : 0, c = P ? P.C[x.p] / 100 : 0, pr = pv.get(x.p), t = pr ? DET.pr.t[pr[0]] || 'Sin determinar' : 'Sin entradas registradas';
+    return {id: x.p, n: DET.p.n[x.p] || '—', c: DET.p.c[x.p], cat: DET.cats[DET.p.c[x.p]] || 'Sin categoría', v, mg: v - c, mgp: v > 0 ? (v - c) / v * 100 : null,
+      rot: ro.rot || 0, dias: ro.rot ? 365 / ro.rot : null, inv: ro.inv, e: x.e / 100, perd: x.perd / 100, mp: x.e > 0 ? x.perd / x.e * 100 : null, tp: t, prov: pr ? DET.pr.n[pr[0]] : null}; }).filter(Boolean); }); }
+const pmFilDe = r => PM_FIL.findIndex(([a, b]) => r.rot >= a && r.rot < b);
+const pmColDe = (r, x) => { const val = x === 'v' ? r.v : r.v > 0 && r.mgp != null ? r.mgp : -Infinity; return PM_COL[x].findIndex(([a, b]) => val >= a && val < b); };
+// color del llenado: ámbar con poca merma, rojo con mucha (sobre las entradas del producto)
+const pmMc = m => m >= 10 ? '#D8432F' : m >= 4 ? '#E57A2E' : '#E8B23A';
+const pmTile = (r, sel) => { const m = r.mp, f = m > 0 ? Math.min(1, m / 20) : 0, tx = m == null ? 'sin entradas' : m > 0.05 ? `merma ${pct(m)}` : m < -0.05 ? `sobra ${pct(-m)}` : 'sin merma';
+  return `<button type="button" class="pm-t${sel ? ' on' : ''}" data-p="${r.id}" style="--m:${f.toFixed(3)};--mc:${pmMc(m || 0)}" title="${esc(r.n)} · ${r.cat} · venta ${usd(r.v)} · margen ${pct(r.mgp)} · ${nf(r.rot, 1)} vueltas al año · ${tx}"><i class="pm-l" aria-hidden="true"></i><b>${esc(r.n)}</b><span>${tx}</span></button>`; };
 
 function secProductos(el) {
-  const st = paSt(), P = selProd();
-  if (st.p == null || !P || !(P.V[st.p] > 0 || DET.pp.some((x, i) => i % 3 === 1 && x === st.p))) st.p = P && P.idx.length ? P.idx[0] : null;
-  el.innerHTML = `<div class="pa-bar"><label class="dt-q pa-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pa-q" placeholder="Buscar un producto por su nombre" autocomplete="off" aria-label="Buscar un producto"></label><div class="pa-res" id="pa-res" role="listbox" hidden></div></div>
-    <div id="pa-ficha"></div>
-    ${grid2(FIG(0, '<span id="pa-mt">Mapa de productos: margen y rotación</span>', '<nav class="gb pa-cl" id="pa-cl" aria-label="Clase ABC"></nav><div id="pa-mapa"></div>', {lec: false, i: 'Cada burbuja es un producto con venta en el periodo y existencia en los conteos; su tamaño es su venta. Eje horizontal: vueltas al año del inventario (escala logarítmica); eje vertical: margen bruto. Las líneas son la meta de margen y la rotación mediana del sector. Toca una burbuja para analizar el producto.'}),
-      FIG(0, 'Importancia de cada producto', '<div id="pa-rank"></div>', {lec: false, i: 'Ordenados por su aporte al margen bruto de la tienda (venta × margen). El cuadrante resume margen y rotación frente al sector. Toca una fila para analizar el producto.'}))}
-    ${FIG(0, '<span id="pa-ct">Productos y proveedores</span>', '<nav class="gb pa-vm" id="pa-vm" aria-label="Vista"></nav><div id="pa-chip"></div><div id="pa-match"></div>', {lec: false, i: 'Cruce de cada producto con los proveedores que lo entregaron en los meses elegidos (compras y transferencias). Toca un producto para analizarlo; en la vista por proveedor, toca un proveedor para ver sus productos.'})}`;
-  PEND.push(() => {
-    if (!$('pa-ficha')) return;
-    const q = $('pa-q'), res = $('pa-res');
-    q.oninput = () => { const t = norm(q.value.trim()); if (t.length < 2) { res.hidden = true; return; }
-      const Pp = selProd(), hits = []; for (let p = 0; p < DET.p.n.length && hits.length < 400; p++) if (DET.p.n[p] && norm(DET.p.n[p]).includes(t)) hits.push(p);
-      hits.sort((a, b) => (Pp ? Pp.V[b] - Pp.V[a] : 0)); const top = hits.slice(0, 8);
-      res.innerHTML = top.length ? top.map(p => `<button type="button" role="option" data-p="${p}"><b>${esc(DET.p.n[p])}</b><small>${esc(DET.cats[DET.p.c[p]] || '')}${Pp && Pp.V[p] ? ' · ' + usd(Pp.V[p] / 100) : ' · sin venta en el periodo'}</small></button>`).join('') : '<p class="pa-nada">Ningún producto coincide.</p>';
-      res.hidden = false; };
-    res.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; res.hidden = true; q.value = ''; paSel(+b.dataset.p); };
-    q.onkeydown = e => { if (e.key === 'Enter') { const b = res.querySelector('[data-p]'); if (b) b.click(); } if (e.key === 'Escape') res.hidden = true; };
-    menu($('pa-cl'), [['todas', 'Todas'], ['A', 'A'], ['B', 'B'], ['C', 'C']], st.cl, v => { st.cl = v; paMapa(); });
-    menu($('pa-vm'), [['par', 'Producto y proveedor'], ['prod', 'Por producto'], ['prov', 'Por proveedor']], st.vm, v => { st.vm = v; if (v !== 'par') st.prov = null; paMatch(); });
-    paFicha(); paMapa(); paRank(); paMatch();
-    if (!IV) cargaIV().then(() => { if (S.sec === 'prod' && $('pa-ficha')) { delete AGG.pa; paFicha(); paMapa(); paRank(); } }).catch(() => {});
-  });
-}
-// elegir un producto: se redibuja su ficha y se marca en el mapa y en las tablas
-function paSel(p, sube = true) {
-  const st = paSt(); st.p = st.p === p && !sube ? null : p;
-  paFicha(); paMapaMarca(); document.querySelectorAll('#pa-rank [data-dt], #pa-match [data-dt]').forEach(dtDraw);
-  if (sube) $('pa-ficha').scrollIntoView({behavior: reduce() ? 'auto' : 'smooth', block: 'start'});
+  const st = pmSt();
+  el.innerHTML = `<div class="pm">
+      <div class="pm-main">${FIG(0, '<span id="pm-tt">Productos por rotación y venta</span>', '<p class="fg-lec" id="pm-lec"></p><div class="pm-w" id="pm-m"></div>',
+        {lec: false, i: 'Cada cuadro es un producto con existencia en los conteos. Su fila es la rotación del inventario (vueltas al año; arriba gira más) y su columna, la venta o el margen del periodo (a la izquierda, más). El cuadro se llena como un vaso según su merma: la pérdida neta sobre sus entradas del periodo (lleno a partir del 20 %). Al pie y a la derecha, los totales de cada columna y fila.'})}</div>
+      <aside class="pm-ctl" id="pm-ctl" aria-label="Panel de control"></aside></div>`;
+  PEND.push(() => { if (!$('pm-m')) return; pmPanel(); pmMatriz();
+    if (!IV) cargaIV().then(() => { if (S.sec === 'prod' && $('pm-m')) { delete AGG.pm; pmPanel(); pmMatriz(); } }).catch(() => { const m = $('pm-m'); if (m) m.innerHTML = '<div class="empty-st">No se pudo cargar el inventario de cada producto.</div>'; }); });
 }
 
-function paFicha() {
-  const el = $('pa-ficha'), p = paSt().p; if (!el) return;
-  if (p == null) { el.innerHTML = '<div class="empty-st">Busca un producto o tócalo en el mapa o en las tablas.</div>'; return; }
-  const P = selProd(), F = paFilas(), f = F.find(x => x.id === p), inv = paInv(p), mer = (selMerma().prod || []).find(x => x.id === p);
-  const provs = paPares().filter(x => x.id === p).sort((a, b) => b.meses - a.meses), cat = DET.cats[DET.p.c[p]];
-  const items = [
-    {l: 'Venta', v: f ? usd(f.v) : usd(0), s: f ? `${pct(f.pv, 2)} de la venta · puesto ${nf(f.rk)} de ${nf(F.length)}` : 'sin venta en el periodo'},
-    {l: 'Margen bruto', v: f ? pct(f.mgp) : '—', s: f ? `${usd(f.mg)} · ${pct(f.am, 2)} del margen de la tienda` : ''},
-    {l: 'Clase ABC', v: f ? f.c : '—', s: f ? `${nf(f.q, f.q % 1 ? 1 : 0)} unidades · ${nf(f.n)} transacciones` : ''},
-    {l: 'Rotación', v: inv && inv.rot ? nf(inv.rot, 1) : '—', u: inv && inv.rot ? 'veces al año' : '', s: inv ? (inv.dias ? `${nf(inv.dias, 0)} ${Math.round(inv.dias) === 1 ? 'día' : 'días'} de inventario · sector ${nf(365 / paRef().rot, 0)}` : 'sin costo vendido de mayo a septiembre') : IV ? 'sin existencia en los conteos' : 'cargando inventario…'},
-    {l: 'Existencia', v: inv ? usd(inv.k9) : '—', s: inv ? `al 30 de septiembre · ${usd(inv.k4)} al 30 de abril` : ''},
-    {l: 'Merma neta', v: mer ? usd(mer.neto) : usd(0), s: mer ? `${nf(mer.n)} conteos · faltante ${usd(mer.falt)} · sobrante ${usd(mer.sobr)}` : 'sin diferencias de conteo'},
-    {l: 'Proveedores', v: nf(provs.length), s: provs.length ? provs.slice(0, 2).map(x => esc(x.prov)).join(' · ') + (provs.length > 2 ? ` y ${provs.length - 2} más` : '') : 'sin entradas registradas en el periodo'}];
-  const q = f && f._q != null ? PA_CUAD[f._q] : null;
-  el.innerHTML = `<div class="pa-h"><div><span class="pa-k">${esc(cat || '')}${q ? ` · <i style="background:${q[1]}"></i>${q[0]}: ${q[2]}` : ''}</span><h2>${esc(DET.p.n[p] || '—')}</h2></div>
-      <div class="pa-go"><button type="button" class="mcb" data-go="ven">Ver en Ventas</button><button type="button" class="mcb" data-go="inv">Ver en Inventario</button></div></div>
-    ${kx(items)}
-    ${grid2(FIG(0, 'Ventas y margen por mes', '<div id="pa-mes"></div>', {lec: false, i: 'Barras: venta sin IVA de cada mes. Línea: margen bruto del producto con el costo de cada venta.'}),
-      FIG(0, 'Existencia día a día', '<div id="pa-ex"></div>', {lec: false, i: 'Existencia según los archivos (compras, transferencias y ventas), la del sistema y la contada en cada conteo.'}))}`;
-  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === 'ven') { S.vx = {cel: null, cat: null, prod: p}; goSec('ven'); } else { S.ix = {area: null, tipo: null, cat: null, orig: null, prod: p}; goSec('inv'); } });
-  // ventas y margen por mes del producto
-  const ms = PER.map(k => DET.meses.indexOf(k)), V = ms.map(() => 0), C = ms.map(() => 0);
-  for (let i = 0, pv = DET.pv; i < pv.length; i += 6) if (pv[i] === p) { const j = ms.indexOf(pv[i + 1]); if (j >= 0) { V[j] += pv[i + 2] / 100; C[j] += pv[i + 3] / 100; } }
-  $('pa-mes').innerHTML = cv(250, id => { const k = K(); mk(id, {data: {labels: LBP(), datasets: [
-      {type: 'line', label: 'Margen bruto', data: V.map((v, j) => v ? (v - C[j]) / v * 100 : null), yAxisID: 'y2', borderColor: k.dk, backgroundColor: k.dk, borderWidth: 2.2, pointRadius: 4, pointBackgroundColor: k.sf, pointBorderColor: k.dk, pointBorderWidth: 1.6, tension: 0, spanGaps: true, fmt: v => pct(v)},
-      {type: 'bar', label: 'Venta', data: V, backgroundColor: k.ol, borderRadius: 5, maxBarThickness: 44, fmt: v => usd(v)}]},
-    options: {...opt({}), scales: {x: {...axX, ticks: {maxRotation: 0}}, y: {...axY(v => usd(v)), beginAtZero: true}, y2: {position: 'right', grid: {display: false}, border: {display: false}, ticks: {callback: v => nf(v) + ' %', maxTicksLimit: 5}}}}}); });
-  flush($('pa-mes'));
-  // existencia día a día (se pide al servidor producto por producto)
-  const ex = $('pa-ex'); ex.innerHTML = '<div class="empty-st">Cargando la existencia del producto…</div>';
-  cargaEx(p).then(J => {
-    if (paSt().p !== p || !ex.isConnected) return;
-    const b0 = Date.parse(J.base + 'T00:00:00Z'), dia = s => Math.round((Date.parse(s + 'T00:00:00Z') - b0) / 864e5), dd = diasPer(new Date(b0 + J.fin * 864e5).toISOString().slice(0, 10));
-    if (!J.e.length && !J.c.length) { ex.innerHTML = '<div class="empty-st">Este producto no tiene movimientos en los archivos.</div>'; return; }
-    const ev = []; for (let i = 0, t = 0; i < J.e.length; i += 2) { t += J.e[i]; ev.push([t, J.e[i + 1] / 1000]); }
-    const cs = new Map(); for (let i = 0; i < J.c.length; i += 3) cs.set(J.c[i], [J.c[i + 1], J.c[i + 2]]);
-    let k = 0, v = 0; const e = dd.map(s => { const t = dia(s); while (k < ev.length && ev[k][0] <= t) v = ev[k++][1]; return v; });
-    const qv_ = (s, j) => { const c = cs.get(dia(s)); return c && c[j] != null ? c[j] / 1000 : null; };
-    exDibuja(ex, dd, [['Existencia según archivos', e, 'l', 'gr'], ['Existencia según el sistema en cada conteo', dd.map(s => qv_(s, 0)), 'p', 'ol'], ['Existencia contada', dd.map(s => qv_(s, 1)), 'q', 'dk']]);
-  }).catch(() => { if (ex.isConnected) ex.innerHTML = '<div class="empty-st">No se pudo cargar la existencia del producto.</div>'; });
+function pmMatriz() {
+  const el = $('pm-m'); if (!el) return; const st = pmSt();
+  if (!IV) { el.innerHTML = '<div class="empty-st">Cargando el inventario de cada producto…</div>'; return; }
+  const C = PM_COL[st.x], A = pmFilas();
+  const F = A.filter(r => (!st.tp.length || st.tp.includes(r.tp)) && (!st.cat.length || st.cat.includes(r.c)));
+  const met = r => st.x === 'v' ? r.v : r.mg, cel = PM_FIL.map(() => C.map(() => []));
+  F.forEach(r => { const i = pmFilDe(r), j = pmColDe(r, st.x); if (i >= 0 && j >= 0) cel[i][j].push(r); });
+  cel.forEach(f => f.forEach(c => c.sort((a, b) => b.v - a.v || b.inv - a.inv)));
+  const sum = xs => xs.reduce((s, r) => s + met(r), 0), tot = sum(F), totN = F.length;
+  const fT = (t, n) => `<b class="num">${st.u === '%' ? pct(tot ? t / tot * 100 : 0) : usd(t)}</b><small>${nf(n)} ${n === 1 ? 'producto' : 'productos'}</small>`;
+  const nomX = st.x === 'v' ? 'Venta del periodo' : 'Margen bruto del periodo', nomT = st.x === 'v' ? 'venta' : 'margen';
+  $('pm-tt').textContent = 'Productos por rotación y ' + (st.x === 'v' ? 'venta' : 'margen');
+  // lectura: cuánto de la venta o el margen está en productos que giran rápido y dónde se concentra la merma
+  const rap = sum(F.filter(r => r.rot >= 12)), len = F.filter(r => r.rot < 2), mermaT = F.reduce((s, r) => s + Math.max(0, r.perd), 0), mermaL = len.reduce((s, r) => s + Math.max(0, r.perd), 0);
+  $('pm-lec').innerHTML = totN ? `<b>${pct(tot ? rap / tot * 100 : 0, 0)} ${nomT === 'venta' ? 'de la venta' : 'del margen'}</b> está en productos que giran 12 veces al año o más; ${nf(len.length)} productos giran menos de 2 veces y concentran ${pct(mermaT ? mermaL / mermaT * 100 : 0, 0)} de la merma (${usd(mermaL)} de ${usd(mermaT)}).` : 'Ningún producto cumple los filtros.';
+  const celda = (i, j) => { const xs = cel[i][j], k = i + '-' + j, abierta = st.abre === k, lim = abierta || st.max === 0 ? xs.length : Math.min(xs.length, st.max);
+    return `<div class="pm-c${abierta ? ' abierta' : ''}" data-k="${k}">${xs.slice(0, lim).map(r => pmTile(r, r.id === st.p)).join('')}${xs.length > lim ? `<button type="button" class="pm-mas" data-k="${k}">+${nf(xs.length - lim)} más</button>` : abierta && xs.length > st.max ? `<button type="button" class="pm-mas" data-k="">Ver menos</button>` : ''}${xs.length ? '' : '<span class="pm-0">—</span>'}</div>`; };
+  el.innerHTML = `<div class="pm-g" style="--nc:${C.length}">
+      <div class="pm-ax pm-axy"><span>Rotación del inventario</span><small>vueltas al año · ↑ gira más</small></div>
+      <div class="pm-ax pm-axx" style="grid-column:2 / span ${C.length}"><span>${nomX}</span><small>← más ${nomT}</small></div>
+      <div class="pm-ax pm-axt"><span>Totales</span><small>de cada fila</small></div>
+      <div class="pm-h0"></div>${C.map(c => `<div class="pm-hc">${c[2]}</div>`).join('')}<div class="pm-h0"></div>
+      ${PM_FIL.map((f, i) => `<div class="pm-hr${PM_FIL[i][0] <= (qv('I13', 'me') || 7.9) && (qv('I13', 'me') || 7.9) < PM_FIL[i][1] ? ' sec' : ''}"><b>${f[2]}</b><small>${f[3]}</small></div>${C.map((_, j) => celda(i, j)).join('')}<div class="pm-tr">${fT(sum(cel[i].flat()), cel[i].flat().length)}</div>`).join('')}
+      <div class="pm-hr pm-tl"><b>Totales</b><small>de cada columna</small></div>${C.map((_, j) => { const xs = cel.map(f => f[j]).flat(); return `<div class="pm-tc">${fT(sum(xs), xs.length)}</div>`; }).join('')}<div class="pm-tc pm-tg">${fT(tot, totN)}</div>
+    </div>
+    <p class="fg-src">Fuente: líneas de venta del periodo (sin IVA), conteos físicos y existencia diaria para la rotación, y diferencias de conteo sobre las entradas del periodo para la merma. ${nf(A.length - F.length)} productos ocultos por los filtros.</p>`;
+  el.onclick = e => { const t = e.target.closest('.pm-t'), m = e.target.closest('.pm-mas');
+    if (t) { st.p = st.p === +t.dataset.p ? null : +t.dataset.p; el.querySelectorAll('.pm-t.on').forEach(x => x.classList.remove('on')); if (st.p != null) t.classList.add('on'); pmDet(); }
+    else if (m) { st.abre = m.dataset.k || null; pmMatriz(); } };
 }
+// lleva un producto a la vista: abre su casilla si estaba oculto y lo marca
+function pmMarca(id) { const st = pmSt(), A = pmFilas(), r = A.find(x => x.id === id); if (!r) return; st.p = id;
+  const k = pmFilDe(r) + '-' + pmColDe(r, st.x); let t = $('pm-m').querySelector(`.pm-t[data-p="${id}"]`);
+  if (!t && st.abre !== k) { st.abre = k; pmMatriz(); t = $('pm-m').querySelector(`.pm-t[data-p="${id}"]`); }
+  $('pm-m').querySelectorAll('.pm-t.on').forEach(x => x.classList.remove('on')); if (t) { t.classList.add('on'); t.scrollIntoView({block: 'center', behavior: reduce() ? 'auto' : 'smooth'}); } pmDet(); }
 
-// mapa de importancia: margen frente a rotación, una burbuja por producto (las 400 de más venta), color por cuadrante
-let PAC = null;
-function paMapa() {
-  const el = $('pa-mapa'); if (!el) return;
-  if (!IV) { el.innerHTML = '<div class="empty-st">Cargando el inventario para calcular la rotación…</div>'; return; }
-  const st = paSt(), R = paRef(), F = paFilas().filter(x => x.rot && x.mgp != null && (st.cl === 'todas' || x.c === st.cl)).slice(0, 400);
-  if (!F.length) { el.innerHTML = '<div class="empty-st">Sin productos con venta y existencia en esta selección.</div>'; return; }
-  const vmax = Math.max(...F.map(x => x.v)), cl = (v, a, b) => Math.max(a, Math.min(b, v));
-  const n = PA_CUAD.map((_, j) => F.filter(x => x._q === j)), tv = F.reduce((s, x) => s + x.v, 0);
-  $('pa-mt').textContent = 'Mapa de productos: margen y rotación' + (st.cl !== 'todas' ? ' · clase ' + st.cl : '');
-  el.innerHTML = `<p class="fg-lec"><b>${nf(n[0].length)} productos estrella</b> (buen margen y rotación sobre la mediana del sector) hacen ${pct(n[0].reduce((s, x) => s + x.v, 0) / tv * 100, 0)} de esta venta; ${nf(n[3].length)} están por revisar (${pct(n[3].reduce((s, x) => s + x.v, 0) / tv * 100, 0)}).</p>` + cv(innerWidth < 760 ? 360 : 560, id => { const k = K();
-    PAC = mk(id, {type: 'bubble', data: {datasets: PA_CUAD.map(([nm, col], j) => ({label: nm, data: n[j].map(x => ({x: cl(x.rot, .2, 300), y: cl(x.mgp, -40, 80), r: 3 + 13 * Math.sqrt(x.v / vmax), id: x.id, f: x})), backgroundColor: col + 'b3', borderColor: col, borderWidth: 1}))},
-      options: {...opt({mode: 'nearest', hl: {lines: [{v: R.meta, c: k.mu, t: `meta de margen ${pct(R.meta, 0)}`, left: true}, {v: R.rot, axis: 'x', c: k.mu, t: `rotación mediana del sector ${nf(R.rot, 1)}`}]}}), interaction: {mode: 'nearest', intersect: true},
-        plugins: {...opt().plugins, legend: {display: true, position: 'bottom', labels: {boxWidth: 9, boxHeight: 9, usePointStyle: true, padding: 12}}, hl: {lines: [{v: R.meta, c: k.mu, t: `meta de margen ${pct(R.meta, 0)}`, left: true}, {v: R.rot, axis: 'x', c: k.mu, t: `rotación mediana ${nf(R.rot, 1)}`}]},
-          tooltip: {callbacks: {label: c => { const x = c.raw.f; return ` ${x.p}: venta ${usd(x.v)} · margen ${pct(x.mgp)} · ${nf(x.rot, 1)} vueltas al año`; }}}},
-        onClick: (e, els) => { if (els.length) { const d = PAC.data.datasets[els[0].datasetIndex].data[els[0].index]; paSel(d.id); } }, onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
-        scales: {x: {type: 'logarithmic', min: .2, max: 300, grid: {color: css('--line-soft')}, border: {display: false}, title: {display: true, text: 'vueltas al año del inventario (escala logarítmica)', font: {size: 10}}, ticks: {callback: v => [.5, 1, 2, 5, 10, 20, 50, 100, 200].includes(v) ? nf(v, v < 1 ? 1 : 0) : ''}},
-          y: {...axY(v => v + ' %'), min: -40, max: 80, title: {display: true, text: 'margen bruto', font: {size: 10}}}}}}); });
-  flush(el); paMapaMarca();
+function pmPanel() {
+  const el = $('pm-ctl'); if (!el) return; const st = pmSt();
+  const A = IV ? pmFilas() : [], cuenta = f => A.filter(f).length;
+  const seg = (k, ops) => `<nav class="gb pm-seg" data-s="${k}">${ops.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(st[k]) === String(v)}">${l}</button>`).join('')}</nav>`;
+  const cats = DET.cats.map((n, c) => [c, n, cuenta(r => r.c === c)]).filter(x => x[2]).sort((a, b) => b[2] - a[2]);
+  const ab = el.querySelector('.pm-pc'), abierto = ab ? ab.open : innerWidth > 1100;   // en pantallas angostas empieza plegado
+  el.innerHTML = `<details class="pm-pc"${abierto ? ' open' : ''}><summary class="pm-ct">Panel de control</summary><div class="pm-pcb">
+    <div class="pm-b"><span class="pm-lb">Totales en</span>${seg('u', [['$', '$ dólares'], ['%', '% del total']])}</div>
+    <div class="pm-b"><span class="pm-lb">Eje horizontal</span>${seg('x', [['v', 'Venta'], ['m', 'Margen']])}</div>
+    <div class="pm-b"><label class="dt-q pm-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pm-q" placeholder="Buscar un producto" value="${esc(st.q || '')}" autocomplete="off"></label><div class="pm-res" id="pm-res" hidden></div></div>
+    <details class="pm-d"${st.tp.length ? ' open' : ''}><summary>Tipo de proveedor <small>${st.tp.length ? st.tp.length + ' elegidos' : 'todos'}</small></summary>
+      <div class="pm-ls">${PM_TIPOS.map(t => [t, cuenta(r => r.tp === t)]).filter(x => x[1]).map(([t, n]) => `<label><input type="checkbox" data-tp="${esc(t)}"${st.tp.includes(t) ? ' checked' : ''}><span>${t}</span><small>${nf(n)}</small></label>`).join('')}</div>
+      <p class="pm-nt">Según el proveedor que más meses le entregó.</p></details>
+    <details class="pm-d"${st.cat.length ? ' open' : ''}><summary>Categorías <small>${st.cat.length ? st.cat.length + ' elegidas' : 'todas'}</small></summary>
+      <div class="pm-qk"><button type="button" class="mcb" data-cq="todas">Todas</button><button type="button" class="mcb" data-cq="per">Perecibles</button><button type="button" class="mcb" data-cq="nop">No perecibles</button></div>
+      <div class="pm-ls pm-lsc">${cats.map(([c, n, k]) => `<label><input type="checkbox" data-cat="${c}"${st.cat.includes(c) ? ' checked' : ''}><span>${esc(n)}</span><small>${nf(k)}</small></label>`).join('')}</div></details>
+    <div class="pm-b"><span class="pm-lb">Productos por casilla</span>${seg('max', [[6, '6'], [12, '12'], [0, 'Todos']])}</div>
+    <div class="pm-b"><span class="pm-lb">Merma: llenado del cuadro</span><div class="pm-lg">${[[0, '0 %'], [2.5, '2,5 %'], [7, '7 %'], [14, '14 %'], [20, '20 % o más']].map(([m, l]) => `<span><i class="pm-t pm-mini" style="--m:${Math.min(1, m / 20)};--mc:${pmMc(m)}"><i class="pm-l"></i></i>${l}</span>`).join('')}</div></div>
+    <div class="pm-det" id="pm-det"></div></div></details>`;
+  el.querySelectorAll('.pm-seg').forEach(nav => nav.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; const k = nav.dataset.s, v = b.dataset.v;
+    st[k] = k === 'max' ? +v : v; nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (k === 'x') st.abre = null; pmMatriz(); });
+  el.querySelectorAll('[data-tp]').forEach(c => c.onchange = () => { st.tp = [...el.querySelectorAll('[data-tp]:checked')].map(x => x.dataset.tp); st.abre = null; pmPanelCuenta(); pmMatriz(); });
+  el.querySelectorAll('[data-cat]').forEach(c => c.onchange = () => { st.cat = [...el.querySelectorAll('[data-cat]:checked')].map(x => +x.dataset.cat); st.abre = null; pmPanelCuenta(); pmMatriz(); });
+  el.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const k = b.dataset.cq; st.cat = k === 'todas' ? [] : cats.map(x => x[0]).filter(c => !!DET.perec[c] === (k === 'per'));
+    el.querySelectorAll('[data-cat]').forEach(x => { x.checked = st.cat.includes(+x.dataset.cat); }); st.abre = null; pmPanelCuenta(); pmMatriz(); });
+  const qi = $('pm-q'), res = $('pm-res');
+  qi.oninput = () => { st.q = qi.value; const t = norm(qi.value.trim()); if (t.length < 2) { res.hidden = true; return; }
+    const hits = pmFilas().filter(r => norm(r.n).includes(t)).sort((a, b) => b.v - a.v).slice(0, 7);
+    res.innerHTML = hits.length ? hits.map(r => `<button type="button" data-p="${r.id}"><b>${esc(r.n)}</b><small>${esc(r.cat)} · ${usd(r.v)}</small></button>`).join('') : '<p class="pm-nt">Ningún producto con existencia coincide.</p>'; res.hidden = false; };
+  res.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; res.hidden = true; const id = +b.dataset.p, r = pmFilas().find(x => x.id === id);
+    if (r && ((st.tp.length && !st.tp.includes(r.tp)) || (st.cat.length && !st.cat.includes(r.c)))) { st.tp = []; st.cat = []; pmPanel(); pmMatriz(); }
+    pmMarca(id); };
+  qi.onkeydown = e => { if (e.key === 'Enter') { const b = res.querySelector('[data-p]'); if (b) b.click(); } if (e.key === 'Escape') res.hidden = true; };
+  pmDet();
 }
-// el producto elegido queda con un borde oscuro y grueso en el mapa
-function paMapaMarca() { if (!PAC || !PAC.canvas || !PAC.canvas.isConnected) return; const p = paSt().p, k = K();
-  PAC.data.datasets.forEach((ds, j) => { ds.borderWidth = ds.data.map(d => d.id === p ? 3.5 : 1); ds.borderColor = ds.data.map(d => d.id === p ? k.dk : PA_CUAD[j][1]); }); PAC.update('none'); }
-
-function paRank() {
-  const el = $('pa-rank'); if (!el) return;
-  el.innerHTML = dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'cuad', l: 'Cuadrante', t: 'tag', tc: v => v === 'Estrella' ? 'full' : v === 'Revisar' ? 'bad' : ''}, {k: 'am', l: 'Aporte al margen', t: 'pct', d: 2, bar: true}, {k: 'v', l: 'Venta', t: 'usd'}, {k: 'mgp', l: 'Margen', t: 'pct', mid: paRef().meta, heat: 1}, {k: 'dias', l: 'Días de inventario', t: 'num'}, {k: 'c', l: 'Clase', t: 'tag', tc: v => 'c' + v}],
-    rows: paFilas(), filters: ['cuad', 'c', 'cat'], sort: ['am', 'desc'], top: 11, unit: 'productos', mark: r => r.id === paSt().p, click: r => paSel(r.id), name: 'importancia_productos'});
-  flush(el);
-}
-
-function paMatch() {
-  const el = $('pa-match'); if (!el) return;
-  const st = paSt(), A = paPares(), chip = $('pa-chip');
-  chip.innerHTML = st.vm === 'par' && st.prov != null ? `<button type="button" class="vx-ch">${esc(DET.pr.n[st.prov])}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : '';
-  const b = chip.querySelector('button'); if (b) b.onclick = () => { st.prov = null; paMatch(); };
-  const uno = new Set(A.filter(x => x.np === 1).map(x => x.id)), P = selProd(), vu = P ? [...uno].reduce((s, p) => s + (P.V[p] || 0), 0) / (P.Vt || 1) * 100 : 0;
-  $('pa-ct').textContent = 'Productos y proveedores' + (st.vm === 'par' && st.prov != null ? ' · ' + DET.pr.n[st.prov] : '');
-  const lec = `<p class="fg-lec"><b>${nf(uno.size)} productos dependen de un solo proveedor</b> y hacen ${pct(vu, 0)} de la venta; ${nf(new Set(A.map(x => x.id)).size - uno.size)} tienen más de uno.</p>`;
-  let o;
-  if (st.vm === 'prov') { const Pr = selProv(), m = new Map();
-    A.forEach(x => { const g = m.get(x.r) || {r: x.r, prov: x.prov, tipo: x.tipo, nq: 0, v: 0, top: []}; g.nq++; g.v += x.v; g.top.push(x); m.set(x.r, g); });
-    const rows = [...m.values()].map(g => { const e = Pr && Pr.rows.find(y => y.r === g.r); return {...g, usd: e ? e.usd : null, pct: e ? e.pct : null, prods: g.top.sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.p).join(' · ')}; });
-    o = {cols: [{k: 'prov', l: 'Proveedor', sub: 'prods'}, {k: 'tipo', l: 'Tipo', t: 'tag', tc: v => v === 'Centro de acopio' ? 'full' : v === 'Agroecológico' ? 'agro' : ''}, {k: 'nq', l: 'Productos', t: 'num', bar: true}, {k: 'usd', l: 'Entradas', t: 'usd'}, {k: 'pct', l: '% de las entradas', t: 'pct'}, {k: 'v', l: 'Venta de sus productos', t: 'usd'}],
-      rows, filters: ['tipo'], sort: ['usd', 'desc'], top: 12, unit: 'proveedores', click: r => { st.vm = 'par'; st.prov = r.r; const nv = $('pa-vm'); if (nv) nv.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'par')); paMatch(); }, name: 'proveedores_productos'};
-  } else if (st.vm === 'prod') { const m = new Map();
-    A.forEach(x => { const g = m.get(x.id) || {id: x.id, p: x.p, cat: x.cat, c: x.c, v: x.v, mgp: x.mgp, np: x.np, excl: x.excl, ps: []}; g.ps.push(x); m.set(x.id, g); });
-    const rows = [...m.values()].map(g => ({...g, provs: g.ps.sort((a, b) => b.meses - a.meses).map(x => x.prov).join(' · ')}));
-    o = {cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'provs', l: 'Proveedores', t: 'txt'}, {k: 'np', l: 'N.º de proveedores', t: 'num'}, {k: 'v', l: 'Venta', t: 'usd', bar: true}, {k: 'mgp', l: 'Margen', t: 'pct', mid: paRef().meta, heat: 1}, {k: 'c', l: 'Clase', t: 'tag', tc: v => 'c' + v}],
-      rows, filters: ['excl', 'c', 'cat'], sort: ['v', 'desc'], top: 12, unit: 'productos', mark: r => r.id === st.p, click: r => paSel(r.id), name: 'productos_proveedores'};
-  } else {
-    const rows = st.prov != null ? A.filter(x => x.r === st.prov) : A;
-    o = {cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'prov', l: 'Proveedor', sub: 'tipo'}, {k: 'meses', l: 'Meses con entregas', t: 'num'}, {k: 'np', l: 'Proveedores del producto', t: 'num'}, {k: 'v', l: 'Venta del producto', t: 'usd', bar: true}, {k: 'mgp', l: 'Margen', t: 'pct', mid: paRef().meta, heat: 1}, {k: 'c', l: 'Clase', t: 'tag', tc: v => 'c' + v}],
-      rows, filters: ['tipo', 'excl', 'c', 'cat'], sort: ['v', 'desc'], top: 12, unit: 'pares', mark: r => r.id === st.p, click: r => paSel(r.id), name: 'cruce_productos_proveedores'};
-  }
-  el.innerHTML = lec + dt(o); flush(el);
+const pmPanelCuenta = () => { const el = $('pm-ctl'); if (!el) return; const st = pmSt(), s = el.querySelectorAll('.pm-d summary small'); if (s[0]) s[0].textContent = st.tp.length ? st.tp.length + ' elegidos' : 'todos'; if (s[1]) s[1].textContent = st.cat.length ? st.cat.length + ' elegidas' : 'todas'; };
+// producto elegido: sus cifras y el acceso a Ventas e Inventario ya filtrados por él
+function pmDet() {
+  const el = $('pm-det'); if (!el) return; const st = pmSt(), r = st.p != null && IV ? pmFilas().find(x => x.id === st.p) : null;
+  if (!r) { el.innerHTML = '<p class="pm-nt">Toca un producto para ver su detalle.</p>'; return; }
+  const fila = (l, v) => `<div><span>${l}</span><b class="num">${v}</b></div>`;
+  el.innerHTML = `<span class="pm-lb">Producto elegido</span><h4>${esc(r.n)}</h4><small class="pm-cat">${esc(r.cat)}${r.prov ? ' · ' + esc(r.prov) : ''}</small>
+    <div class="pm-fs">${fila('Venta', usd(r.v))}${fila('Margen', r.mgp == null ? '—' : `${pct(r.mgp)} · ${usd(r.mg)}`)}${fila('Rotación', r.rot ? `${nf(r.rot, 1)} vueltas · ${nf(r.dias, 0)} días` : 'sin venta')}${fila('Existencia promedio', usd(r.inv))}${fila('Merma', r.mp == null ? 'sin entradas' : `${pct(r.mp)} · ${usd(r.perd)}`)}</div>
+    <div class="pm-go"><button type="button" class="mcb" data-go="ven">Ver en Ventas</button><button type="button" class="mcb" data-go="inv">Ver en Inventario</button></div>`;
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === 'ven') { S.vx = {cel: null, cat: null, prod: r.id}; goSec('ven'); } else { S.ix = {area: null, tipo: null, cat: null, orig: null, prod: r.id}; goSec('inv'); } });
 }
 const SECB = {prod: secProductos, res: secResumen, fin: secFinanzas, ven: secVentas, inv: secInventario, abs: secAbastecimientoVN, sec: secSector, mc: secMC, mapa: secMapa};
 // filtros de las secciones enlazadas que viajan en el enlace de la vista
