@@ -1531,6 +1531,12 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* Resumen: la cifra grande no recorta las partes bajas de las letras (g, p, y) y el nombre de la tarjeta usa dos líneas antes de cortarse */
+.kx-v{line-height:1.22;padding-bottom:.04em}
+.kx-g .kx-l{white-space:normal;line-height:1.28;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.mg-vn{font:700 9.5px var(--font);fill:var(--ink-strong);font-variant-numeric:tabular-nums}
+.mg-vf{font-size:7.5px}
+
 /* pestañas de las cuatro secciones, arriba del Resumen ejecutivo (relleno sólido, como las tarjetas de menú) */
 .rs-secs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .rs-sec{appearance:none;display:flex;align-items:center;gap:12px;min-width:0;padding:14px 14px 14px 16px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:var(--r-card,10px);background:color-mix(in srgb,var(--accent) 17%,var(--card-bg));color:var(--ink-strong);font:inherit;text-align:left;cursor:pointer;transition:background-color .25s,border-color .25s,transform .4s var(--spring)}
@@ -4676,8 +4682,8 @@ const MG = {
     const c = mgTx(110, 92, 'meta', 'mg-u') + mgTx(110, 112, f(meta), 'mg-t mg-ts');
     const d = mgTx(110, 96, f(v), 'mg-t') + mgTx(110, 112, 'gasto actual', 'mg-u')
       + mgTx(20, 124, '0', 'mg-dt') + mgTx(200, 124, f(top), 'mg-dt')
-      + mgTx((cx + 108 * Math.cos(gm)).toFixed(1), (cy + 108 * Math.sin(gm) + 4).toFixed(1), 'meta ' + f(meta), 'mg-dt mg-b', Math.cos(gm) < -.2 ? 'end' : Math.cos(gm) > .2 ? 'start' : 'middle');
-    return mgSvg(a, c, d, 'translateY(-3px)');
+      + mgTx((cx + 104 * Math.cos(gm) + (Math.cos(gm) < -.2 ? -6 : Math.cos(gm) > .2 ? 6 : 0)).toFixed(1), Math.max(9, cy + 104 * Math.sin(gm)).toFixed(1), 'meta ' + f(meta), 'mg-dt mg-b', Math.cos(gm) < -.2 ? 'end' : Math.cos(gm) > .2 ? 'start' : 'middle');
+    return mgSvg(a, c, d, '');
   },
   // red de 100 puntos: cada punto es el 1 % de las ventas
   red(pc, extra) {
@@ -4695,9 +4701,9 @@ const MG = {
     for (let k = 0; k < tot; k++) { const x = x0 + (k % col) * gx, y = y0 + Math.floor(k / col) * gy, fr = Math.max(0, Math.min(1, v - k)), on = Math.round(fr * P);
       for (let q = 0; q < P; q++) { const g = (-90 + q * 360 / P) * Math.PI / 180, l = q < on;
         a += `<circle class="${l ? (fr >= 1 ? 'mg-on' : 'mg-hi') + ' mg-p' : fr > 0 ? 'mg-off' : 'mg-dim'}" cx="${(x + r * Math.cos(g)).toFixed(1)}" cy="${(y + r * Math.sin(g)).toFixed(1)}" r="${l ? 2.7 : 2}"${l ? ` style="--d:${k * 90 + q * 18}ms"` : ''}/>`; }
-      d += mgTx(x, y + 4, fr >= 1 ? k + 1 : fr > 0 ? nf(fr, 1) : '', fr > 0 ? 'mg-dt mg-b' : 'mg-dt'); }
+      if (fr > 0) d += `<text class="mg-vn${fr < 1 ? ' mg-vf' : ''}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${fr >= 1 ? k + 1 : nf(fr, 1)}</text>`; }
     const yc = fil > 1 ? 118 : 96;
-    return mgSvg(a, mgTx(110, yc, `meta ${nf(meta, 1)} vueltas al año`, 'mg-u'), d + mgTx(110, yc, `una vuelta cada ${nf(dias, 0)} días`, 'mg-dt mg-b'), 'translateY(-2px)');
+    return mgSvg(a, mgTx(110, yc, `meta ${nf(meta, 1)} vueltas al año`, 'mg-u'), d + mgTx(110, yc, `una vuelta cada ${nf(dias, 0)} días`, 'mg-dt mg-b'), '');
   },
   // espiral de puntos: cada punto es una parte del camino hacia la meta; se encienden hasta el valor y la meta es el punto oscuro del final.
   // Al desplegarse se corre a la izquierda y muestra valor, meta y lo que falta
@@ -5013,8 +5019,8 @@ function fzDetalle(k) {
   const r = calc(SI()), com = sum(M.comisiones || [], SI()), res = r.V - r.CV - r.GO, F = D.fig, ii = SI(), gv = selGasto();
   const mw = (sumI(F.f3_ventas, ii) - sumI(F.f3_costo, ii)) / sumI(F.f3_ventas, ii) * 100;
   const T = {
-    mb: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes${perT()}`}, {l: 'Costo de ventas', v: usd(r.CV), s: `${pct(r.CV / r.V * 100)} de las ventas`}, {l: 'Margen por producto', v: pct(mw), s: `${nf(mw - r.mb, 1)} p. p. sobre el contable: pérdidas y valoración`}],
-    mo: [{l: 'Margen bruto', v: usd(r.V - r.CV), s: `${pct(r.mb)} de las ventas`}, {l: 'Gasto operativo', v: usd(r.GO), s: `${pct(r.pgo)} de las ventas`}, {l: 'Gasto de personal', v: pct(gv.personal), s: `de las ventas · ${pct(gv.personal / r.pgo * 100, 0)} del gasto operativo`}],
+    mb: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes${perT()}`}, {l: 'Costo de ventas', v: usd(r.CV), s: `${pct(r.CV / r.V * 100)} de las ventas`}, {l: 'Utilidad bruta', v: usd(r.V - r.CV), s: 'lo que queda de la venta tras su costo'}],
+    mo: [{l: 'Utilidad bruta', v: usd(r.V - r.CV), s: `${usd((r.V - r.CV) / r.n)} al mes`}, {l: 'Gasto al mes', v: usd(r.GO / r.n), s: 'gasto operativo promedio'}, {l: 'Resultado operativo', v: usd(res), s: `${usd(res / r.n)} al mes`}],
     oss: [{l: 'Ingresos', v: usd(r.V), s: `${usd(r.vmes)} al mes`}, {l: 'Costos totales', v: usd(r.CV + r.GO), s: 'costo de ventas y gasto operativo'}, {l: res < 0 ? 'Faltante' : 'Sobrante', v: usd(Math.abs(res)), s: `${usd(Math.abs(res) / r.n)} al mes ${res < 0 ? 'para cubrir los costos' : 'sobre los costos'}`}],
     pe: [{l: 'Margen de contribución', v: pct(r.mc), s: 'después del costo de ventas y las comisiones'}, {l: 'Costos fijos', v: usd((r.GO - com) / r.n), u: 'al mes', s: 'gasto operativo sin comisiones'},
       {l: 'Ventas al mes', v: usd(r.vmes), s: r.pe ? `faltan ${usd(Math.max(0, r.pe - r.vmes))} al mes para el equilibrio` : 'margen de contribución negativo: no hay equilibrio'}]
@@ -5059,7 +5065,7 @@ function fzIzq(anim) { const d = $('fz-izq'); if (!d) return; const pinta = () =
 // la composición se calcula con el mes elegido en la evolución; en el gasto, los anillos del peso ya muestran esas cifras y no lleva franja de indicadores
 function fzDerHTML() {
   SIX = S.fz.m != null ? [S.fz.m] : null;
-  try { const v = fzVistaD(fzS()), h = v[2](); return fzS() === 'mo' ? h : h.replace(/<\/div>(<\/figure>)$/, fzTira(fzS()) + '</div>$1'); } finally { SIX = null; }
+  try { return fzVistaD(fzS())[2](); } finally { SIX = null; }   // sin franja de indicadores al pie: esas cifras ya están en las tarjetas de arriba
 }
 function fzDer(anim) { const d = $('fz-der'); if (!d) return; const pinta = () => { d.innerHTML = fzDerHTML(); flush(d); fzNavD(); fzVincula(); }; anim ? swap(d, pinta) : pinta(); }
 // botones de la tarjeta derecha, cuando tiene más de una vista
