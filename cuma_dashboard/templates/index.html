@@ -983,7 +983,7 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .ficha__vacio b{font-size:13px;font-weight:600;color:var(--ink-strong)}
 .ficha__vacio span{font-size:12.5px;line-height:1.4;color:var(--ink)}
 .ficha-ar .ficha__v.txt{color:var(--ink-strong);white-space:normal;font-size:clamp(22px,2vw,28px)}
-.ar-pie{display:flex;align-items:center;justify-content:space-between;gap:14px 22px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
+.ar-pie{display:flex;align-items:center;justify-content:flex-end;gap:14px 22px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
 .ar-is{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .ar-is>span{font-size:12px;color:var(--muted);margin-right:2px}
 .ar-i,.ar-go{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card-bg);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;transition:background-color .25s cubic-bezier(.32,.72,0,1),border-color .25s cubic-bezier(.32,.72,0,1),transform .2s cubic-bezier(.32,.72,0,1)}
@@ -4725,7 +4725,7 @@ const arFicha = (o) => `<article class="ficha ficha-ar">
     <header class="ficha__h"><div class="ficha__t"><span class="ficha__k">${o.k}</span><h2>${o.t}</h2><div class="ficha__v num${o.tx ? ' txt' : ''}">${o.v}${o.u ? `<small>${o.u}</small>` : ''}</div></div>
       <div class="ficha__s"><p>${o.s}</p></div></header>
     ${o.d ? `<div class="ficha__g"><div class="ficha__d">${o.d}</div><div class="ficha__c">${o.c}</div></div>` : ''}
-    <footer class="ar-pie">${o.ind}<button type="button" class="ar-go" data-go="${o.go[0]}">${o.go[1]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></footer>
+    <footer class="ar-pie"><button type="button" class="ar-go" data-go="${o.go[0]}">${o.go[1]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></footer>
   </article>`;
 function areaHTML(k) {
   if (k === 'fr') {
@@ -4736,7 +4736,7 @@ function areaHTML(k) {
     const rows = fr.map((x, j) => ({f: x.f, usd: x.usd, pv: x.pv, pt: x.pt, tk: x.tk, p: tp(j), _b: j}));
     const d = dt({cols: [{k: 'f', l: 'Franja', b: true}, {k: 'usd', l: 'Ventas con IVA', t: 'usd'}, {k: 'pv', l: '% de la venta', t: 'pct', heat: 1}, {k: 'pt', l: '% de las órdenes', t: 'pct'}, {k: 'tk', l: 'Ticket', t: 'usd', d: 2}, {k: 'p', l: 'Más vendido'}],
       rows, search: false, foot: {usd: 'sum', pv: 'sum', pt: 'sum', tk: () => h.total.tk}, footL: 'Total', mark: r => r._b === b, click: r => { S.arB = r._b; renderPanel(); }, name: 'franjas_horarias'});
-    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b, puntos: true}),
+    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b}),
         {i: 'Cada anillo completo es la venta del día. Toca una franja, aquí o en la tabla, para ver sus productos más vendidos.'})
       + FIG(0, `Productos más vendidos · ${B.f}`, dt({cols: [{k: 'p', l: 'Producto', b: true}, {k: 'v', l: 'Ventas sin IVA', t: 'usd'}, {k: 'pct', l: '% de la franja', t: 'pct', heat: 1}],
         rows: B.p, search: false, foot: {v: 'sum', pct: 'sum'}, footL: `Los ${B.p.length} primeros`, name: 'productos_por_franja'}),
@@ -4750,9 +4750,9 @@ function areaHTML(k) {
   const t5 = P.rows.slice(0, 5), may = P.rows[0];
   const d = dt({cols: [{k: 'p', l: 'Proveedor', sub: 'tt'}, {k: 'usd', l: 'Entradas', t: 'usd'}, {k: 'pct', l: '% de las entradas', t: 'pct', heat: 1}, {k: 'prod', l: 'Productos', t: 'num'}, {k: 'meses', l: 'Meses con entregas', t: 'num'}],
     rows: P.rows.slice(0, 10), search: false, foot: {usd: 'sum', pct: 'sum'}, footL: 'Diez principales', name: 'proveedores_principales'});
-  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas'], {puntos: true}),
+  const c = FIG(0, 'Peso de los cinco principales en las entradas', anillos(t5.map((x, j) => ({n: esc(x.p), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [pct(P.top5), 'de las entradas']),
       {i: 'Cada anillo completo es el total de entradas del periodo (compras y transferencias); la parte encendida es lo que aporta ese proveedor.'})
-    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas'], {puntos: true}),
+    + FIG(0, 'Entradas por tipo de proveedor', anillos(P.tipo.slice(0, 6).map((x, j) => ({n: esc(x.t), f: x.pct / 100, t: pct(x.pct), d: usd(x.usd), c: AR_COL[j]})), [nf(P.n), 'proveedores con entradas']),
       {i: 'Peso de cada tipo de proveedor en las entradas del periodo.'});
   return arFicha({k: 'Abastecimiento · ' + selL(), t: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas',
     s: `Los cinco principales reúnen el ${pct(P.top5)} de las entradas de ${nf(P.n)} proveedores; el mayor, ${esc(may.p)}, aporta el ${pct(P.top1)}. Los diez principales llegan al ${pct(P.top10)}, el índice de concentración es ${nf(P.hhi, 0)} y el ${pct(P.agro.pct)} viene de productores agroecológicos.`,
