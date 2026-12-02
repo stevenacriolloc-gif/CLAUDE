@@ -1571,21 +1571,17 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .pm-tl{border-top:1.5px solid var(--ink-strong);border-bottom:0}
 .pm-tg{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .pm-tr b,.pm-tc b{font-size:13px;font-weight:700;color:var(--ink-strong)}.pm-tr small,.pm-tc small{font-size:10.5px;color:var(--muted)}
-/* cuadro de vidrio: fondo translúcido con brillo arriba; el líquido sube según la merma */
+/* cuadro de cada producto: como las tarjetas (filete fino y esquinas apenas redondeadas); la merma lo rellena de izquierda a derecha con un solo tono */
 .pm-t{appearance:none;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-width:0;min-height:52px;padding:6px 7px 5px;overflow:hidden;
-  border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:9px;font:inherit;text-align:left;color:var(--ink-strong);cursor:pointer;
-  background:linear-gradient(165deg,color-mix(in srgb,var(--card-bg) 86%,#fff 14%),color-mix(in srgb,var(--card-bg) 94%,var(--ink) 6%));
-  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 60%,transparent),inset 0 -1px 3px color-mix(in srgb,#000 8%,transparent),0 1px 2px color-mix(in srgb,#000 8%,transparent);
-  transition:transform .3s var(--spring),box-shadow .25s,border-color .25s}
-.pm-t::after{content:"";position:absolute;left:5%;right:42%;top:3px;height:38%;border-radius:7px 7px 40% 40%;background:linear-gradient(180deg,color-mix(in srgb,#fff 38%,transparent),transparent);pointer-events:none}
-.pm-l{position:absolute;left:0;right:0;bottom:0;height:calc(var(--m,0) * 100%);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 34%,transparent),color-mix(in srgb,var(--mc) 58%,transparent));border-top:1.5px solid color-mix(in srgb,var(--mc) 80%,#fff 20%);pointer-events:none;transition:height .6s var(--ease)}
+  border:1px solid var(--line);border-radius:6px;font:inherit;text-align:left;color:var(--ink-strong);cursor:pointer;background:var(--card-bg);transition:border-color .2s}
+.pm-l{position:absolute;left:0;top:0;bottom:0;width:calc(var(--m,0) * 100%);background:color-mix(in srgb,var(--ink) 14%,transparent);pointer-events:none;transition:width .5s var(--ease)}
 .pm-t b,.pm-t span{position:relative;z-index:1}
 .pm-t b{font-size:10.5px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-.pm-t span{font-size:10px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pm-t:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--ink) 40%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 60%,transparent),0 6px 14px -8px color-mix(in srgb,#000 45%,transparent)}
-.pm-t.on{border-color:var(--ink-strong);box-shadow:0 0 0 2px var(--ink-strong)}
+.pm-t span{font-size:10px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pm-t:hover{border-color:color-mix(in srgb,var(--ink) 45%,var(--line))}
+.pm-t.on{border-color:var(--ink-strong);box-shadow:inset 0 0 0 1px var(--ink-strong)}
 .pm-t:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.pm-mas{appearance:none;min-height:30px;border:1px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:9px;background:transparent;font:600 11px var(--font);color:var(--ink);cursor:pointer}
+.pm-mas{appearance:none;min-height:30px;border:1px solid var(--line);border-radius:6px;background:transparent;font:600 11px var(--font);color:var(--ink);cursor:pointer}
 .pm-mas:hover{border-color:var(--ink-strong);color:var(--ink-strong)}
 /* panel de control */
 .pm-ctl{position:sticky;top:calc(var(--toph,64px) + 8px);display:block;padding:16px;border:1px solid var(--line);border-radius:var(--r-card,10px);background:var(--card-bg);max-height:calc(100dvh - var(--toph,64px) - 24px);overflow-y:auto;scrollbar-width:thin}
@@ -1616,8 +1612,7 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .pm-nt{margin:0 0 8px;font-size:11px;line-height:1.4;color:var(--muted)}
 .pm-lg{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:10.5px;color:var(--muted)}
 .pm-lg span{display:inline-flex;align-items:center;gap:5px}
-.pm-t.pm-mini{display:inline-block;width:16px;min-height:0;height:20px;padding:0;border-radius:5px;cursor:default}
-.pm-t.pm-mini::after{display:none}
+.pm-t.pm-mini{display:inline-block;width:28px;min-height:0;height:12px;padding:0;border-radius:3px;cursor:default}
 .pm-det{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 .pm-det h4{margin:0;font-size:14px;font-weight:700;line-height:1.3;color:var(--ink-strong)}
 .pm-cat{font-size:11px;color:var(--muted);line-height:1.35}
@@ -5966,16 +5961,14 @@ function pmFilas() { return memo('pm', () => {
       rot: ro.rot || 0, dias: ro.rot ? 365 / ro.rot : null, inv: ro.inv, e: x.e / 100, perd: x.perd / 100, mp: x.e > 0 ? x.perd / x.e * 100 : null, tp: t, prov: pr ? DET.pr.n[pr[0]] : null}; }).filter(Boolean); }); }
 const pmFilDe = r => PM_FIL.findIndex(([a, b]) => r.rot >= a && r.rot < b);
 const pmColDe = (r, x) => { const val = x === 'v' ? r.v : r.v > 0 && r.mgp != null ? r.mgp : -Infinity; return PM_COL[x].findIndex(([a, b]) => val >= a && val < b); };
-// color del llenado: ámbar con poca merma, rojo con mucha (sobre las entradas del producto)
-const pmMc = m => m >= 10 ? '#D8432F' : m >= 4 ? '#E57A2E' : '#E8B23A';
 const pmTile = (r, sel) => { const m = r.mp, f = m > 0 ? Math.min(1, m / 20) : 0, tx = m == null ? 'sin entradas' : m > 0.05 ? `merma ${pct(m)}` : m < -0.05 ? `sobra ${pct(-m)}` : 'sin merma';
-  return `<button type="button" class="pm-t${sel ? ' on' : ''}" data-p="${r.id}" style="--m:${f.toFixed(3)};--mc:${pmMc(m || 0)}" title="${esc(r.n)} · ${r.cat} · venta ${usd(r.v)} · margen ${pct(r.mgp)} · ${nf(r.rot, 1)} vueltas al año · ${tx}"><i class="pm-l" aria-hidden="true"></i><b>${esc(r.n)}</b><span>${tx}</span></button>`; };
+  return `<button type="button" class="pm-t${sel ? ' on' : ''}" data-p="${r.id}" style="--m:${f.toFixed(3)}" title="${esc(r.n)} · ${r.cat} · venta ${usd(r.v)} · margen ${pct(r.mgp)} · ${nf(r.rot, 1)} vueltas al año · ${tx}"><i class="pm-l" aria-hidden="true"></i><b>${esc(r.n)}</b><span>${tx}</span></button>`; };
 
 function secProductos(el) {
   const st = pmSt();
   el.innerHTML = `<div class="pm">
       <div class="pm-main">${FIG(0, '<span id="pm-tt">Productos por rotación y venta</span>', '<p class="fg-lec" id="pm-lec"></p><div class="pm-w" id="pm-m"></div>',
-        {lec: false, i: 'Cada cuadro es un producto con existencia en los conteos. Su fila es la rotación del inventario (vueltas al año; arriba gira más) y su columna, la venta o el margen del periodo (a la izquierda, más). El cuadro se llena como un vaso según su merma: la pérdida neta sobre sus entradas del periodo (lleno a partir del 20 %). Al pie y a la derecha, los totales de cada columna y fila.'})}</div>
+        {lec: false, i: 'Cada cuadro es un producto con existencia en los conteos. Su fila es la rotación del inventario (vueltas al año; arriba gira más) y su columna, la venta o el margen del periodo (a la izquierda, más). El cuadro se rellena de izquierda a derecha según su merma: la pérdida neta sobre sus entradas del periodo (completo a partir del 20 %). Al pie y a la derecha, los totales de cada columna y fila.'})}</div>
       <aside class="pm-ctl" id="pm-ctl" aria-label="Panel de control"></aside></div>`;
   PEND.push(() => { if (!$('pm-m')) return; pmPanel(); pmMatriz();
     if (!IV) cargaIV().then(() => { if (S.sec === 'prod' && $('pm-m')) { delete AGG.pm; pmPanel(); pmMatriz(); } }).catch(() => { const m = $('pm-m'); if (m) m.innerHTML = '<div class="empty-st">No se pudo cargar el inventario de cada producto.</div>'; }); });
@@ -6034,7 +6027,7 @@ function pmPanel() {
       <div class="pm-qk"><button type="button" class="mcb" data-cq="todas">Todas</button><button type="button" class="mcb" data-cq="per">Perecibles</button><button type="button" class="mcb" data-cq="nop">No perecibles</button></div>
       <div class="pm-ls pm-lsc">${cats.map(([c, n, k]) => `<label><input type="checkbox" data-cat="${c}"${st.cat.includes(c) ? ' checked' : ''}><span>${esc(n)}</span><small>${nf(k)}</small></label>`).join('')}</div></details>
     <div class="pm-b"><span class="pm-lb">Productos por casilla</span>${seg('max', [[6, '6'], [12, '12'], [0, 'Todos']])}</div>
-    <div class="pm-b"><span class="pm-lb">Merma: llenado del cuadro</span><div class="pm-lg">${[[0, '0 %'], [2.5, '2,5 %'], [7, '7 %'], [14, '14 %'], [20, '20 % o más']].map(([m, l]) => `<span><i class="pm-t pm-mini" style="--m:${Math.min(1, m / 20)};--mc:${pmMc(m)}"><i class="pm-l"></i></i>${l}</span>`).join('')}</div></div>
+    <div class="pm-b"><span class="pm-lb">Merma: avance del cuadro</span><div class="pm-lg">${[[0, '0 %'], [2.5, '2,5 %'], [7, '7 %'], [14, '14 %'], [20, '20 % o más']].map(([m, l]) => `<span><i class="pm-t pm-mini" style="--m:${Math.min(1, m / 20)}"><i class="pm-l"></i></i>${l}</span>`).join('')}</div></div>
     <div class="pm-det" id="pm-det"></div></div></details>`;
   el.querySelectorAll('.pm-seg').forEach(nav => nav.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; const k = nav.dataset.s, v = b.dataset.v;
     st[k] = k === 'max' ? +v : v; nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (k === 'x') st.abre = null; pmMatriz(); });
