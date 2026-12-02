@@ -1531,6 +1531,8 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* celular: en el Resumen ejecutivo, gráficas de las tarjetas más bajas y tarjetas más compactas (las demás secciones no cambian) */
+@media (max-width:640px){#secp[data-s="res"] .kx-gr{height:48px}#secp[data-s="res"] .kx-b{gap:6px}#secp[data-s="res"] .kx-i{padding:12px 13px 11px;gap:4px}}
 /* análisis de productos */
 .pa-bar{position:relative;max-width:560px}
 .pa-bar .dt-q.pa-q{display:flex;width:100%;max-width:none;height:42px}.pa-q input{width:100%;font-size:14px}
