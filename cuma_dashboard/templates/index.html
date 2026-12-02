@@ -2296,7 +2296,7 @@ function dtBuild(el) {
         ? `<nav class="dt-f" data-k="${k}" aria-label="Filtrar por ${esc(col(k).l)}">${['', ...vals].map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === ''}">${v === '' ? 'Todos' : esc(v)}</button>`).join('')}</nav>`
         : `<label class="dt-s"><select data-k="${k}" aria-label="Filtrar por ${esc(col(k).l)}"><option value="">${esc(FL[k] || col(k).l || 'Filtro')}: todas</option>${vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></label>`).join('')}
       <span class="dt-n"></span>
-      <button type="button" class="dt-csv" title="Descargar CSV" aria-label="Descargar la tabla en CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg></button></div>` : ''}
+      ${o.csv === false ? '' : `<button type="button" class="dt-csv" title="Descargar CSV" aria-label="Descargar la tabla en CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>`}</div>` : ''}
     <div class="dt-w"${o.h ? ` style="max-height:${o.h}px"` : ''}><table class="dt-tbl dyn"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
     <button type="button" class="dt-more" hidden></button>`;
   // dentro de una ventana de alto fijo, la tabla se desplaza: se puede recorrer con el teclado
@@ -2424,9 +2424,9 @@ Chart.register({id: 'plab', afterDatasetsDraw(ch) {
     ctx.save(); ctx.font = `${ds.nameW || 500} ${ds.nameS || 10.5}px ${FONT()}`;
     meta.data.forEach((el, j) => {
       const nm = ds.names[j]; if (!nm) return; const lp = ds.lpos && ds.lpos[j];
-      const x0 = el.x, y0 = el.y, lx = lp ? ch.scales.x.getPixelForValue(lp[0]) : x0 + 9, ly = lp ? ch.scales.y.getPixelForValue(lp[1]) : y0;
+      const x0 = el.x, y0 = el.y, bb = ch.config.type === 'bubble' && el.options && el.options.radius, izq = bb && x0 > (ch.chartArea.left + ch.chartArea.right) / 2, lx = lp ? ch.scales.x.getPixelForValue(lp[0]) : bb ? (izq ? x0 - el.options.radius - 5 : x0 + el.options.radius + 5) : x0 + 9, ly = lp ? ch.scales.y.getPixelForValue(lp[1]) : y0;
       if (lp) { ctx.strokeStyle = css('--line'); ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(lx, ly); ctx.stroke(); }
-      ctx.fillStyle = ds.nameC || css('--muted'); ctx.textAlign = lp ? 'center' : 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = ds.nameC || css('--muted'); ctx.textAlign = lp ? 'center' : izq ? 'right' : 'left'; ctx.textBaseline = 'middle';
       if (lp) { const w = ctx.measureText(nm).width; ctx.fillStyle = css('--surface'); ctx.fillRect(lx - w / 2 - 3, ly - 7, w + 6, 14); ctx.fillStyle = ds.nameC || css('--muted'); }
       ctx.fillText(nm, lx, ly);
     });
@@ -3031,7 +3031,7 @@ const PLAN = {
 const PLAN_IND = {I1: [2, 4], I2: [1], I3: [1, 2], I4: [1], I5: [6, 5], I6: [1, 2], I7: [6, 1], I11: [6, 5], I13: [2, 3], I14: [3, 2]};
 const planDe = id => (V[id].st === 'bad' || V[id].st === 'warn') && PLAN_IND[id] ? PLAN_IND[id].map(n => PLAN[n]) : [];
 // fichas que se muestran sin recomendaciones («Qué hacer»): crecimiento (I5), margen bruto (I1) y gasto sobre ventas (I2)
-const FICHA_SIN_PLAN = new Set(['I5', 'I1', 'I2']);
+const FICHA_SIN_PLAN = new Set(['I5', 'I1', 'I2', 'I13']);
 function renderPanel() {
   syncHash();
   ['p1', 'p2', 'a1', 'a2'].forEach(kill);
@@ -3090,7 +3090,17 @@ function detailViz(id) {
     return FG.f6b(250) + FIG(0, 'Ventas por franja horaria', vbars(h.franjas.map(f => f.pv), k => k === 1 || k === 3, h.franjas.map(f => f.c), v => nf(v, 0) + '\u00a0%')
       + kp([['Ticket fin de semana', usd(h.semana.fin_tk, 2), pct(h.semana.fin_pv) + ' de la venta'], ['Ticket entre semana', usd(h.semana.sem_tk, 2), nf(h.semana.sem_tr) + ' trans. al día']]), {i: horasNota(h)}); }
   if (id === 'I12') { const P = selProd(), t10 = P.idx.slice(0, 10).map(p => pRow(P, p)); return FG.f7(250) + FIG(0, 'Los diez productos con más venta' + perT(), hb(t10.map(p => [p.p, p.v, `${usd(p.v)} · ${pct(p.mgp)}`]), t10.length ? t10[0].v : 1)); }
-  if (id === 'I13') return secBlock('I13') + FIG(0, 'Días de inventario por categoría', hb(D.rot_cat.slice(0, 10).map(c => [c.cat, c.dias, `${nf(c.dias)} días · ${usd(c.inv)}`, c.dias > 120 ? 'var(--chart-2)' : null]), Math.max(...D.rot_cat.map(c => c.dias))), {i: 'Con los conteos del 30 de abril y del 30 de septiembre; los perecibles rotan en pocos días y elevan el promedio.'});
+  if (id === 'I13') { const ref = qv('I13d', 'me') || 47.5, C = D.rot_cat.map(c => ({...c, n: CAT_N[c.cat] || c.cat})).sort((x, y) => y.dias - x.dias), vmax = Math.max(...C.map(c => c.inv));
+    // gráfica de puntos: una fila por categoría, el punto en sus días de inventario y su tamaño según el dinero en existencia
+    const rot = {id: 'rcv', afterDatasetsDraw(ch) { const x = ch.ctx, m = ch.getDatasetMeta(0); x.save(); x.font = `500 10.5px ${FONT()}`; x.textBaseline = 'middle'; x.fillStyle = css('--ink');
+      m.data.forEach((e, j) => { const r = e.options.radius || 6, t = `${nf(C[j].dias)} días · ${usd(C[j].inv)}`, w = x.measureText(t).width, izq = e.x + r + 6 + w > ch.chartArea.right; x.textAlign = izq ? 'right' : 'left'; x.fillText(t, izq ? e.x - r - 6 : e.x + r + 6, e.y); }); x.restore(); }};
+    return FIG(0, 'Días de inventario por categoría', cv(34 * C.length + 70, id => { const k = K();
+      mk(id, {type: 'bubble', data: {datasets: [{label: 'Categorías', data: C.map(c => ({x: c.dias, y: c.n, r: 5 + 11 * Math.sqrt(c.inv / vmax)})), backgroundColor: C.map(c => tmDiasCol(c.dias, ref).c), borderColor: k.sf, borderWidth: 1.5}]},
+        options: {...opt({legend: false, mode: 'nearest'}), interaction: {mode: 'nearest', intersect: true}, layout: {padding: {top: 18, right: 10, left: 2}},
+          plugins: {...opt().plugins, legend: {display: false}, hl: {lines: [{v: ref, axis: 'x', c: k.mu, t: `mediana del sector: ${nf(ref, 0)} días`}]}, tooltip: {callbacks: {label: c => { const x = C[c.dataIndex]; return ` ${x.n}: ${nf(x.dias)} días de inventario · ${usd(x.inv)} en existencia · ${nf(x.rot, 1)} vueltas al año`; }}}},
+          scales: {x: {type: 'logarithmic', min: 10, max: 1500, grid: {color: css('--line-soft')}, border: {display: false}, title: {display: true, text: 'días de inventario (escala logarítmica)', font: {size: 10}}, ticks: {maxRotation: 0, autoSkip: false, callback: v => [10, 20, 50, 100, 200, 500, 1000].includes(v) ? nf(v) : ''}},
+            y: {type: 'category', labels: C.map(c => c.n), offset: true, grid: {color: css('--line-soft')}, border: {display: false}, ticks: {font: {size: 11}, color: css('--ink')}}}}, plugins: [rot]}); }),
+      {lec: false, i: 'Una fila por categoría: el punto marca sus días de inventario (más a la derecha, más lenta) y su tamaño el dinero en existencia; el color va de verde (rápida) a terracota (lenta) frente a la mediana del sector. Con los conteos del 30 de abril y del 30 de septiembre.'}); }
   if (id === 'I14') return secBlock('I14', 'Margen sobre inventario de cada compañía = margen bruto × rotación de inventario / (1 − margen bruto).') + kp([['Inventario promedio', usd(inv.promedio, 2), '30 abr y 30 sep'], ['Rotación', nf(inv.rot_anual, 1) + ' veces', nf(inv.dias, 0) + ' días'], ['Margen bruto', pct(SEC.I1.pd * 100), 'total del periodo']]);
   if (id === 'I15') return FG.f11a(240) + FIG(0, 'Pérdida por categoría · % de sus entradas' + perT(), dt({cols: [{k: 'cat', l: 'Categoría', b: true}, {k: 'tipo', l: 'Tipo', t: 'tag', tc: v => v === 'Perecible' ? 'full' : ''}, {k: 'pct', l: '% de sus entradas', t: 'pct', heat: -1, bar: true}, {k: 'perdida', l: 'Pérdida neta', t: 'usd'}, {k: 'entradas', l: 'Entradas', t: 'usd'}],
       rows: selMerma().cat.filter(c => c.pct != null).map(c => ({...c, tipo: c.perec ? 'Perecible' : 'No perecible'})), sort: ['pct', 'desc'], filters: ['tipo'], search: false, top: 10, unit: 'categorías', name: 'perdida_por_categoria'}),
@@ -3166,7 +3176,7 @@ function tablaDatos(id) {
     return dt({cols: [{k: 'rubro', l: 'Rubro', b: true}, {k: 'usd', l: 'USD', t: 'usd', bar: true}, {k: 'pct', l: '% del gasto', t: 'pct', heat: 1}], rows, search: false, foot: {usd: 'sum', pct: 'sum'}, footL: 'Total', name: 'estructura_gastos'}); }
   if (id === 'I12') { const P = selProd(), tot = P.Vt / 100;
     return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'c', l: 'Clase', t: 'tag', tc: v => 'c' + v}, {k: 'v', l: 'Ventas', t: 'usd', bar: true}, {k: 'pv', l: '% venta', t: 'pct', d: 2}, {k: 'mgp', l: 'Margen', t: 'pct', heat: 1}], rows: P.idx.slice(0, 600).map(p => pRow(P, p)).map(r => ({...r, pv: r.v / tot * 100})), filters: ['c', 'cat'], top: 10, unit: 'productos', name: 'productos_pareto'}); }
-  if (id === 'I13' || id === 'I14') return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'inv', l: 'Inventario', t: 'usd', bar: true}, {k: 'rot', l: 'Rotación', t: 'num', d: 1, heat: 1}, {k: 'dias', l: 'Días', t: 'num', heat: -1}], rows: D.tabla.rot.map(rotRow), filters: ['cat'], sort: ['inv', 'desc'], top: 10, unit: 'productos', name: 'rotacion'});
+  if (id === 'I13' || id === 'I14') return dt({csv: id !== 'I13', cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'inv', l: 'Inventario', t: 'usd', bar: true}, {k: 'rot', l: 'Rotación', t: 'num', d: 1, heat: 1}, {k: 'dias', l: 'Días', t: 'num', heat: -1}], rows: D.tabla.rot.map(rotRow), filters: ['cat'], sort: ['inv', 'desc'], top: 10, unit: 'productos', name: 'rotacion'});
   if (id === 'I15') return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'mov', l: 'Resultado', t: 'tag', tc: v => v === 'Merma' ? 'bad' : 'full'}, {k: 'monto', l: 'Monto neto', t: 'usd', d: 2, bar: true}, {k: 'falt', l: 'Faltante', t: 'usd', d: 2}, {k: 'sobr', l: 'Sobrante', t: 'usd', d: 2}, {k: 'n', l: 'Conteos', t: 'num'}],
     rows: selMerma().prod.filter(r => Math.abs(r.neto) >= .005).map(r => ({...r, mov: r.neto > 0 ? 'Merma' : 'Sobrante', monto: Math.abs(r.neto)})), filters: ['mov', 'tipo'], sort: ['monto', 'desc'], top: 10, unit: 'productos', foot: {falt: 'sum', sobr: 'sum', n: 'sum'}, name: 'merma'});
   if (id === 'I8') { const m = selIVA(); return dt({cols: [{k: 'n', l: 'Canasta', b: true}, {k: 'mg', l: 'Margen', t: 'pct'}, {k: 'pv', l: 'Peso en la venta', t: 'pct', bar: true}, {k: 'pa', l: 'Aporte al margen', t: 'pct', bar: true}],
