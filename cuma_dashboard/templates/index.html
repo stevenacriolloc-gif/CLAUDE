@@ -4908,8 +4908,8 @@ function secResumen(el) {
     xi('I1', {g: pI1 == null ? '' : MG.anillo(pI1, pct(Math.min(1, pI1) * 100, 0), [['Actual', pct(mt('I1').v)], ['Meta', pct(mt('I1').L.meta)], [mt('I1').v >= mt('I1').L.meta ? 'Sobre la meta' : 'Faltan', nf(Math.abs(mt('I1').L.meta - mt('I1').v), 1) + ' p. p.']])}),
     xi('I2', {g: mt('I2') ? MG.medidor(mt('I2').v, mt('I2').L.meta, x => pct(x)) : ''}),
     xi('I15', {l: 'Merma neta', v: usd(perd), u: '', s: `${pct(perd / r.V * 100)} de las ventas · frutas y hortalizas ${V.I15.v}`, g: MG.red(perd / r.V * 100, ['Frutas y hortalizas', V.I15.v])}),
-    xi('I13', {l: 'Rotación de inventario', v: nf(inv.dias, 0) + ' días', u: '', s: `${nf(inv.rot_anual, 1)} veces al año · conteos de abril y septiembre`, g: MG.vueltas(inv.rot_anual, null, inv.dias)}),
-    xi('I14', {l: 'Margen sobre inventario', u: 'al año', s: `$ ${nf(inv.gmroi_anual, 2)} de margen bruto al año por cada $ 1 en existencia`, g: MG.pordolar(inv.gmroi_anual, inv.gmroi_anual * inv.promedio, inv.promedio)}),
+    xi('I13', {l: 'Rotación de inventario', v: nf(inv.dias, 0) + ' días', u: '', s: `${nf(inv.rot_anual, 1)} veces al año · conteos de abril y septiembre`, st: null, g: MG.vueltas(inv.rot_anual, null, inv.dias)}),   // sin semáforo: solo datos de ProDesarrollo
+    xi('I14', {l: 'Margen sobre inventario', u: 'al año', s: `$ ${nf(inv.gmroi_anual, 2)} de margen bruto al año por cada $ 1 en existencia`, st: null, g: MG.pordolar(inv.gmroi_anual, inv.gmroi_anual * inv.promedio, inv.promedio)}),
     {ar: 'fr', l: 'Top de productos por franja horaria', v: `<span id="kx-frv">${fr ? T ? esc(T[pk].p || '—') : '…' : '—'}</span>`, s: fr ? `el más vendido de ${FRJ[pk][2]}, la franja con más venta (${pct(fr[pk].pv)})` : 'sin ventas por hora en los meses elegidos', g: fr ? MG.franjas(fr, T, pk) : ''},
     {ar: 'pv', l: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas', s: `cinco principales de ${nf(P.n)} proveedores`, g: tp.length ? MG.proveedores(tp) : ''}]);
   el.querySelectorAll('.rs-sec').forEach(b => b.onclick = () => goSec(b.dataset.go));
