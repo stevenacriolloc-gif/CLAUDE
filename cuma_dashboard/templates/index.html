@@ -2800,6 +2800,13 @@ function selEsc() { return memo('esc', () => {
     ['Estructura mediana de las compañías locales', esc(c.mb_r, c.ad_r)]];
 }); }
 // capital de trabajo para pagar a 30 días con el costo de ventas diario del periodo
+// capital propio en el inventario: la mercadería permanece en la tienda sus días de inventario y se paga a los 30 días del convenio;
+// los días de diferencia los financia la tienda: costo de ventas diario × (días de inventario − 30)
+const PLAZO_PAGO = 30;
+function selPropio() { return memo('propio', () => {
+  const F = D.financiamiento, ii = SI(), cd = sumI(M.costo_ventas, ii) / sumI(M.dias, ii), di = F.dias_inv, df = Math.max(0, di - PLAZO_PAGO), Vm = sumI(M.ventas, ii) / ii.length;
+  return {cd, di, df, cap: cd * df, Vm, meses: ii.map(i => ({i, cd: M.costo_ventas[i] / M.dias[i], cap: M.costo_ventas[i] / M.dias[i] * df, cv: M.costo_ventas[i]}))};
+}); }
 function selCap() { return memo('cap', () => {
   const F = D.financiamiento, ii = SI(), cd = sumI(M.costo_ventas, ii) / sumI(M.dias, ii), Vm = sumI(M.ventas, ii) / ii.length;
   return {cd, Vm, rows: F.cap.rows.map(x => ({...x, dd: x.pmp - 30, cap: (x.pmp - 30) * cd, meses: (x.pmp - 30) * cd / Vm}))};
@@ -5365,15 +5372,18 @@ const ABF = {
     + `<div class="fgs">Productoras y productores agroecológicos: ${pct(P.agro.pct)} de las entradas · ${nf(P.agro.lista.length)} en la lista</div>`, {cls: 'mid', tools: semB('I18'), i: 'Compras netas y transferencias del centro de acopio, al costo; cada anillo completo son las entradas totales.'}); },
   o: () => FG.f10b(270),
   oa: () => FG.f10a(),
-  fq: () => { const F = D.financiamiento, dS = qv0('I13d', 'me');
-    return FIG(0, 'Quién financia el inventario · días', cv(200, id => { const k = K(); mk(id, {type: 'bar', data: {labels: ['ProDesarrollo, pago a 30 días', 'Mediana del sector'], datasets: [
-        {label: 'Días de inventario', data: [F.dias_inv, dS], backgroundColor: k.gr, borderRadius: 4, borderSkipped: false, maxBarThickness: 20, fmt: v => nf(v, 0) + ' días', vlab: v => nf(v, 0)},
-        {label: 'Días de pago al proveedor', data: [30, F.pmp_med], backgroundColor: k.li, borderRadius: 4, borderSkipped: false, maxBarThickness: 20, fmt: v => nf(v, 0) + ' días', vlab: v => nf(v, 0)}]},
-        options: {...opt({hz: true, mode: 'nearest', pr: 30}), scales: {x: {...axY(v => v + ' d'), beginAtZero: true, suggestedMax: 90}, y: {...axX, ticks: {font: {size: 11}}}}}}); }),
-      {i: `En la tienda la mercadería permanece ${nf(F.dias_inv, 0)} días y se pagaría a los 30: la operación financia ${nf(F.dias_inv - 30, 0)} días. En el sector el proveedor cobra a los ${nf(F.pmp_med, 0)} días y financia el inventario.`}); },
-  fp: () => FIG(0, 'Plazos medios de pago frente al cuartil 1 y la mediana del sector', dt({cols: [{k: 'lab', l: 'Indicador', b: true}, {k: 'q1', l: 'Cuartil 1', t: 'num', d: 1}, {k: 'me', l: 'Mediana', t: 'num', d: 1}, {k: 'q3', l: 'Cuartil 3', t: 'num', d: 1}, {k: 'loc', l: 'Locales', t: 'num', d: 1}], rows: D.sector.ref, search: false, name: 'plazos_sector'})),
-  fc: () => { const K_ = selCap(), rowsC = K_.rows; return FIG(0, 'Capital de trabajo' + perT(), dt({cols: [{k: 'lab', l: 'Referencia', b: true}, {k: 'pmp', l: 'Plazo', t: 'num', u: ' d'}, {k: 'cap', l: 'Capital USD', t: 'usd', bar: true}, {k: 'meses', l: 'Meses de venta', t: 'num', d: 1}], rows: rowsC, search: false, mark: r_ => r_ === rowsC[1], name: 'capital_trabajo'}),
-    {i: `Capital de trabajo: costo de ventas diario de ${selL()} (${usd(K_.cd, 2)}) × (plazo del sector − 30 días). Valor máximo: incluye la mercadería del centro de acopio.`}); }
+  fq: () => { const K_ = selPropio();
+    return FIG(0, 'Quién financia el inventario', anillos([{n: 'El proveedor', f: Math.min(K_.di, PLAZO_PAGO) / K_.di, t: pct(Math.min(K_.di, PLAZO_PAGO) / K_.di * 100, 0), d: `${nf(PLAZO_PAGO, 0)} días de plazo de pago`, c: 'var(--c2)'},
+        {n: 'ProDesarrollo', f: K_.df / K_.di, t: pct(K_.df / K_.di * 100, 0), d: `${nf(K_.df, 0)} días con su propio dinero`, c: 'var(--c1)'}], [nf(K_.di, 0) + ' días', 'permanece la mercadería en la tienda']),
+      {i: `De los ${nf(K_.di, 0)} días que la mercadería permanece en la tienda (conteos de abril y septiembre), los primeros ${PLAZO_PAGO} los cubre el plazo de pago del convenio con el productor; el resto lo financia la tienda.`}); },
+  fe: () => { const K_ = selPropio();
+    return FIG(0, 'Capital propio en el inventario por mes · USD', cv(260, id => { const k = K(); mk(id, {type: 'bar', data: {labels: K_.meses.map(x => lbl(D.meses[x.i])), datasets: [{label: 'Capital propio', data: K_.meses.map(x => x.cap), backgroundColor: k.ol, borderRadius: 5, borderSkipped: false, maxBarThickness: 46, fmt: v => usd(v), vlab: v => usd(v)}]},
+        options: opt({legend: false, yf: v => nf(v)})}); }),
+      {i: `Costo de ventas diario de cada mes × ${nf(K_.df, 0)} días que financia la tienda (días de inventario − ${PLAZO_PAGO} días de pago). Valor máximo: incluye la mercadería del centro de acopio.`}); },
+  ft: () => { const K_ = selPropio();
+    return FIG(0, 'Capital propio en el inventario · tabla', dt({cols: [{k: 'mes', l: 'Mes', b: true}, {k: 'cv', l: 'Costo de ventas', t: 'usd'}, {k: 'cd', l: 'Costo diario', t: 'usd', d: 2}, {k: 'cap', l: 'Capital propio', t: 'usd', bar: true}],
+      rows: K_.meses.map(x => ({mes: `${lbl(D.meses[x.i])} ${D.meses[x.i].slice(0, 4)}`, cv: x.cv, cd: x.cd, cap: x.cap})), search: false, csv: false, foot: {cv: 'sum', cd: () => K_.cd, cap: () => K_.cap}, footL: 'Periodo', name: 'capital_propio'}),
+      {i: `Capital propio = costo de ventas diario × ${nf(K_.df, 0)} días (${nf(K_.di, 0)} días de inventario − ${PLAZO_PAGO} días de pago). En el total, con el costo diario del periodo.`}); }
 };
 
 const VN = {
@@ -5425,20 +5435,21 @@ const VN = {
     listo: () => { vnAlto(); if (!IV) { ixAviso('Cargando el detalle de inventario…'); cargaIV().then(() => ixPintar()).catch(ixFalla); } }
   },
   abs: {
-    menu: () => { const P = selProv(), O = selOrigen(), sinE = O[3] || {pct: 0, n: 0, usd: 0}, rowsC = selCap().rows;
+    menu: () => { const P = selProv(), O = selOrigen(), sinE = O[3] || {pct: 0, n: 0, usd: 0}, K_ = selPropio();
       return [xi('I20', {fz: 'prov', l: 'Concentración (HHI)', s: `sin el centro de acopio: ${nf(P.hhi_sin_acopio)}`}),
         {fz: 'orig', l: 'Venta sin entrada', v: pct(sinE.pct), s: `${nf(sinE.n)} productos · ${usd(sinE.usd)} sin IVA`},
-        {fz: 'fin', l: 'Capital de trabajo adicional', v: usd(rowsC[1].cap), s: 'frente a la mediana' + perT()}]; },
+        {fz: 'fin', l: 'Capital propio en inventario', v: usd(K_.cap), s: `${nf(K_.df, 0)} días de inventario que financia la tienda`}]; },
     det: k => { const P = selProv(), O = selOrigen(), sinE = O[3] || {pct: 0, n: 0, usd: 0}, F = D.financiamiento, dS = qv0('I13d', 'me');
       if (k === 'prov') return [xi('I18', {s: `agroecológicos ${pct(P.desint_min)} · personas naturales ${pct(P.desint_max)}`}), xi('I21', {l: 'Recurrencia de proveedores'}), {l: 'Cinco principales proveedores', v: pct(P.top5), s: `de las entradas · ${nf(P.n)} proveedores`}];
       if (k === 'orig') return [{l: 'Productos sin entrada', v: nf(sinE.n), s: 'se venden sin compra ni transferencia registrada'}, {l: 'Monto sin entrada', v: usd(sinE.usd), s: 'sin IVA' + perT()},
         {l: 'Venta sin entrada', v: pct(sinE.pct), s: `${nf(sinE.n)} productos · ${usd(sinE.usd)} sin IVA`, i: 'Productos que se venden sin compra ni transferencia registrada: sobre todo granel que se fracciona con otro código. Es una alerta del registro, no un indicador.'}];
-      return [{l: 'Plazo del convenio', v: '30 días', s: 'pago al productor'}, {l: 'Plazo medio de pago del sector', v: nf(F.pmp_med, 0) + ' días', s: 'compañías locales: ' + nf(F.pmp_loc, 0) + ' días'}, {l: 'Días de inventario', v: nf(F.dias_inv, 0) + ' días', s: 'mediana del sector ' + nf(dS, 1) + ' días'}];
+      const K_ = selPropio();
+      return [{l: 'Días de inventario', v: nf(K_.di, 0) + ' días', s: 'conteos de abril y septiembre'}, {l: 'Plazo de pago', v: PLAZO_PAGO + ' días', s: 'convenio con el productor'}, {l: 'Costo de ventas diario', v: usd(K_.cd, 2), s: 'del periodo'}];
     },
     sub: {
       prov: {i: [['e', 'Evolución', ABF.h], ['p', 'Por proveedor', ABF.pm], ['t', 'Tabla', ABF.t], ['a', 'Agroecológicos', ABF.a]], d: [['t', 'Por tipo', ABF.tipo], ['mp', 'Mapa', () => ABMAPA()]]},
       orig: {i: [['e', 'Evolución', ABF.o]], d: [['o', 'Origen', ABF.oa]]},
-      fin: {i: [['p', 'Plazos del sector', ABF.fp], ['c', 'Capital de trabajo', ABF.fc]], d: [['q', 'Quién financia', ABF.fq]]}
+      fin: {i: [['e', 'Evolución', ABF.fe], ['t', 'Tabla', ABF.ft]], d: [['q', 'Quién financia', ABF.fq]]}
     },
     pinta: () => abMapa()
   }
