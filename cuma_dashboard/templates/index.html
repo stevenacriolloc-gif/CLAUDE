@@ -1551,7 +1551,9 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 /* análisis de productos: matriz de cuadros de vidrio y panel de control a la derecha */
 .pm{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
 .pm-main{min-width:0}.pm-main>.fg{padding-bottom:12px}
-.pm-w{overflow-x:auto;scrollbar-width:thin}
+.pm-w{overflow-x:auto;scrollbar-width:thin;overflow-anchor:none}
+.pm-fant{position:fixed;inset:0;z-index:5;pointer-events:none}
+.pm-fant .pm-t{transform:none!important}
 .pm-g{display:grid;grid-template-columns:118px repeat(var(--nc),minmax(150px,1fr)) 112px;min-width:980px;border-radius:var(--r-ctl,8px)}
 .pm-ax{display:flex;flex-direction:column;justify-content:flex-end;gap:1px;padding:0 8px 6px;font-size:11.5px;font-weight:700;color:var(--ink-strong)}
 .pm-ax small{font-size:10.5px;font-weight:500;color:var(--muted)}
@@ -5397,7 +5399,6 @@ const VN = {
       pro: {i: [['p', 'Pareto', VXF.p7], ['s', 'Venta y margen', VXF.s], ['t', 'Tabla', VXF.t], ['mp', 'Mapa', () => VXMAPA()]], d: [['v', 'Más venta', VXF.p]]},
       cat: {i: [['h', 'Por hora', VXF.hc]], d: [['c', 'Categorías', VXF.c]]}
     },
-    tira: () => '<dl class="fz-ind" id="vx-k" hidden></dl>',
     pinta: () => { const n = $('hm-mode'), q = $('vx-pq'); if (n && !n.querySelector('button')) menu(n, [['v', 'Ventas'], ['t', 'Transacciones']], S.hm || 'v', v => { S.hm = v; vxHeat(VXR); }); if (q) q.oninput = () => { S.vxq = q.value; vxProd(VXR); }; vxPintar(true); },
     listo: () => { vnAlto(); if (vxOn() || !VH) cargaVH().then(() => { if (vxOn()) vxPintar(); }).catch(() => { if (vxOn()) vxFalla(); }); }
   },
@@ -5420,7 +5421,6 @@ const VN = {
       mer: {i: [['e', 'Evolución', IXF.m], ['f', 'Por conteo', IXF.fc], ['c', 'Categorías', IXF.c], ['p', 'Productos', IXF.p]], d: [['t', 'Por tipo', IXF.t]]},
       ras: {i: [['m', 'Movimientos', () => FG.r1(290)], ['x', 'Un producto', IXF.x], ['f', 'Fechas de conteo', () => FG.r3(260)], ['t', 'Tabla', IXF.rt]], d: [['q', 'Cuadre', IXF.q], ['p', 'Puente', () => FG.r2(290)], ['c', 'Composición', () => FG.rc()], ['k', 'Kits', () => FG.r5()]]}
     },
-    tira: () => '<dl class="fz-ind" id="ix-k" hidden></dl>',
     pinta: () => ixPintar(true),
     listo: () => { vnAlto(); if (!IV) { ixAviso('Cargando el detalle de inventario…'); cargaIV().then(() => ixPintar()).catch(ixFalla); } }
   },
@@ -6003,7 +6003,7 @@ function secProductos(el) {
 
 function pmMatriz(suave) {
   const el = $('pm-m'); if (!el) return; const st = pmSt();
-  if (suave && !reduce() && el.firstElementChild) { el.getAnimations().forEach(a => a.cancel()); el.animate([{opacity: .35}, {opacity: 1}], {duration: 320, easing: 'cubic-bezier(.2,0,0,1)'}); }
+  const foto = suave && !reduce() && el.querySelector('.pm-g') ? pmFoto(el) : null;   // posiciones antes del cambio, para moverlos suavemente
   if (!IV) { el.innerHTML = '<div class="empty-st">Cargando el inventario de cada producto…</div>'; return; }
   const C = PM_COL[st.x], A = pmFilas();
   const F = A.filter(r => (!st.tp.length || st.tp.includes(r.tp)) && (!st.cat.length || st.cat.includes(r.c)));
@@ -6028,9 +6028,29 @@ function pmMatriz(suave) {
       <div class="pm-hr pm-tl"><b>Totales</b><small>de cada columna</small></div>${C.map((_, j) => { const xs = cel.map(f => f[j]).flat(); return `<div class="pm-tc">${fT(sum(xs), xs.length)}</div>`; }).join('')}<div class="pm-tc pm-tg">${fT(tot, totN)}</div>
     </div>
     <p class="fg-src">Fuente: líneas de venta del periodo (sin IVA), conteos físicos y existencia diaria para la rotación, y diferencias de conteo sobre las entradas del periodo para la merma. ${nf(A.length - F.length)} productos ocultos por los filtros.</p>`;
+  if (foto) pmFlip(el, foto);
   el.onclick = e => { const t = e.target.closest('.pm-t'), m = e.target.closest('.pm-mas');
     if (t) { st.p = st.p === +t.dataset.p ? null : +t.dataset.p; el.querySelectorAll('.pm-t.on').forEach(x => x.classList.remove('on')); if (st.p != null) t.classList.add('on'); pmDet(); }
     else if (m) { st.abre = m.dataset.k || null; pmMatriz(true); } };
+}
+// transición de la matriz (FLIP): los cuadros que siguen se deslizan a su nuevo lugar, los nuevos aparecen y los que salen se desvanecen;
+// el alto de la matriz cambia de forma gradual. Con demasiados cuadros, solo un fundido corto
+const PM_E = 'cubic-bezier(.2,.8,.2,1)';
+function pmFoto(el) { const m = new Map(); el.querySelectorAll('.pm-t[data-p]').forEach(t => m.set(t.dataset.p, {r: t.getBoundingClientRect(), html: t.outerHTML})); return {m, h: el.offsetHeight}; }
+function pmFlip(el, f) {
+  el.getAnimations().forEach(a => a.cancel()); document.querySelectorAll('.pm-fant').forEach(x => x.remove());
+  const nuevos = [...el.querySelectorAll('.pm-t[data-p]')], h1 = el.offsetHeight;
+  if (f.h !== h1) { el.style.overflow = 'hidden'; el.animate([{height: f.h + 'px'}, {height: h1 + 'px'}], {duration: 460, easing: PM_E}).onfinish = () => { el.style.overflow = ''; }; }
+  if (f.m.size + nuevos.length > 900) { el.querySelector('.pm-g').animate([{opacity: .6}, {opacity: 1}], {duration: 260, easing: 'ease'}); return; }
+  const vistos = new Set();
+  nuevos.forEach(t => { const o = f.m.get(t.dataset.p); vistos.add(t.dataset.p);
+    if (o) { const r = t.getBoundingClientRect(), dx = o.r.left - r.left, dy = o.r.top - r.top; if (Math.abs(dx) + Math.abs(dy) > 1) t.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], {duration: 480, easing: PM_E}); }
+    else t.animate([{opacity: 0, transform: 'scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 360, delay: 120, easing: PM_E, fill: 'backwards'}); });
+  // los que salen: una copia en su lugar anterior que se desvanece
+  const capa = document.createElement('div'); capa.className = 'pm-fant';
+  f.m.forEach((o, k) => { if (vistos.has(k)) return; const d = document.createElement('div'); d.innerHTML = o.html; const t = d.firstElementChild; if (!t) return;
+    Object.assign(t.style, {position: 'fixed', left: o.r.left + 'px', top: o.r.top + 'px', width: o.r.width + 'px', height: o.r.height + 'px', margin: 0}); capa.appendChild(t); });
+  if (capa.childElementCount) { document.body.appendChild(capa); capa.animate([{opacity: 1}, {opacity: 0}], {duration: 220, easing: 'ease', fill: 'forwards'}).onfinish = () => capa.remove(); }
 }
 // lleva un producto a la vista: abre su casilla si estaba oculto y lo marca
 function pmMarca(id) { const st = pmSt(), A = pmFilas(), r = A.find(x => x.id === id); if (!r) return; st.p = id;
