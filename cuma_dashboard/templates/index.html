@@ -1627,27 +1627,32 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .pm-tr b,.pm-tc b{font-size:13px;font-weight:700;color:var(--ink-strong)}.pm-tr small,.pm-tc small{font-size:10.5px;color:var(--muted)}
 /* cuadro de cada producto: como las tarjetas (filete fino y esquinas apenas redondeadas); la merma lo rellena de izquierda a derecha con un solo tono */
 .pm-t{appearance:none;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-width:0;min-height:52px;padding:6px 7px 5px;overflow:hidden;
-  border:1px solid var(--line);border-radius:6px;font:inherit;text-align:left;color:var(--ink-strong);cursor:pointer;background:var(--card-bg);transition:border-color .2s}
+  border:1px solid var(--line);border-radius:6px;font:inherit;text-align:left;color:var(--ink-strong);cursor:pointer;background-color:var(--card-bg);transition:background-color .5s cubic-bezier(.2,0,0,1),color .5s cubic-bezier(.2,0,0,1),border-color .3s}
 .pm-l{position:absolute;left:0;top:0;bottom:0;width:calc(var(--m,0) * 100%);background:color-mix(in srgb,var(--ink) 14%,transparent);pointer-events:none;transition:width .5s var(--ease)}
 .pm-t b,.pm-t span{position:relative;z-index:1}
 .pm-t b{font-size:10.5px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .pm-t span{font-size:10px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pm-t:hover{border-color:color-mix(in srgb,var(--ink) 45%,var(--line))}
 .pm-t.on{border-color:var(--ink-strong);box-shadow:inset 0 0 0 1px var(--ink-strong)}
-.pm-t.cal{border-color:color-mix(in srgb,var(--ink) 12%,transparent)}
-.pm-t.cal span{color:color-mix(in srgb,var(--ink-strong) 70%,transparent)}
-.pm-t.dk b,.pm-t.dk span{color:#fff}
+.pm-t.cal{color:var(--tx,var(--ink-strong));border-color:color-mix(in srgb,var(--ink) 10%,transparent)}
+.pm-t.cal span{color:inherit;opacity:.78}
+.pm-t.sd{border-style:dashed;border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
 .pm-t.dim{opacity:.22}
+/* barra de calor del panel: título, barra en el tono del tema con una marca al centro, sus extremos y la muestra de «sin dato» */
+.pm-b.pm-cal{display:grid;grid-template-rows:1fr;gap:0;transition:grid-template-rows .38s cubic-bezier(.2,0,0,1),opacity .3s ease,margin .38s cubic-bezier(.2,0,0,1)}
+.pm-cal>.pm-calw{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.pm-cal.off{grid-template-rows:0fr;opacity:0;margin-top:-14px;pointer-events:none}
+.pm-cb{position:relative;display:block;height:10px;border-radius:5px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+.pm-cb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;margin-left:-.75px;border-radius:1px;background:var(--ink-strong)}
+.pm-cbl{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pm-cbl span:nth-child(2){font-weight:600;color:var(--ink)}.pm-cbl span:last-child{text-align:right}
+.pm-cbn{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+.pm-cbn i{width:14px;height:10px;border-radius:3px;border:1px dashed color-mix(in srgb,var(--ink) 35%,transparent);background:var(--card-bg)}
 .pm-top{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:0 0 10px}
 .pm-top .pm-q{flex:0 1 320px;height:36px}
 .pm-top .pm-q input{width:100%;border:0;border-radius:9px;background:color-mix(in srgb,var(--ink) 6%,transparent);transition:background-color .25s}
 .pm-top .pm-q input:focus{outline:none;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .pm-qn{font-size:11.5px;color:var(--muted)}
-.pm-leg{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:10px}
-.pm-leg .tmap-leg{margin:0;flex-wrap:nowrap}
-.pm-leg .tmap-leg span{white-space:nowrap}
-.pm-leg .tmap-leg i{flex:0 0 130px}
-.pm-lgt{font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap}
 .pm-t:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pm-mas{appearance:none;min-height:30px;border:1px solid var(--line);border-radius:6px;background:transparent;font:600 11px var(--font);color:var(--ink);cursor:pointer}
 .pm-mas:hover{border-color:var(--ink-strong);color:var(--ink-strong)}
@@ -6107,16 +6112,31 @@ function pmFilas() { return memo('pm', () => {
       rot: ro.rot || 0, dias: ro.rot ? 365 / ro.rot : null, inv: ro.inv, e: x.e / 100, perd: x.perd / 100, mp: x.e > 0 ? x.perd / x.e * 100 : null, tp: t, prov: pr ? DET.pr.n[pr[0]] : null}; }).filter(Boolean); }); }
 const pmFilDe = r => PM_FIL.findIndex(([a, b]) => r.rot >= a && r.rot < b);
 const pmColDe = (r, x) => { const val = x === 'v' ? r.v : r.v > 0 && r.mgp != null ? r.mgp : -Infinity; return PM_COL[x].findIndex(([a, b]) => val >= a && val < b); };
-// calor de cada cuadro (−1 a 1): margen frente a la meta del sector (±15 p. p.) o merma (verde sin merma, terracota desde el 10 %)
-const pmCalor = (r, col) => col === 'mg' ? (r.mgp == null ? null : Math.max(-1, Math.min(1, (r.mgp - (qv('I1', 'me') ?? 17)) / 15))) : col === 'me' ? (r.mp == null ? null : Math.max(-1, Math.min(1, (5 - r.mp) / 5))) : undefined;
+// calor de cada cuadro, de 0 (poco) a 1 (mucho): margen desde 15 p. p. bajo la meta hasta 15 p. p. sobre ella, o merma de 0 a 10 % o más.
+// null: sin dato (sin venta o sin entradas); undefined: sin color
+const pmMeta = () => qv('I1', 'me') ?? 17;
+const pmCalor = (r, col) => col === 'mg' ? (r.mgp == null ? null : Math.max(0, Math.min(1, (r.mgp - pmMeta() + 15) / 30))) : col === 'me' ? (r.mp == null ? null : Math.max(0, Math.min(1, r.mp / 10))) : undefined;
+// la escala usa un solo tono, el color principal del tema (el mismo de los botones elegidos): de un velo apenas teñido a un tono intenso sin llegar al pleno, para que la matriz no se vea recargada.
+// En los temas oscuros va de oscuro a claro. El texto lleva la tinta del tema o la del color principal, la que contraste más
+const PMC = {k: null};
+function pmTema() { const k = document.documentElement.dataset.theme || ''; if (PMC.k === k) return PMC;
+  const d = document.createElement('i'); d.style.display = 'none'; document.body.appendChild(d);
+  const rgb = v => { d.style.color = ''; d.style.color = v; const c = getComputedStyle(d).color, n = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return /^color\(/.test(c) ? n.slice(0, 3).map(x => x * 255) : n.slice(0, 3); };
+  Object.assign(PMC, {k, lo: rgb('var(--card-bg)'), hi: rgb('var(--band, var(--accent))'), ink: rgb('var(--ink-strong)'), on: rgb('var(--on-band, #fff)')}); d.remove(); return PMC; }
+const pmLum = c => { const f = v => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+const pmCon = (a, b) => { const x = pmLum(a), y = pmLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const pmCol = s => { const T = pmTema(), f = .07 + .78 * s, c = T.lo.map((v, i) => v + (T.hi[i] - v) * f);
+  return {c: `color-mix(in srgb,var(--band,var(--accent)) ${(f * 100).toFixed(1)}%,var(--card-bg))`, tx: pmCon(c, T.on) > pmCon(c, T.ink) ? 'var(--on-band,#fff)' : 'var(--ink-strong)'}; };
+// clases y estilo de color de un cuadro (también al cambiar de color sin rehacer la matriz)
+const pmPintaDe = (r, col) => { const s = pmCalor(r, col), cc = s == null ? null : pmCol(s); return {cal: !!cc, sd: s === null, bg: cc ? cc.c : '', tx: cc ? cc.tx : ''}; };
 const pmTile = (r, sel, col, dim) => { const m = r.mp, f = m > 0 ? Math.min(1, m / 20) : 0, tx = m == null ? 'sin entradas' : m > 0.05 ? `merma ${pct(m)}` : m < -0.05 ? `sobra ${pct(-m)}` : 'sin merma';
-  const t = pmCalor(r, col), cc = t === undefined ? null : tmCol(t == null ? null : t * .85);
-  return `<button type="button" class="pm-t${sel ? ' on' : ''}${cc ? ' cal' : ''}${cc && cc.dk ? ' dk' : ''}${dim ? ' dim' : ''}" data-p="${r.id}" style="--m:${f.toFixed(3)}${cc ? ';background:' + cc.c : ''}" title="${esc(r.n)} · ${r.cat} · venta ${usd(r.v)} · margen ${pct(r.mgp)} · ${nf(r.rot, 1)} vueltas al año · ${tx}"><i class="pm-l" aria-hidden="true"></i><b>${esc(r.n)}</b><span>${tx}</span></button>`; };
+  const k = pmPintaDe(r, col);
+  return `<button type="button" class="pm-t${sel ? ' on' : ''}${k.cal ? ' cal' : ''}${k.sd ? ' sd' : ''}${dim ? ' dim' : ''}" data-p="${r.id}" style="--m:${f.toFixed(3)}${k.cal ? `;background-color:${k.bg};--tx:${k.tx}` : ''}" title="${esc(r.n)} · ${r.cat} · venta ${usd(r.v)} · margen ${pct(r.mgp)} · ${nf(r.rot, 1)} vueltas al año · ${tx}"><i class="pm-l" aria-hidden="true"></i><b>${esc(r.n)}</b><span>${tx}</span></button>`; };
 
 function secProductos(el) {
   const st = pmSt();
   el.innerHTML = `<div class="pm">
-      <div class="pm-main">${FIG(0, '<span id="pm-tt">Productos por rotación y venta</span>', '<div class="pm-top"><label class="dt-q pm-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pm-q" placeholder="Buscar un producto en el mapa" autocomplete="off" aria-label="Buscar un producto"></label><span class="pm-qn" id="pm-qn"></span><div class="pm-leg" id="pm-leg"></div></div><p class="fg-lec" id="pm-lec"></p><div class="pm-w" id="pm-m"></div>',
+      <div class="pm-main">${FIG(0, '<span id="pm-tt">Productos por rotación y venta</span>', '<div class="pm-top"><label class="dt-q pm-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pm-q" placeholder="Buscar un producto en el mapa" autocomplete="off" aria-label="Buscar un producto"></label><span class="pm-qn" id="pm-qn"></span></div><p class="fg-lec" id="pm-lec"></p><div class="pm-w" id="pm-m"></div>',
         {lec: false, i: 'Cada cuadro es un producto con existencia en los conteos. Su fila es la rotación del inventario (vueltas al año; arriba gira más) y su columna, la venta o el margen del periodo (a la izquierda, más). El cuadro se rellena de izquierda a derecha según su merma: la pérdida neta sobre sus entradas del periodo (completo a partir del 20 %). Al pie y a la derecha, los totales de cada columna y fila.'})}</div>
       <aside class="pm-ctl" id="pm-ctl" aria-label="Panel de control"></aside></div>`;
   PEND.push(() => { if (!$('pm-m')) return; pmPanel(); pmMatriz();
@@ -6166,10 +6186,20 @@ function pmMatriz(suave) {
     if (t) { st.p = st.p === +t.dataset.p ? null : +t.dataset.p; el.querySelectorAll('.pm-t.on').forEach(x => x.classList.remove('on')); if (st.p != null) t.classList.add('on'); pmDet(); }
     else if (m) { st.abre = m.dataset.k || null; pmMatriz(true); } };
 }
-// escala de calor de la matriz: la misma barra de los mapas de productos
-function pmLeyenda() { const el = $('pm-leg'); if (!el) return; const st = pmSt(), meta = qv('I1', 'me') ?? 17;
-  el.innerHTML = st.col === 'mg' ? `<span class="pm-lgt">Color: margen</span>${tmEsc(pct(meta - 15, 0), `meta ${pct(meta, 0)}`, pct(meta + 15, 0))}`
-    : st.col === 'me' ? `<span class="pm-lgt">Color: merma</span>${tmEsc('10 % o más', '5 %', 'sin merma')}` : ''; }
+// barra de calor en el panel, bajo los controles: el mismo tono de los cuadros, de poco a mucho; se pliega con «Ninguno»
+function pmLeyenda(suave) { const el = $('pm-leg'); if (!el) return; const st = pmSt(), meta = pmMeta();
+  if (st.col !== 'mg' && st.col !== 'me') { el.classList.add('off'); el.setAttribute('aria-hidden', 'true'); return; }
+  const [tt, a, m, b, nd] = st.col === 'mg' ? ['Color: margen bruto', `${pct(meta - 15, 0)} o menos`, `meta ${pct(meta, 0)}`, `${pct(meta + 15, 0)} o más`, 'sin venta en el periodo']
+    : ['Color: merma', 'sin merma', '5 %', '10 % o más', 'sin entradas en el periodo'];
+  const clave = st.col + '|' + pmTema().k, era = el.dataset.k, abre = el.classList.contains('off') || !el.firstElementChild;
+  if (era !== clave || abre) { el.dataset.k = clave;
+    el.innerHTML = `<div class="pm-calw"><span class="pm-lb">${tt}</span><i class="pm-cb" style="background:linear-gradient(90deg,${pmCol(0).c},${pmCol(1).c})"></i><div class="pm-cbl"><span>${a}</span><span>${m}</span><span>${b}</span></div><span class="pm-cbn"><i></i>${nd}</span></div>`;
+    if (suave && !abre && !reduce()) el.firstElementChild.animate([{opacity: 0, transform: 'translateY(4px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,0,0,1)'}); }
+  el.classList.remove('off'); el.removeAttribute('aria-hidden'); }
+// cambia el color de los cuadros sin rehacer la matriz: el fondo pasa de un tono al otro con una transición
+function pmPinta() { const el = $('pm-m'); if (!el || !IV) return; const st = pmSt(), A = new Map(pmFilas().map(r => [r.id, r]));
+  el.querySelectorAll('.pm-t[data-p]').forEach(t => { const r = A.get(+t.dataset.p); if (!r) return; const k = pmPintaDe(r, st.col);
+    t.classList.toggle('cal', k.cal); t.classList.toggle('sd', k.sd); t.style.backgroundColor = k.bg; if (k.tx) t.style.setProperty('--tx', k.tx); else t.style.removeProperty('--tx'); }); }
 // formatos de las cifras animadas
 const pmFmt = (f, v) => f === 'pct' ? pct(v) : f === 'pct0' ? pct(v, 0) : f === 'int' ? nf(Math.round(v)) : f === 'cnt' ? `${nf(Math.round(v))} ${Math.round(v) === 1 ? 'producto' : 'productos'}` : usd(v);
 // las cifras pasan de su valor anterior al nuevo contando (0,7 s, desacelerando al final)
@@ -6190,7 +6220,7 @@ function pmSlTxt() { const sl = $('pm-sl'), o = $('pm-slv'); if (!sl || !o) retu
 // transición de la matriz (FLIP): los cuadros que siguen se deslizan a su nuevo lugar, los nuevos aparecen y los que salen se desvanecen;
 // el alto de la matriz cambia de forma gradual. Con demasiados cuadros, solo un fundido corto
 const PM_E = 'cubic-bezier(.2,.8,.2,1)';
-function pmFoto(el) { const m = new Map(); el.querySelectorAll('.pm-t[data-p]').forEach(t => m.set(t.dataset.p, {r: t.getBoundingClientRect(), html: t.outerHTML})); return {m, h: el.offsetHeight}; }
+function pmFoto(el) { const m = new Map(); el.querySelectorAll('.pm-t[data-p]').forEach(t => m.set(t.dataset.p, {r: t.getBoundingClientRect(), html: t.outerHTML, dim: t.classList.contains('dim')})); return {m, h: el.offsetHeight}; }
 function pmFlip(el, f) {
   el.getAnimations({subtree: true}).forEach(a => a.cancel()); document.querySelectorAll('.pm-fant').forEach(x => x.remove());
   const nuevos = [...el.querySelectorAll('.pm-t[data-p]')], h1 = el.offsetHeight;
@@ -6198,7 +6228,8 @@ function pmFlip(el, f) {
   if (f.m.size + nuevos.length > 900) { el.querySelector('.pm-g').animate([{opacity: .6}, {opacity: 1}], {duration: 260, easing: 'ease'}); return; }
   const vistos = new Set();
   nuevos.forEach(t => { const o = f.m.get(t.dataset.p); vistos.add(t.dataset.p);
-    if (o) { const r = t.getBoundingClientRect(), dx = o.r.left - r.left, dy = o.r.top - r.top; if (Math.abs(dx) + Math.abs(dy) > 1) t.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], {duration: 480, easing: PM_E}); }
+    if (o) { const r = t.getBoundingClientRect(), dx = o.r.left - r.left, dy = o.r.top - r.top; if (Math.abs(dx) + Math.abs(dy) > 1) t.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], {duration: 480, easing: PM_E});
+      const dm = t.classList.contains('dim'); if (dm !== o.dim) t.animate([{opacity: o.dim ? .22 : 1}, {opacity: dm ? .22 : 1}], {duration: 320, easing: 'ease'}); }
     else t.animate([{opacity: 0, transform: 'scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 360, delay: 120, easing: PM_E, fill: 'backwards'}); });
   // los que salen: una copia en su lugar anterior que se desvanece
   const capa = document.createElement('div'); capa.className = 'pm-fant';
@@ -6231,6 +6262,7 @@ function pmPanel() {
       <div class="pm-qk"><button type="button" class="pm-bt" data-cq="todas">Todas</button><button type="button" class="pm-bt" data-cq="per">Perecibles</button><button type="button" class="pm-bt" data-cq="nop">No perecibles</button></div>
       <div class="pm-ls pm-lsc">${cats.map(([c, n, k]) => `<label><input type="checkbox" data-cat="${c}"${st.cat.includes(c) ? ' checked' : ''}><span>${esc(n)}</span><small>${nf(k)}</small></label>`).join('')}</div></details>
     <div class="pm-b"><span class="pm-lb pm-lbs">Productos por casilla <output id="pm-slv">${st.max === 0 ? 'Todos' : nf(st.max)}</output></span><input type="range" class="pm-sl" id="pm-sl" min="0" max="1000" step="1" value="${st.max === 0 ? 1000 : 300}" aria-label="Productos por casilla"></div>
+    <div class="pm-b pm-cal${st.col === 'mg' || st.col === 'me' ? '' : ' off'}" id="pm-leg"></div>
     <div class="pm-b"><span class="pm-lb">Merma: avance del cuadro</span><div class="pm-lg">${[[0, '0 %'], [2.5, '2,5 %'], [7, '7 %'], [14, '14 %'], [20, '20 % o más']].map(([m, l]) => `<span><i class="pm-t pm-mini" style="--m:${Math.min(1, m / 20)}"><i class="pm-l"></i></i>${l}</span>`).join('')}</div></div>
     <div class="pm-det" id="pm-det"></div></div></details>`;
   el.querySelectorAll('details').forEach(pmPliega);
@@ -6240,7 +6272,8 @@ function pmPanel() {
   sl.oninput = () => { pmSlTxt(); clearTimeout(slT); const t = 110 - (performance.now() - slU); if (t <= 0) slAplica(); else slT = setTimeout(slAplica, t); };
   sl.onchange = () => { clearTimeout(slT); slAplica(); };
   el.querySelectorAll('.pm-seg').forEach(nav => nav.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; const k = nav.dataset.s, v = b.dataset.v;
-    if (String(st[k]) === v) return; st[k] = k === 'max' ? +v : v; if (k === 'col') pmLeyenda(); const bs = [...nav.querySelectorAll('button')]; nav.style.setProperty('--i', bs.indexOf(b)); bs.forEach(x => x.setAttribute('aria-pressed', x === b)); if (k === 'x') st.abre = null; pmMatriz(true); });
+    if (String(st[k]) === v) return; st[k] = k === 'max' ? +v : v; const bs = [...nav.querySelectorAll('button')]; nav.style.setProperty('--i', bs.indexOf(b)); bs.forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (k === 'col') { pmLeyenda(true); pmPinta(); return; } if (k === 'x') st.abre = null; pmMatriz(true); });
   el.querySelectorAll('[data-tp]').forEach(c => c.onchange = () => { st.tp = [...el.querySelectorAll('[data-tp]:checked')].map(x => x.dataset.tp); st.abre = null; pmPanelCuenta(); pmMatriz(true); });
   el.querySelectorAll('[data-cat]').forEach(c => c.onchange = () => { st.cat = [...el.querySelectorAll('[data-cat]:checked')].map(x => +x.dataset.cat); st.abre = null; pmPanelCuenta(); pmMatriz(true); });
   el.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const k = b.dataset.cq; st.cat = k === 'todas' ? [] : cats.map(x => x[0]).filter(c => !!DET.perec[c] === (k === 'per'));
