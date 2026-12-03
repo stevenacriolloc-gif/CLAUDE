@@ -992,6 +992,8 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .ficha__c{display:flex;flex-direction:column;gap:18px;min-width:0}
 .ficha__c>.fg{border:0;border-radius:0;padding:0;background:none}
 .ficha__c>.fg+.fg{border-top:1px solid var(--line-soft);padding-top:18px}
+.ar-izq{display:flex;flex-direction:column;gap:18px;min-width:0}
+.ar-izq>.fg{border:0;border-radius:0;padding:18px 0 0;background:none;border-top:1px solid var(--line-soft)}
 .cw{overflow-x:auto;scrollbar-width:thin;margin:0 -4px;padding:0 4px 6px}
 /* barra superior en teléfonos: ocho botones caben sin cortarse */
 @media (max-width:420px){.top .tbtn{width:32px;height:34px}.brand{padding:0 8px 0 10px;margin-right:2px}.brand__word{font-size:15.5px}}
@@ -1648,6 +1650,20 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .pm-cbl span:nth-child(2){font-weight:600;color:var(--ink)}.pm-cbl span:last-child{text-align:right}
 .pm-cbn{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
 .pm-cbn i{width:14px;height:10px;border-radius:3px;border:1px dashed color-mix(in srgb,var(--ink) 35%,transparent);background:var(--card-bg)}
+/* barra superior en computadora: cada opción del menú lleva su nombre junto al ícono (nombre corto en pantallas medianas)
+   y la sección abierta va en el color principal del tema. En el celular y la tableta sigue como antes, solo íconos */
+.tbtn__l{display:none}
+@media (min-width:941px){
+  .top nav.tbar{gap:4px}
+  .top nav .tbtn{width:auto;height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 15px 0 12px;border-radius:999px;font:600 13px/1 var(--font);letter-spacing:-.005em;
+    transition:background-color .3s cubic-bezier(.2,0,0,1),color .3s cubic-bezier(.2,0,0,1),box-shadow .3s cubic-bezier(.2,0,0,1)}
+  .top nav .tbtn .ico{width:19px;height:19px;flex:none}
+  .top nav .tbtn__l{display:inline-block;white-space:nowrap}
+  .top nav .tbtn .tl-lg{display:none}
+  .top nav .tbtn:not(#b-sec) .tip{display:none}
+  .top nav .tbtn[aria-current="page"],.top nav .tbtn[aria-current="page"]:hover,.top nav .tbtn[aria-current="page"][aria-expanded="true"]{background:var(--band,var(--accent));color:var(--on-band,#fff)}
+}
+@media (min-width:1200px){.top nav .tbtn .tl-lg{display:inline}.top nav .tbtn .tl-sm{display:none}}
 .pm-top{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:0 0 10px}
 .pm-top .pm-q{flex:0 1 320px;height:36px}
 .pm-top .pm-q input{width:100%;border:0;border-radius:9px;background:color-mix(in srgb,var(--ink) 6%,transparent);transition:background-color .25s}
@@ -1793,10 +1809,10 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
   <header class="top">
     <nav class="tbar" aria-label="Navegación">
       <a class="brand" href="#" id="brand" aria-label="ProDesarrollo · volver al tablero principal"><span class="brand__word">ProDesarrollo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.28 1 1 0 0 0-1.76-.33C15.83 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.91-4.54C7.61 15.21 8.35 15.24 11 13" opacity=".55"/></svg></a>
-      <button type="button" class="tbtn" id="b-sec" data-act="sec" aria-haspopup="dialog" aria-expanded="false" aria-label="Secciones: Resumen ejecutivo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path d="M7 18V9m5 9V6m5 12v-5"/></g></svg><span class="tip" id="b-sec-tip">Resumen ejecutivo</span></button>
-      <button type="button" class="tbtn" id="b-prod" data-act="prod" aria-label="Análisis de productos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path d="M7.5 9.2 12 7l4.5 2.2v5.6L12 17l-4.5-2.2z"/><path d="M7.5 9.2 12 11.4l4.5-2.2M12 11.4V17"/></g></svg><span class="tip" id="b-prod-tip">Análisis de productos</span></button>
-      <button type="button" class="tbtn" id="b-sector" data-act="sector" aria-label="Sector y escenarios"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><circle cx="8" cy="16" r="2.2"/><circle cx="16" cy="8" r="2.2"/><path d="M9.6 14.4l4.8-4.8"/></g></svg><span class="tip" id="b-sector-tip">Sector y escenarios</span></button>
-      <button type="button" class="tbtn" id="b-mc" data-act="mc" aria-label="Simulación Monte Carlo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path stroke-linejoin="round" d="M6 16.5c2.4 0 3.1-9 6-9s3.6 9 6 9"/></g></svg><span class="tip" id="b-mc-tip">Simulación Monte Carlo</span></button>
+      <button type="button" class="tbtn" id="b-sec" data-act="sec" aria-haspopup="dialog" aria-expanded="false" aria-label="Secciones: Resumen ejecutivo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path d="M7 18V9m5 9V6m5 12v-5"/></g></svg><span class="tbtn__l" aria-hidden="true">Indicadores</span><span class="tip" id="b-sec-tip">Resumen ejecutivo</span></button>
+      <button type="button" class="tbtn" id="b-prod" data-act="prod" aria-label="Análisis de productos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path d="M7.5 9.2 12 7l4.5 2.2v5.6L12 17l-4.5-2.2z"/><path d="M7.5 9.2 12 11.4l4.5-2.2M12 11.4V17"/></g></svg><span class="tbtn__l" aria-hidden="true"><span class="tl-lg">Análisis de productos</span><span class="tl-sm">Productos</span></span><span class="tip" id="b-prod-tip">Análisis de productos</span></button>
+      <button type="button" class="tbtn" id="b-sector" data-act="sector" aria-label="Sector y escenarios"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><circle cx="8" cy="16" r="2.2"/><circle cx="16" cy="8" r="2.2"/><path d="M9.6 14.4l4.8-4.8"/></g></svg><span class="tbtn__l" aria-hidden="true"><span class="tl-lg">Sector y escenarios</span><span class="tl-sm">Sector</span></span><span class="tip" id="b-sector-tip">Sector y escenarios</span></button>
+      <button type="button" class="tbtn" id="b-mc" data-act="mc" aria-label="Simulación Monte Carlo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path stroke-linejoin="round" d="M6 16.5c2.4 0 3.1-9 6-9s3.6 9 6 9"/></g></svg><span class="tbtn__l" aria-hidden="true"><span class="tl-lg">Simulación Monte Carlo</span><span class="tl-sm">Monte Carlo</span></span><span class="tip" id="b-mc-tip">Simulación Monte Carlo</span></button>
     </nav>
     <div class="tbar" role="toolbar" aria-label="Herramientas">
       <button type="button" class="tbtn" id="b-fechas" data-act="fechas" aria-haspopup="dialog" aria-expanded="false" aria-label="Fechas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M10 21.75h4c3.77 0 5.66 0 6.83-1.17C22 19.41 22 17.52 22 13.75v-2c0-3.77 0-5.66-1.17-6.83C19.66 3.75 17.77 3.75 14 3.75h-4c-3.77 0-5.66 0-6.83 1.17C2 6.09 2 7.98 2 11.75v2c0 3.77 0 5.66 1.17 6.83 1.17 1.17 3.06 1.17 6.83 1.17Z"/><path stroke-linejoin="round" d="M17 12.75h.01M12 12.75h.01M7 12.75h.01M17 16.77h.01M12 16.77h.01M7 16.77h.01"/><path d="M2.04 8.75h19.93M7 3.78V2.25m10 1.53V2.25" opacity=".5"/></g></svg><span class="tip" id="b-fechas-tip">Fechas</span></button>
@@ -2291,6 +2307,7 @@ function problemas() {
 function secNav() {
   const enMenu = SECS.some(([v]) => v === S.sec), n = enMenu ? SECN[S.sec] : 'Secciones';
   $('b-sec-tip').textContent = n; $('b-sec').setAttribute('aria-label', enMenu ? 'Secciones: ' + n : n);
+  if (enMenu) $('b-sec').setAttribute('aria-current', 'page'); else $('b-sec').removeAttribute('aria-current');   // en computadora, la opción abierta va resaltada
   SECX.forEach(([k]) => { const b = $(SECX_BTN[k]); if (!b) return; if (S.sec === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 function openSec() {
@@ -2840,7 +2857,7 @@ function selFranjas() { return memo('franjas', () => {
   const tot = B.tot.map(a => sumD(a, sel) / 100); if (!tot.some(x => x)) return null;
   const by = L.map(() => new Map());
   for (let i = 0; i < B.c.length; i += 4) { if (!sel.has(B.c[i + 2])) continue; const m = by[B.c[i]]; m.set(B.c[i + 1], (m.get(B.c[i + 1]) || 0) + B.c[i + 3] / 100); }
-  return L.map((f, b) => ({f, v: tot[b], p: [...by[b]].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([p, v]) => ({p: DET.p.n[p], v, pct: tot[b] ? v / tot[b] * 100 : 0}))}));
+  return L.map((f, b) => ({f, v: tot[b], p: [...by[b]].sort((x, y) => y[1] - x[1]).slice(0, 16).map(([p, v]) => ({p: DET.p.n[p], v, pct: tot[b] ? v / tot[b] * 100 : 0}))}));
 }); }
 function selHoraCat() { return memo('hcat', () => {
   if (!DET) return null;
@@ -4996,14 +5013,15 @@ function areaHTML(k) {
     const rows = fr.map((x, j) => ({f: x.f, usd: x.usd, pv: x.pv, pt: x.pt, tk: x.tk, p: tp(j), _b: j}));
     const d = dt({cols: [{k: 'f', l: 'Franja', b: true}, {k: 'usd', l: 'Ventas con IVA', t: 'usd'}, {k: 'pv', l: '% de la venta', t: 'pct', heat: 1}, {k: 'pt', l: '% de las órdenes', t: 'pct'}, {k: 'tk', l: 'Ticket', t: 'usd', d: 2}, {k: 'p', l: 'Más vendido'}],
       rows, search: false, foot: {usd: 'sum', pv: 'sum', pt: 'sum', tk: () => h.total.tk}, footL: 'Total', mark: r => r._b === b, click: r => { S.arB = r._b; renderPanel(); }, name: 'franjas_horarias'});
-    const c = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b}),
-        {i: 'Cada anillo completo es la venta del día. Toca una franja, aquí o en la tabla, para ver sus productos más vendidos.'})
-      + FIG(0, `Productos más vendidos · ${B.f}`, dt({cols: [{k: 'p', l: 'Producto', b: true}, {k: 'v', l: 'Ventas sin IVA', t: 'usd'}, {k: 'pct', l: '% de la franja', t: 'pct', heat: 1}],
-        rows: B.p, search: false, foot: {v: 'sum', pct: 'sum'}, footL: `Los ${B.p.length} primeros`, name: 'productos_por_franja'}),
+    // a la izquierda, la tabla de franjas y debajo su anillo; a la derecha, toda la columna para los 16 productos más vendidos de la franja elegida
+    const pie = FIG(0, 'Peso de cada franja en el día', anillos(fr.map((x, j) => ({id: j, n: x.f, f: x.pv / 100, t: pct(x.pv), d: pct(x.pt) + ' de las órdenes', c: j === b ? 'var(--accent)' : 'var(--chart)'})), [pct(fr[b].pv), B.f], {btn: 'fb', on: b}),
+        {i: 'Cada anillo completo es la venta del día. Toca una franja, aquí o en la tabla, para ver sus productos más vendidos.'});
+    const c = FIG(0, `Productos más vendidos · ${B.f}`, dt({cols: [{k: 'p', l: 'Producto', b: true}, {k: 'v', l: 'Ventas sin IVA', t: 'usd'}, {k: 'pct', l: '% de la franja', t: 'pct', heat: 1}],
+        rows: B.p, top: 16, search: false, foot: {v: 'sum', pct: 'sum'}, footL: `Los ${B.p.length} primeros`, name: 'productos_por_franja'}),
         {i: `Los ${B.p.length} productos con más venta en la franja, sin IVA, de las órdenes de caja unidas a sus facturas.`});
     return arFicha({k: 'Ventas por hora · ' + selL(), t: 'Top de productos por franja horaria', v: esc(tp(pk)), tx: true,
       s: `Entre las ${fr[pk].f.replace(' – ', ' y las ')} se hace el ${pct(fr[pk].pv)} de la venta del día y entra el ${pct(fr[pk].pt)} de las órdenes; ahí el producto más vendido es ${esc(tp(pk))}. La hora de más venta es la de las ${(hv => `${String(hv).padStart(2, '0')}:00`)(h.mapa.horas[(sv => sv.indexOf(Math.max(...sv)))(h.mapa.horas.map((_, j) => h.mapa.v.reduce((s_, r) => s_ + (r[j] || 0), 0)))])} y el ticket promedio es ${usd(h.total.tk, 2)}.`,
-      d, c, ind, go});
+      d: `<div class="ar-izq">${d}${pie}</div>`, c, ind, go});
   }
   const P = selProv(), go = ['pv', 'Ver proveedores'], ind = arInd(['I20', 'I18', 'I21']);
   if (!P || !P.rows.length) return arFicha({k: 'Abastecimiento · ' + selL(), t: 'Top de proveedores', v: '—', s: 'Sin entradas en los meses elegidos.', ind, go});
