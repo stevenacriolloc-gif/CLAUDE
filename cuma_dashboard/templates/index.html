@@ -2210,7 +2210,7 @@ function secNav() {
   SECX.forEach(([k]) => { const b = $(SECX_BTN[k]); if (!b) return; if (S.sec === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 function openSec() {
-  openPop($('b-sec'), `<div class="pop__head">Secciones</div>${SECS.map(([v, n], j) => `<button type="button" class="menu__item" role="menuitemradio" aria-checked="${v === S.sec}" data-v="${v}"><span class="mi-n">${j + 1}</span>${n}${v === S.sec ? CK : ''}</button>`).join('')}`,
+  openPop($('b-sec'), `<div class="pop__head">Secciones</div>${SECS.map(([v, n], j) => `<button type="button" class="menu__item" role="menuitemradio" aria-checked="${v === S.sec}" data-v="${v}"><svg class="mi-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${RS_ICO[v] || ''}</g></svg>${n}${v === S.sec ? CK : ''}</button>`).join('')}`,
     el => el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { closePop(true); goSec(b.dataset.v); }));
 }
 function renderSeccion() {
