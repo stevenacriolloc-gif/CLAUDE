@@ -1582,6 +1582,20 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .pm-t span{font-size:10px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pm-t:hover{border-color:color-mix(in srgb,var(--ink) 45%,var(--line))}
 .pm-t.on{border-color:var(--ink-strong);box-shadow:inset 0 0 0 1px var(--ink-strong)}
+.pm-t.cal{border-color:color-mix(in srgb,var(--ink) 12%,transparent)}
+.pm-t.cal span{color:color-mix(in srgb,var(--ink-strong) 70%,transparent)}
+.pm-t.dk b,.pm-t.dk span{color:#fff}
+.pm-t.dim{opacity:.22}
+.pm-top{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:0 0 10px}
+.pm-top .pm-q{flex:0 1 320px;height:36px}
+.pm-top .pm-q input{width:100%;border:0;border-radius:9px;background:color-mix(in srgb,var(--ink) 6%,transparent);transition:background-color .25s}
+.pm-top .pm-q input:focus{outline:none;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.pm-qn{font-size:11.5px;color:var(--muted)}
+.pm-leg{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:10px}
+.pm-leg .tmap-leg{margin:0;flex-wrap:nowrap}
+.pm-leg .tmap-leg span{white-space:nowrap}
+.pm-leg .tmap-leg i{flex:0 0 130px}
+.pm-lgt{font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap}
 .pm-t:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pm-mas{appearance:none;min-height:30px;border:1px solid var(--line);border-radius:6px;background:transparent;font:600 11px var(--font);color:var(--ink);cursor:pointer}
 .pm-mas:hover{border-color:var(--ink-strong);color:var(--ink-strong)}
@@ -5994,7 +6008,7 @@ const PM_FIL = [[24, Infinity, 'Más de 24', 'cada 2 semanas o menos'], [12, 24,
 const PM_COL = {v: [[40, Infinity, '$ 40 o más'], [15, 40, '$ 15 a 40'], [5, 15, '$ 5 a 15'], [2, 5, '$ 2 a 5'], [-Infinity, 2, 'Menos de $ 2']],
   m: [[30, Infinity, '30 % o más'], [20, 30, '20 a 30 %'], [10, 20, '10 a 20 %'], [0, 10, '0 a 10 %'], [-Infinity, 0, 'Negativo o sin venta']]};
 const PM_TIPOS = ['Centro de acopio', 'Sociedad', 'Persona natural', 'Agroecológico', 'Sin determinar', 'Sin entradas registradas'];
-const pmSt = () => S.pm || (S.pm = {x: 'v', u: '$', tp: [], cat: [], max: 6, abre: null, p: null, q: ''});
+const pmSt = () => S.pm || (S.pm = {x: 'v', u: '$', col: 'mg', tp: [], cat: [], max: 6, abre: null, p: null, q: ''});
 // proveedor principal de cada producto en los meses elegidos: el que le entregó en más meses
 function pmProv() { return memo('pm-pv', () => {
   const msk = dMask(), best = new Map(), bits = x => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -6010,16 +6024,23 @@ function pmFilas() { return memo('pm', () => {
       rot: ro.rot || 0, dias: ro.rot ? 365 / ro.rot : null, inv: ro.inv, e: x.e / 100, perd: x.perd / 100, mp: x.e > 0 ? x.perd / x.e * 100 : null, tp: t, prov: pr ? DET.pr.n[pr[0]] : null}; }).filter(Boolean); }); }
 const pmFilDe = r => PM_FIL.findIndex(([a, b]) => r.rot >= a && r.rot < b);
 const pmColDe = (r, x) => { const val = x === 'v' ? r.v : r.v > 0 && r.mgp != null ? r.mgp : -Infinity; return PM_COL[x].findIndex(([a, b]) => val >= a && val < b); };
-const pmTile = (r, sel) => { const m = r.mp, f = m > 0 ? Math.min(1, m / 20) : 0, tx = m == null ? 'sin entradas' : m > 0.05 ? `merma ${pct(m)}` : m < -0.05 ? `sobra ${pct(-m)}` : 'sin merma';
-  return `<button type="button" class="pm-t${sel ? ' on' : ''}" data-p="${r.id}" style="--m:${f.toFixed(3)}" title="${esc(r.n)} · ${r.cat} · venta ${usd(r.v)} · margen ${pct(r.mgp)} · ${nf(r.rot, 1)} vueltas al año · ${tx}"><i class="pm-l" aria-hidden="true"></i><b>${esc(r.n)}</b><span>${tx}</span></button>`; };
+// calor de cada cuadro (−1 a 1): margen frente a la meta del sector (±15 p. p.) o merma (verde sin merma, terracota desde el 10 %)
+const pmCalor = (r, col) => col === 'mg' ? (r.mgp == null ? null : Math.max(-1, Math.min(1, (r.mgp - (qv('I1', 'me') ?? 17)) / 15))) : col === 'me' ? (r.mp == null ? null : Math.max(-1, Math.min(1, (5 - r.mp) / 5))) : undefined;
+const pmTile = (r, sel, col, dim) => { const m = r.mp, f = m > 0 ? Math.min(1, m / 20) : 0, tx = m == null ? 'sin entradas' : m > 0.05 ? `merma ${pct(m)}` : m < -0.05 ? `sobra ${pct(-m)}` : 'sin merma';
+  const t = pmCalor(r, col), cc = t === undefined ? null : tmCol(t == null ? null : t * .85);
+  return `<button type="button" class="pm-t${sel ? ' on' : ''}${cc ? ' cal' : ''}${cc && cc.dk ? ' dk' : ''}${dim ? ' dim' : ''}" data-p="${r.id}" style="--m:${f.toFixed(3)}${cc ? ';background:' + cc.c : ''}" title="${esc(r.n)} · ${r.cat} · venta ${usd(r.v)} · margen ${pct(r.mgp)} · ${nf(r.rot, 1)} vueltas al año · ${tx}"><i class="pm-l" aria-hidden="true"></i><b>${esc(r.n)}</b><span>${tx}</span></button>`; };
 
 function secProductos(el) {
   const st = pmSt();
   el.innerHTML = `<div class="pm">
-      <div class="pm-main">${FIG(0, '<span id="pm-tt">Productos por rotación y venta</span>', '<p class="fg-lec" id="pm-lec"></p><div class="pm-w" id="pm-m"></div>',
+      <div class="pm-main">${FIG(0, '<span id="pm-tt">Productos por rotación y venta</span>', '<div class="pm-top"><label class="dt-q pm-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pm-q" placeholder="Buscar un producto en el mapa" autocomplete="off" aria-label="Buscar un producto"></label><span class="pm-qn" id="pm-qn"></span><div class="pm-leg" id="pm-leg"></div></div><p class="fg-lec" id="pm-lec"></p><div class="pm-w" id="pm-m"></div>',
         {lec: false, i: 'Cada cuadro es un producto con existencia en los conteos. Su fila es la rotación del inventario (vueltas al año; arriba gira más) y su columna, la venta o el margen del periodo (a la izquierda, más). El cuadro se rellena de izquierda a derecha según su merma: la pérdida neta sobre sus entradas del periodo (completo a partir del 20 %). Al pie y a la derecha, los totales de cada columna y fila.'})}</div>
       <aside class="pm-ctl" id="pm-ctl" aria-label="Panel de control"></aside></div>`;
   PEND.push(() => { if (!$('pm-m')) return; pmPanel(); pmMatriz();
+    // buscador: mientras se escribe, los productos que coinciden pasan al frente de su casilla y el resto se atenúa; Enter elige el primero
+    const qi = $('pm-q'); let qT = 0; qi.value = st.q || '';
+    qi.oninput = () => { clearTimeout(qT); qT = setTimeout(() => { st.q = qi.value; pmMatriz(true); }, 170); };
+    qi.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(qT); st.q = qi.value; pmMatriz(true); const t = $('pm-m').querySelector('.pm-t:not(.dim)'); if (t && st.q.trim()) pmMarca(+t.dataset.p); } if (e.key === 'Escape') { qi.value = ''; st.q = ''; pmMatriz(true); } };
     if (!IV) cargaIV().then(() => { if (S.sec === 'prod' && $('pm-m')) { delete AGG.pm; pmPanel(); pmMatriz(); } }).catch(() => { const m = $('pm-m'); if (m) m.innerHTML = '<div class="empty-st">No se pudo cargar el inventario de cada producto.</div>'; }); });
 }
 
@@ -6031,7 +6052,10 @@ function pmMatriz(suave) {
   const F = A.filter(r => (!st.tp.length || st.tp.includes(r.tp)) && (!st.cat.length || st.cat.includes(r.c)));
   const met = r => st.x === 'v' ? r.v : r.mg, cel = PM_FIL.map(() => C.map(() => []));
   F.forEach(r => { const i = pmFilDe(r), j = pmColDe(r, st.x); if (i >= 0 && j >= 0) cel[i][j].push(r); });
-  cel.forEach(f => f.forEach(c => c.sort((a, b) => b.v - a.v || b.inv - a.inv)));
+  const q = norm((st.q || '').trim()), hay = r => !q || norm(r.n).includes(q);
+  cel.forEach(f => f.forEach(c => c.sort((a, b) => (hay(b) - hay(a)) || b.v - a.v || b.inv - a.inv)));
+  const nq = q ? F.filter(hay).length : 0, qn = $('pm-qn'); if (qn) qn.textContent = q ? (nq ? `${nf(nq)} ${nq === 1 ? 'coincide' : 'coinciden'}` : 'ninguno coincide con los filtros') : '';
+  pmLeyenda();
   const sum = xs => xs.reduce((s, r) => s + met(r), 0), tot = sum(F), totN = F.length;
   const fT = (t, n, k) => { const v = st.u === '%' ? (tot ? t / tot * 100 : 0) : t, f = st.u === '%' ? 'pct' : 'usd';
     return `<b class="num" data-ck="${st.u}${k}" data-f="${f}" data-v="${v}">${pmFmt(f, v)}</b><small data-ck="n${k}" data-f="cnt" data-v="${n}">${pmFmt('cnt', n)}</small>`; };
@@ -6042,8 +6066,8 @@ function pmMatriz(suave) {
   const ck = (k, f, v) => `<span data-ck="${k}" data-f="${f}" data-v="${v}">${pmFmt(f, v)}</span>`;
   $('pm-lec').innerHTML = totN ? `<b>${ck('l1', 'pct0', tot ? rap / tot * 100 : 0)} ${nomT === 'venta' ? 'de la venta' : 'del margen'}</b> está en productos que giran 12 veces al año o más; ${ck('l2', 'int', len.length)} productos giran menos de 2 veces y concentran ${ck('l3', 'pct0', mermaT ? mermaL / mermaT * 100 : 0)} de la merma (${ck('l4', 'usd', mermaL)} de ${ck('l5', 'usd', mermaT)}).` : 'Ningún producto cumple los filtros.';
   const mxC = Math.max(1, ...cel.flat().map(c => c.length)); pmSlider(mxC);
-  const celda = (i, j) => { const xs = cel[i][j], k = i + '-' + j, abierta = st.abre === k, lim = abierta || st.max === 0 || st.max >= mxC ? xs.length : Math.min(xs.length, st.max);
-    return `<div class="pm-c${abierta ? ' abierta' : ''}" data-k="${k}">${xs.slice(0, lim).map(r => pmTile(r, r.id === st.p)).join('')}${xs.length > lim ? `<button type="button" class="pm-mas" data-k="${k}">+${nf(xs.length - lim)} más</button>` : abierta && xs.length > st.max ? `<button type="button" class="pm-mas" data-k="">Ver menos</button>` : ''}${xs.length ? '' : '<span class="pm-0">—</span>'}</div>`; };
+  const celda = (i, j) => { const xs = cel[i][j], k = i + '-' + j, abierta = st.abre === k, lim = abierta || st.max === 0 || st.max >= mxC ? xs.length : Math.max(Math.min(xs.length, st.max), q ? xs.filter(hay).length : 0);
+    return `<div class="pm-c${abierta ? ' abierta' : ''}" data-k="${k}">${xs.slice(0, lim).map(r => pmTile(r, r.id === st.p, st.col, q && !hay(r))).join('')}${xs.length > lim ? `<button type="button" class="pm-mas" data-k="${k}">+${nf(xs.length - lim)} más</button>` : abierta && xs.length > st.max ? `<button type="button" class="pm-mas" data-k="">Ver menos</button>` : ''}${xs.length ? '' : '<span class="pm-0">—</span>'}</div>`; };
   el.innerHTML = `<div class="pm-g" style="--nc:${C.length}">
       <div class="pm-ax pm-axy"><span>Rotación del inventario</span><small>vueltas al año · ↑ gira más</small></div>
       <div class="pm-ax pm-axx" style="grid-column:2 / span ${C.length}"><span>${nomX}</span><small>← más ${nomT}</small></div>
@@ -6059,6 +6083,10 @@ function pmMatriz(suave) {
     if (t) { st.p = st.p === +t.dataset.p ? null : +t.dataset.p; el.querySelectorAll('.pm-t.on').forEach(x => x.classList.remove('on')); if (st.p != null) t.classList.add('on'); pmDet(); }
     else if (m) { st.abre = m.dataset.k || null; pmMatriz(true); } };
 }
+// escala de calor de la matriz: la misma barra de los mapas de productos
+function pmLeyenda() { const el = $('pm-leg'); if (!el) return; const st = pmSt(), meta = qv('I1', 'me') ?? 17;
+  el.innerHTML = st.col === 'mg' ? `<span class="pm-lgt">Color: margen</span>${tmEsc(pct(meta - 15, 0), `meta ${pct(meta, 0)}`, pct(meta + 15, 0))}`
+    : st.col === 'me' ? `<span class="pm-lgt">Color: merma</span>${tmEsc('10 % o más', '5 %', 'sin merma')}` : ''; }
 // formatos de las cifras animadas
 const pmFmt = (f, v) => f === 'pct' ? pct(v) : f === 'pct0' ? pct(v, 0) : f === 'int' ? nf(Math.round(v)) : f === 'cnt' ? `${nf(Math.round(v))} ${Math.round(v) === 1 ? 'producto' : 'productos'}` : usd(v);
 // las cifras pasan de su valor anterior al nuevo contando (0,7 s, desacelerando al final)
@@ -6112,7 +6140,7 @@ function pmPanel() {
   el.innerHTML = `<details class="pm-pc"${abierto ? ' open' : ''}><summary class="pm-ct">Panel de control</summary><div class="pm-pcb">
     <div class="pm-b"><span class="pm-lb">Totales en</span>${seg('u', [['$', '$ dólares'], ['%', '% del total']])}</div>
     <div class="pm-b"><span class="pm-lb">Eje horizontal</span>${seg('x', [['v', 'Venta'], ['m', 'Margen']])}</div>
-    <div class="pm-b"><label class="dt-q pm-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pm-q" placeholder="Buscar un producto" value="${esc(st.q || '')}" autocomplete="off"></label><div class="pm-res" id="pm-res" hidden></div></div>
+    <div class="pm-b"><span class="pm-lb">Color de los cuadros</span>${seg('col', [['mg', 'Margen'], ['me', 'Merma'], ['no', 'Ninguno']])}</div>
     <details class="pm-d"${st.tp.length ? ' open' : ''}><summary>Tipo de proveedor <small>${st.tp.length ? st.tp.length + ' elegidos' : 'todos'}</small></summary>
       <div class="pm-ls">${PM_TIPOS.map(t => [t, cuenta(r => r.tp === t)]).filter(x => x[1]).map(([t, n]) => `<label><input type="checkbox" data-tp="${esc(t)}"${st.tp.includes(t) ? ' checked' : ''}><span>${t}</span><small>${nf(n)}</small></label>`).join('')}</div>
       <p class="pm-nt">Según el proveedor que más meses le entregó.</p></details>
@@ -6129,19 +6157,11 @@ function pmPanel() {
   sl.oninput = () => { pmSlTxt(); clearTimeout(slT); const t = 110 - (performance.now() - slU); if (t <= 0) slAplica(); else slT = setTimeout(slAplica, t); };
   sl.onchange = () => { clearTimeout(slT); slAplica(); };
   el.querySelectorAll('.pm-seg').forEach(nav => nav.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; const k = nav.dataset.s, v = b.dataset.v;
-    if (String(st[k]) === v) return; st[k] = k === 'max' ? +v : v; const bs = [...nav.querySelectorAll('button')]; nav.style.setProperty('--i', bs.indexOf(b)); bs.forEach(x => x.setAttribute('aria-pressed', x === b)); if (k === 'x') st.abre = null; pmMatriz(true); });
+    if (String(st[k]) === v) return; st[k] = k === 'max' ? +v : v; if (k === 'col') pmLeyenda(); const bs = [...nav.querySelectorAll('button')]; nav.style.setProperty('--i', bs.indexOf(b)); bs.forEach(x => x.setAttribute('aria-pressed', x === b)); if (k === 'x') st.abre = null; pmMatriz(true); });
   el.querySelectorAll('[data-tp]').forEach(c => c.onchange = () => { st.tp = [...el.querySelectorAll('[data-tp]:checked')].map(x => x.dataset.tp); st.abre = null; pmPanelCuenta(); pmMatriz(true); });
   el.querySelectorAll('[data-cat]').forEach(c => c.onchange = () => { st.cat = [...el.querySelectorAll('[data-cat]:checked')].map(x => +x.dataset.cat); st.abre = null; pmPanelCuenta(); pmMatriz(true); });
   el.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const k = b.dataset.cq; st.cat = k === 'todas' ? [] : cats.map(x => x[0]).filter(c => !!DET.perec[c] === (k === 'per'));
     el.querySelectorAll('[data-cat]').forEach(x => { x.checked = st.cat.includes(+x.dataset.cat); }); ordenCats(); st.abre = null; pmPanelCuenta(); pmMatriz(true); });
-  const qi = $('pm-q'), res = $('pm-res');
-  qi.oninput = () => { st.q = qi.value; const t = norm(qi.value.trim()); if (t.length < 2) { res.hidden = true; return; }
-    const hits = pmFilas().filter(r => norm(r.n).includes(t)).sort((a, b) => b.v - a.v).slice(0, 7);
-    res.innerHTML = hits.length ? hits.map(r => `<button type="button" data-p="${r.id}"><b>${esc(r.n)}</b><small>${esc(r.cat)} · ${usd(r.v)}</small></button>`).join('') : '<p class="pm-nt">Ningún producto con existencia coincide.</p>'; res.hidden = false; };
-  res.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; res.hidden = true; const id = +b.dataset.p, r = pmFilas().find(x => x.id === id);
-    if (r && ((st.tp.length && !st.tp.includes(r.tp)) || (st.cat.length && !st.cat.includes(r.c)))) { st.tp = []; st.cat = []; pmPanel(); pmMatriz(); }
-    pmMarca(id); };
-  qi.onkeydown = e => { if (e.key === 'Enter') { const b = res.querySelector('[data-p]'); if (b) b.click(); } if (e.key === 'Escape') res.hidden = true; };
   pmDet();
 }
 // abre o cierra un <details> deslizando su contenido (sin saltos)
