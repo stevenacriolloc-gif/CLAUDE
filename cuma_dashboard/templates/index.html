@@ -1198,7 +1198,7 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 @container (max-width:520px){.kx{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .kx-i{appearance:none;position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;text-align:left;font:inherit;color:inherit;padding:14px 16px 13px;border:1px solid var(--line);border-radius:4px;background:var(--card-bg);box-shadow:inset 0 3px 0 transparent;transition:transform .45s var(--spring),border-color .25s,background-color .25s}
 button.kx-i{cursor:pointer}
-button.kx-i:hover{border-color:color-mix(in srgb,var(--ink) 32%,var(--line))}
+button.kx-i:hover,button.kx-i.ola{border-color:color-mix(in srgb,var(--ink) 32%,var(--line))}
 button.kx-i:active{transform:scale(.985)}
 button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .kx-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:22px}
@@ -1297,17 +1297,17 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
   .kx-g .kx-gr{height:158px;margin:4px 0 2px}
   .kx-g .kx-tx{min-height:70px;justify-content:flex-end}
   button.kx-g{transition:transform .5s var(--spring),box-shadow .5s var(--ease),border-color .3s var(--ease)}
-  button.kx-g:hover{transform:translateY(-3px);box-shadow:0 18px 34px -24px var(--glass-shadow,rgba(0,0,0,.35))}
+  button.kx-g:hover,button.kx-g.ola{transform:translateY(-3px);box-shadow:0 18px 34px -24px var(--glass-shadow,rgba(0,0,0,.35))}
 }
 .mg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
 .mg-a{transform-box:view-box;transform-origin:110px 65px;transition:transform .7s var(--spring)}
 .mg-c{transition:opacity .3s var(--ease),transform .5s var(--spring)}
 .mg-d{opacity:0;transform:translateY(6px);transition:opacity .3s var(--ease),transform .6s var(--spring);pointer-events:none}
 @media (hover:hover){@container (min-width:1100px){
-  .kx-g:hover .mg-a,.kx-g:focus-visible .mg-a{transform:var(--mv,none)}
-  .kx-g:hover .mg-c,.kx-g:focus-visible .mg-c{opacity:0;transform:translateY(-5px)}
-  .kx-g:hover .mg-gp,.kx-g:focus-visible .mg-gp{opacity:1;transition-delay:.15s}
-  .kx-g:hover .mg-d,.kx-g:focus-visible .mg-d{opacity:1;transform:none;transition:opacity .4s var(--ease) .12s,transform .7s var(--spring) .12s}
+  .kx-g:hover .mg-a,.kx-g:focus-visible .mg-a,.kx-g.ola .mg-a{transform:var(--mv,none)}
+  .kx-g:hover .mg-c,.kx-g:focus-visible .mg-c,.kx-g.ola .mg-c{opacity:0;transform:translateY(-5px)}
+  .kx-g:hover .mg-gp,.kx-g:focus-visible .mg-gp,.kx-g.ola .mg-gp{opacity:1;transition-delay:.15s}
+  .kx-g:hover .mg-d,.kx-g:focus-visible .mg-d,.kx-g.ola .mg-d{opacity:1;transform:none;transition:opacity .4s var(--ease) .12s,transform .7s var(--spring) .12s}
 }}
 .mg-off{fill:color-mix(in srgb,var(--ink) 13%,transparent)}
 .mg-on{fill:var(--c2)}
@@ -5052,6 +5052,29 @@ const RS_ICO = {
 function rsSecs() {   // solo el nombre de cada sección, sin cifras
   return `<nav class="rs-secs" aria-label="Secciones del tablero">${SECS.map(([k, n]) => `<button type="button" class="rs-sec" data-go="${k}"><svg class="rs-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${RS_ICO[k] || ''}</g></svg><span class="rs-t"><b>${n}</b></span>${CHEV}</button>`).join('')}</nav>`;
 }
+// movimiento automático del resumen: las tarjetas de indicadores se activan solas como al pasar el cursor (suben, la gráfica se mueve
+// y aparecen sus detalles), la fila de arriba de izquierda a derecha y la de abajo de vuelta, de derecha a izquierda; tras una pausa se repite.
+// Se detiene mientras el cursor está sobre las tarjetas, con una ficha abierta o la pestaña oculta, y no corre si se pidió reducir el movimiento
+let RSO = null;
+function rsOla(el) {
+  if (RSO) RSO(); RSO = null;
+  const kx = el.querySelector('.kx'); if (!kx || reduce() || !matchMedia('(hover: hover)').matches) return;
+  const PASO = 800, DUR = 1700, PAUSA = 3200; let tm = [], quieto = false;
+  const limpia = () => { tm.forEach(clearTimeout); tm = []; kx.querySelectorAll('.ola').forEach(c => c.classList.remove('ola')); };
+  const vuelta = () => { limpia(); if (!kx.isConnected) { para(); return; }
+    if (quieto || kx.matches(':hover')) { quieto = true; return; } if (document.hidden || (DRW && DRW.open)) { tm.push(setTimeout(vuelta, 2000)); return; }
+    // filas según la posición real de las tarjetas: una de ida y la siguiente de vuelta
+    const filas = new Map(); kx.querySelectorAll('button.kx-g').forEach(c => { const r = c.getBoundingClientRect(), y = Math.round(r.top / 20); if (!filas.has(y)) filas.set(y, []); filas.get(y).push([r.left, c]); });
+    let t = 0;
+    [...filas.keys()].sort((a, b) => a - b).forEach((y, i) => { const fila = filas.get(y).sort((a, b) => i % 2 ? b[0] - a[0] : a[0] - b[0]).map(x => x[1]);
+      fila.forEach((c, j) => { tm.push(setTimeout(() => c.classList.add('ola'), t + j * PASO), setTimeout(() => c.classList.remove('ola'), t + j * PASO + DUR)); });
+      t += (fila.length - 1) * PASO + DUR - 500; });
+    tm.push(setTimeout(vuelta, t + 500 + PAUSA)); };
+  const entra = () => { quieto = true; limpia(); }, sale = () => { quieto = false; limpia(); tm.push(setTimeout(vuelta, 2200)); };
+  const para = () => { limpia(); kx.removeEventListener('pointerenter', entra); kx.removeEventListener('pointerleave', sale); if (RSO === para) RSO = null; };
+  kx.addEventListener('pointerenter', entra); kx.addEventListener('pointerleave', sale);
+  tm.push(setTimeout(vuelta, 1400)); RSO = para;
+}
 function secResumen(el) {
   const r = calc(SI()), perd = -selMerma().neto, inv = D.inventario;
   // cada tarjeta lleva su mini gráfica de puntos: los meses elegidos en color, el último más intenso
@@ -5069,6 +5092,7 @@ function secResumen(el) {
     {ar: 'fr', l: 'Top de productos por franja horaria', v: `<span id="kx-frv">${fr ? T ? esc(T[pk].p || '—') : '…' : '—'}</span>`, s: fr ? `el más vendido de ${FRJ[pk][2]}, la franja con más venta (${pct(fr[pk].pv)})` : 'sin ventas por hora en los meses elegidos', g: fr ? MG.franjas(fr, T, pk) : ''},
     {ar: 'pv', l: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas', s: `cinco principales de ${nf(P.n)} proveedores`, g: tp.length ? MG.proveedores(tp) : ''}]);
   el.querySelectorAll('.rs-sec').forEach(b => b.onclick = () => goSec(b.dataset.go));
+  rsOla(el);
   // el producto más vendido de cada franja necesita el detalle por hora: se completa cuando llega
   if (fr && !T) cargaVH().then(() => { const d = $('mg-frd'), v = $('kx-frv'); if (!d || S.sec !== 'res') return; const t = topFranjas(); d.innerHTML = mgFranjasD(t); if (v) v.textContent = t[pk].p || '—'; }).catch(() => { const d = $('mg-frd'); if (d) d.innerHTML = mgTx(166, 66, 'Sin detalle por hora', 'mg-u'); });
 }
