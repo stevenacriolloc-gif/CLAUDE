@@ -1548,6 +1548,58 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .tm-serie{display:flex;align-items:center;gap:10px;margin-top:6px}.tm-serie svg{width:120px;height:26px;flex:none}.tm-serie small{font-size:11px;color:var(--muted);line-height:1.35}
 .tmw .tmap-leg,.tmw .tmap-cat{margin-top:8px}
 .tm-vacio{margin:auto;text-align:center}
+/* Monte Carlo: grupos de controles con barra gruesa, tirador fino y recuadro para escribir el valor */
+.mc-grs{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px 26px;margin-bottom:10px}
+.mcgp{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mcgp header{display:flex;flex-direction:column;gap:1px;padding-bottom:6px}
+.mcgp header b{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mcgp header span{font-size:12.5px;color:var(--ink)}
+.mcr{display:grid;grid-template-columns:132px minmax(0,1fr) 104px;align-items:start;gap:0 14px;padding:6px 0}
+.mcr__l{padding-top:7px;font-size:12px;font-weight:600;color:var(--ink);line-height:1.25}
+.mcr__s{min-width:0}
+.mcr input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:transparent;cursor:pointer;--p:50%}
+.mcr input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:5px;background:linear-gradient(90deg,var(--accent) 0 var(--p),color-mix(in srgb,var(--ink) 12%,transparent) var(--p) 100%)}
+.mcr input[type=range]::-moz-range-track{height:9px;border-radius:5px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.mcr input[type=range]::-moz-range-progress{height:9px;border-radius:5px;background:var(--accent)}
+.mcr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:22px;margin-top:-6.5px;border-radius:2px;background:var(--ink-strong);box-shadow:0 0 0 2px var(--card-bg);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.mcr input[type=range]::-moz-range-thumb{width:4px;height:22px;border:0;border-radius:2px;background:var(--ink-strong);box-shadow:0 0 0 2px var(--card-bg)}
+.mcr input[type=range]:active::-webkit-slider-thumb{transform:scaleY(1.15)}
+.mcr input[type=range]:focus-visible{outline:none}.mcr input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--card-bg),0 0 0 4px color-mix(in srgb,var(--accent) 45%,transparent)}
+.mcr__n{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-top:-3px;font-size:10.5px;line-height:1.35;color:var(--muted)}
+.mcr__d{font-variant-numeric:tabular-nums}
+.mcr.mod .mcr__d{color:var(--ink);font-weight:600}
+.mcr__r{appearance:none;padding:0;border:0;background:none;font:600 10.5px var(--font);color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.mcr__r:hover{color:var(--ink-strong);text-decoration:underline}
+.mcr__i{display:flex;align-items:center;gap:3px;height:32px;margin-top:-1px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--card-bg);font:600 13px var(--font);color:var(--muted);cursor:text;transition:border-color .25s,background-color .25s}
+.mcr__i input{flex:1;min-width:0;width:100%;padding:0;border:0;background:transparent;font:inherit;color:var(--ink-strong);text-align:right;font-variant-numeric:tabular-nums;outline:none}
+.mcr__i span:empty{display:none}
+.mcr__i:focus-within{border-color:var(--ink-strong)}
+.mcr.mod .mcr__i{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--card-bg))}
+@media (max-width:560px){.mc-grs{grid-template-columns:minmax(0,1fr)}.mcr{grid-template-columns:minmax(0,1fr) 96px}.mcr__l{grid-column:1/-1;padding-top:0}}
+/* barra de carga de la simulación */
+.mc-load{display:flex;align-items:center;gap:12px;height:0;margin:0;overflow:hidden;opacity:0;transition:height .3s cubic-bezier(.2,.8,.2,1),opacity .3s,margin .3s}
+.mc-load.on{height:22px;margin:0 0 10px;opacity:1}
+.mc-lt{flex:0 0 240px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.mc-lt i{display:block;width:0;height:100%;border-radius:3px;background:var(--accent)}
+.mc-load span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+
+/* tablas: cada celda es un contenedor redondeado con separación (sin rayas); encabezado sólido y primera columna con tono */
+.dt-tbl,.dt-tbl.dyn{border-collapse:separate;border-spacing:4px}
+.dt-tbl th,.dt-tbl td,.dt-tbl.dyn th,.dt-tbl.dyn td{border:0}
+.dt-tbl thead th,.fz-col>.fg:not(.xl) .dt-tbl.dyn thead th{background:var(--band,var(--ink-strong));color:var(--on-band,#fff);border:0;border-radius:7px;font-weight:600}
+.dt-tbl.dyn th button{padding:8px 10px;color:inherit}
+.dt-tbl.dyn th button:hover,.dt-tbl.dyn th[aria-sort="ascending"],.dt-tbl.dyn th[aria-sort="descending"]{color:var(--on-band,#fff)}
+.dt-tbl.dyn th[aria-sort] button{text-decoration:underline;text-underline-offset:3px}
+.dt-tbl tbody td{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:7px}
+.dt-tbl tbody td:first-child{background:color-mix(in srgb,var(--accent) 13%,var(--card-bg))}
+.dt-tbl.dyn tbody tr:nth-child(even) td:not(.ht){background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.dt-tbl.dyn tbody tr:nth-child(even) td:first-child{background:color-mix(in srgb,var(--accent) 13%,var(--card-bg))}
+.dt-tbl tbody tr:hover td{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.dt-tbl tbody tr:hover td:first-child{background:color-mix(in srgb,var(--accent) 20%,var(--card-bg))}
+.dt-tbl tr.sel td,.dt-tbl tr.sel td:first-child{background:var(--accent-soft)}
+.dt-tbl tfoot td,.dt-tbl.dyn tfoot td,.fz-col>.fg:not(.xl) .dt-tbl.dyn tfoot td{background:color-mix(in srgb,var(--ink) 12%,var(--card-bg));border-radius:7px;box-shadow:none}
+.dt-tbl.dyn .cb{bottom:4px;left:auto}
+
 /* análisis de productos: matriz de cuadros de vidrio y panel de control a la derecha */
 .pm{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
 .pm-main{min-width:0}.pm-main>.fg{padding-bottom:12px}
@@ -3533,24 +3585,36 @@ function mcRes() {
 function mcSliders(B) {
   const eo0 = B.ener + B.otros, cam = (v, b) => Math.abs(v - b) < .5 ? '' : ' · ' + sgn(v - b, 0);
   return [
-    {k: 'cli', l: 'Clientes al mes', min: 30, max: 300, st: 1, b: 100, x: 100, f: v => nf(B.N0 * v / 100) + cam(v, 100), s: `actual ${nf(B.N0)}${B.needT ? ' · equilibrio ' + nf(B.needT) : ''}`},
-    {k: 'tk', l: 'Ticket promedio', min: 70, max: 200, st: 1, b: 100, x: 100, f: v => usd(B.T0 * v / 100, 2) + cam(v, 100), s: `actual ${usd(B.T0, 2)}`},
-    {k: 'tend', l: 'Tendencia de los clientes', min: -3, max: 3, st: .1, b: 0, x: 0, f: v => sgn(v, 1), s: `al mes · ventas observadas ${sgn(B.tend)}`},
-    {k: 'sd', l: 'Variación mensual de los clientes', min: 0, max: 20, st: .5, b: Math.round(B.sdN * 200) / 2, x: B.sdN * 100, f: v => pct(v), s: `observada ${pct(B.sdN * 100)}`},
-    {k: 'mp', l: 'Margen por producto', min: 10, max: 35, st: .1, b: Math.round(B.mp * 10) / 10, x: B.mp, f: v => pct(v), s: `actual ${pct(B.mp)} · contable ${pct(B.mb)}`},
-    {k: 'perd', l: 'Pérdida de inventario', min: 0, max: 15, st: .1, b: Math.round(B.perd * 10) / 10, x: B.perd, f: v => pct(v), s: `y ajustes, sobre las ventas · actual ${pct(B.perd)}`},
-    {k: 'pers', l: 'Personal al mes', min: 0, max: 5000, st: 10, b: Math.round(B.pers / 10) * 10, x: B.pers, f: v => usd(v), s: `actual ${usd(B.pers)}`},
-    {k: 'eo', l: 'Energía y otros gastos al mes', min: 0, max: 3000, st: 10, b: Math.round(eo0 / 10) * 10, x: eo0, f: v => usd(v), s: `actual ${usd(eo0)}`}
-  ];
+    {k: 'cli', l: 'Clientes al mes', min: 30, max: 300, st: 1, b: 100, x: 100, f: v => nf(B.N0 * v / 100) + cam(v, 100), s: `actual ${nf(B.N0)}${B.needT ? ' · equilibrio ' + nf(B.needT) : ''}`, u: v => B.N0 * v / 100, iu: u => u / B.N0 * 100, d: 0, rel: true},
+    {k: 'tk', l: 'Ticket promedio', min: 70, max: 200, st: 1, b: 100, x: 100, f: v => usd(B.T0 * v / 100, 2) + cam(v, 100), s: `actual ${usd(B.T0, 2)}`, u: v => B.T0 * v / 100, iu: u => u / B.T0 * 100, d: 2, rel: true, pre: '$ '},
+    {k: 'tend', l: 'Tendencia de los clientes', min: -3, max: 3, st: .1, b: 0, x: 0, f: v => sgn(v, 1), s: `al mes · ventas observadas ${sgn(B.tend)}`, d: 1, suf: ' %'},
+    {k: 'sd', l: 'Variación mensual de los clientes', min: 0, max: 20, st: .5, b: Math.round(B.sdN * 200) / 2, x: B.sdN * 100, f: v => pct(v), s: `observada ${pct(B.sdN * 100)}`, d: 1, suf: ' %'},
+    {k: 'mp', l: 'Margen por producto', min: 10, max: 35, st: .1, b: Math.round(B.mp * 10) / 10, x: B.mp, f: v => pct(v), s: `actual ${pct(B.mp)} · contable ${pct(B.mb)}`, d: 1, suf: ' %'},
+    {k: 'perd', l: 'Pérdida de inventario', min: 0, max: 15, st: .1, b: Math.round(B.perd * 10) / 10, x: B.perd, f: v => pct(v), s: `y ajustes, sobre las ventas · actual ${pct(B.perd)}`, d: 1, suf: ' %'},
+    {k: 'pers', l: 'Personal al mes', min: 0, max: 5000, st: 10, b: Math.round(B.pers / 10) * 10, x: B.pers, f: v => usd(v), s: `actual ${usd(B.pers)}`, d: 0, rel: true, pre: '$ '},
+    {k: 'eo', l: 'Energía y otros gastos al mes', min: 0, max: 3000, st: 10, b: Math.round(eo0 / 10) * 10, x: eo0, f: v => usd(v), s: `actual ${usd(eo0)}`, d: 0, rel: true, pre: '$ '}
+  ].map(o => ({u: v => v, iu: x => x, ...o}));
 }
 const mcMeses = H => { const [y, m] = D.meses[D.meses.length - 1].split('-').map(Number); return [...Array(H).keys()].map(t => { const mm = (m + t) % 12 + 1, yy = y + Math.floor((m + t) / 12); return `${yy}-${String(mm).padStart(2, '0')}`; }); };
+// controles al estilo de una consola: etiqueta, barra gruesa con tirador fino, recuadro para escribir el valor y, debajo, la diferencia frente a lo actual
+const MC_GR = [['Demanda', 'clientes y gasto por compra', ['cli', 'tk', 'tend', 'sd']], ['Margen', 'por producto y pérdidas de inventario', ['mp', 'perd']], ['Gastos fijos', 'al mes', ['pers', 'eo']]];
+const mcNum = (o, x) => nf(x, o.d);
+function mcDif(o, v) { const a = o.u(o.x), b = o.u(v); if (Math.abs(v - o.b) <= o.st / 2) return o.s;
+  return o.rel ? `${sgn(a ? (b / a - 1) * 100 : 0, 1)} vs actual` : `${(b - a >= 0 ? '+' : '−') + nf(Math.abs(b - a), 1)} p. p. vs actual`; }
+// interpreta lo que se escribe: «1.382», «8,55», «8.55», «$ 1.200», «12 %»
+function mcLee(t, d) { let x = String(t).replace(/[^\d,.\-−]/g, '').replace('−', '-'); if (!x || x === '-') return null;
+  if (x.includes(',')) x = x.replace(/\./g, '').replace(',', '.'); else if (/^-?\d{1,3}(\.\d{3})+$/.test(x) && d === 0) x = x.replace(/\./g, '');
+  const v = parseFloat(x); return isFinite(v) ? v : null; }
 function mcCtlHTML(B) {
-  const sl = mcSliders(B).map(o => { const md = MC.aj[o.k] != null, v = md ? MC.aj[o.k] : o.b;
-    return `<label class="mcs${md ? ' mod' : ''}" data-k="${o.k}"><span class="mcs__l">${o.l}</span><b class="mcs__v">${o.f(md ? v : o.x)}</b>
-      <input type="range" min="${o.min}" max="${o.max}" step="${o.st}" value="${v}" style="--p:${(v - o.min) / (o.max - o.min) * 100}%" aria-label="${o.l}"><small>${o.s}</small></label>`; }).join('');
+  const SL = mcSliders(B), fila = o => { const md = MC.aj[o.k] != null, v = md ? MC.aj[o.k] : o.b, p = (v - o.min) / (o.max - o.min) * 100;
+    return `<div class="mcr${md ? ' mod' : ''}" data-k="${o.k}"><span class="mcr__l">${o.l}</span>
+      <div class="mcr__s"><input type="range" min="${o.min}" max="${o.max}" step="${o.st}" value="${v}" style="--p:${p}%" aria-label="${o.l}">
+        <div class="mcr__n"><span class="mcr__d">${mcDif(o, v)}</span><button type="button" class="mcr__r"${md ? '' : ' hidden'}>↺ actual: ${o.pre || ''}${mcNum(o, o.u(o.x))}${o.suf || ''}</button></div></div>
+      <label class="mcr__i"><span>${o.pre || ''}</span><input type="text" inputmode="decimal" value="${mcNum(o, o.u(md ? v : o.x))}" aria-label="Escribir ${o.l}"><span>${(o.suf || '').trim()}</span></label></div>`; };
+  const sl = MC_GR.map(([t, sub, ks]) => `<section class="mcgp"><header><b>${t}</b><span>${sub}</span></header>${ks.map(k => fila(SL.find(o => o.k === k))).join('')}</section>`).join('');
   const seg = (k, l, items) => `<nav class="gb mcg" data-k="${k}" aria-label="${l}">${items.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${MC[k] === v}">${t}</button>`).join('')}</nav>`;
   const m0 = mcMeses(1)[0];
-  return `<div class="mc-aj">${sl}
+  return `<div class="mc-grs">${sl}</div><div class="mc-aj">
     <div class="mcs"><span class="mcs__l">Escenarios</span>${seg('n', 'Escenarios', [[1000, '1.000'], [5000, '5.000'], [10000, '10.000']])}<small data-mc="err">error de una probabilidad ±${nf(50 / Math.sqrt(MC.n), 1)} puntos</small></div>
     <div class="mcs"><span class="mcs__l">Horizonte</span>${seg('h', 'Horizonte', [[6, '6 meses'], [12, '12 meses'], [24, '24 meses']])}<small>desde ${lblL(m0)} de ${m0.slice(0, 4)}</small></div>
     <div class="mcs"><span class="mcs__l">Semilla</span><button type="button" class="mcb" data-a="seed">Otra semilla</button><small>semilla <span data-mc="seed">${MC.seed}</span> · repite los mismos escenarios</small></div>
@@ -3559,18 +3623,36 @@ function mcCtlHTML(B) {
 }
 let mcT = 0;
 const kmil = v => (v < 0 ? '−' : '') + nf(Math.abs(v) / 1000, Math.abs(v) < 100000 ? 1 : 0);
-const mcLater = (root, ms = 90) => { clearTimeout(mcT); mcT = setTimeout(() => mcPaint(root), ms); };
+// cada cálculo muestra una barra de progreso; con un cambio grande (escenarios, horizonte, semilla, restablecer) la espera se nota a propósito
+function mcCarga(root, on) { const b = root.querySelector('[data-mc="load"]'); if (!b) return; const i = b.querySelector('i');
+  if (on) { b.querySelector('span').textContent = `Simulando ${nf(MC.n)} escenarios a ${MC.h} meses…`; b.classList.add('on'); if (!reduce()) { i.getAnimations().forEach(a => a.cancel()); i.animate([{width: '3%'}, {width: '86%'}], {duration: 1100, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards'}); } }
+  else { if (reduce()) { b.classList.remove('on'); return; } i.getAnimations().forEach(a => a.cancel()); i.animate([{width: getComputedStyle(i).width}, {width: '100%'}], {duration: 240, easing: 'ease', fill: 'forwards'}).onfinish = () => b.classList.remove('on'); } }
+const mcLater = (root, ms = 90) => { clearTimeout(mcT); const larga = ms === 0; if (larga) mcCarga(root, true); mcT = setTimeout(() => { mcPaint(root); if (larga) mcCarga(root, false); }, larga ? 520 : ms); };
+// una cifra en texto («−$ 13.498», «84,0 %») cuenta desde su valor anterior hasta el nuevo
+const mcParte = t => { const m = String(t).match(/(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?/); if (!m) return null; const pre = t.slice(0, m.index), neg = pre.includes('−');
+  return {pre: pre.replace('−', ''), suf: t.slice(m.index + m[0].length), d: m[2] ? m[2].length : 0, v: (neg ? -1 : 1) * parseFloat(m[1].replace(/\./g, '') + '.' + (m[2] || '0'))}; };
+function mcCuenta(el, desde) { const n = el.firstChild; if (!n || n.nodeType !== 3) return null; const f = mcParte(n.nodeValue); if (!f) return null;
+  if (desde == null || reduce() || desde === f.v) return f.v; const t0 = performance.now(), dur = 900;
+  const paso = now => { if (!n.isConnected) return; const q = Math.min(1, (now - t0) / dur), z = 1 - Math.pow(1 - q, 3), v = desde + (f.v - desde) * z;
+    n.nodeValue = `${v < 0 && Math.abs(v) >= Math.pow(10, -f.d) / 2 ? '−' : ''}${f.pre}${nf(Math.abs(v), f.d)}${f.suf}`; if (q < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso); return f.v; }
 const mcPorDefecto = () => !Object.keys(MC.aj).length && MC.n === 10000 && MC.h === 12 && MC.seed === 2026;
 function mcBind(root) {
   const box = root.querySelector('[data-mc="aj"]'), B = mcBase(), SL = mcSliders(B);
-  box.querySelectorAll('.mcs[data-k]').forEach(lb => {
-    const o = SL.find(x => x.k === lb.dataset.k), inp = lb.querySelector('input'), out = lb.querySelector('.mcs__v');
-    inp.oninput = () => {
-      const v = +inp.value, md = Math.abs(v - o.b) > o.st / 2;
+  box.querySelectorAll('.mcr[data-k]').forEach(lb => {
+    const o = SL.find(x => x.k === lb.dataset.k), inp = lb.querySelector('input[type=range]'), txt = lb.querySelector('.mcr__i input'), dif = lb.querySelector('.mcr__d'), rb = lb.querySelector('.mcr__r');
+    const pone = (v, desde) => { v = Math.min(o.max, Math.max(o.min, Math.round(v / o.st) * o.st)); const md = Math.abs(v - o.b) > o.st / 2;
+      if (desde !== 'barra') inp.value = v;
       inp.style.setProperty('--p', (v - o.min) / (o.max - o.min) * 100 + '%');
       if (md) MC.aj[o.k] = v; else delete MC.aj[o.k];
-      lb.classList.toggle('mod', md); out.textContent = o.f(md ? v : o.x); mcLater(root);
-    };
+      lb.classList.toggle('mod', md); rb.hidden = !md; dif.textContent = mcDif(o, v);
+      if (desde !== 'texto' || document.activeElement !== txt) txt.value = mcNum(o, o.u(md ? v : o.x));
+      mcLater(root); };
+    inp.oninput = () => pone(+inp.value, 'barra');
+    const fija = () => { const x = mcLee(txt.value, o.d); if (x == null) { txt.value = mcNum(o, o.u(MC.aj[o.k] ?? o.x)); return; } pone(o.iu(x), 'texto'); txt.value = mcNum(o, o.u(MC.aj[o.k] ?? o.x)); };
+    txt.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); fija(); txt.blur(); } if (e.key === 'Escape') { txt.value = mcNum(o, o.u(MC.aj[o.k] ?? o.x)); txt.blur(); } };
+    txt.onblur = fija; txt.onfocus = () => txt.select();
+    rb.onclick = e => { e.preventDefault(); pone(o.b); };
   });
   box.querySelectorAll('.mcg').forEach(nav => {
     nav.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -3601,6 +3683,7 @@ function mcPaint(root) {
     {l: `Resultado de ${H} meses`, v: usd(Rq[2]), s: `P5 a P95: ${kmil(Rq[0])} a ${kmil(Rq[4])} mil`},
     {l: 'Fondo de respaldo', v: usd(r.q.FON.p[4]), s: 'cubre el déficit en el 95\u00a0%'},
     {l: 'Ventas para cubrir costos', v: fin(pe50) ? usd(pe50) : 'no alcanzable', s: fin(pe50) ? `al mes · ${nf(pe50 / (r.q.VM.p[2] || 1), 1)} veces lo simulado` : 'el margen no cubre las comisiones'}]);
+  root._kp = [...root.querySelectorAll('[data-mc="kp"] .kx-v')].map((e, j) => mcCuenta(e, root._kp ? root._kp[j] : 0));   // las cifras cuentan hasta su valor
   // distribución del resultado del horizonte
   const o = r.q.R.o, lo = qtl(o, .005), hi = qtl(o, .995), nb = 28, w = (hi - lo) / nb || 1, cnt = new Array(nb).fill(0);
   for (let i = 0; i < o.length; i++) cnt[Math.min(nb - 1, Math.max(0, Math.floor((o[i] - lo) / w)))]++;
@@ -3660,7 +3743,7 @@ function mcPaint(root) {
 }
 function cardMC(db) {
   const B = mcBase(), k = K();
-  db.innerHTML = `<div data-mc="kp"></div>`
+  db.innerHTML = `<div class="mc-load" data-mc="load" aria-live="polite"><div class="mc-lt"><i></i></div><span></span></div><div data-mc="kp"></div>`
     + FIG(0, 'Ajustes de la simulación', `<div data-mc="aj">${mcCtlHTML(B)}</div>`, {i: 'Cada ajuste vuelve a simular al instante. Los valores resaltados se apartan de los datos de los meses elegidos; «Restablecer» vuelve a ellos.'})
     + grid2(FIG(0, 'Resultado de los próximos <span data-mc="hh"></span> meses · % de los escenarios', `<div class="chart" style="height:250px"><canvas data-mc="h"></canvas></div><p class="mcn" data-mc="nota"></p>`,
         {cls: 'mid', i: 'Resultado operativo acumulado de cada escenario (ventas − costo de ventas − gastos, sin otros ingresos). En color, los escenarios que cubren sus costos; en gris, los que no. Líneas punteadas: percentiles 5, 50 y 95; línea continua: cero.'}),
@@ -3673,7 +3756,7 @@ function cardMC(db) {
     + FIG(0, 'Escenarios tradicionales frente a la simulación', `<div data-mc="esc"></div>`, {i: 'Pesimista y optimista ponen todas las variables a la vez en su percentil 5 o 95, del lado desfavorable o favorable. «Igual o peor» es la proporción de escenarios simulados con un resultado igual o menor.'})
     + grid2(FIG(0, 'Indicadores simulados', `<div data-mc="ind"></div>`, {i: 'Valores del horizonte en los escenarios simulados. «Hoy»: meses completos elegidos; el resultado de hoy es el del horizonte sin incertidumbre.'}),
       FIG(0, 'Supuestos de la simulación', `<div data-mc="sup"></div>`, {i: 'Las variaciones se miden con los meses completos elegidos (al menos tres; si no, abril a septiembre). El nivel de cada variable lleva además el error de su promedio.'}));
-  PEND.push(() => { mcBind(db); mcPaint(db); });
+  PEND.push(() => { mcBind(db); mcCarga(db, true); setTimeout(() => { mcPaint(db); mcCarga(db, false); }, reduce() ? 0 : 650); });
 }
 
 const GRUPOS = [['res', 'Resultados'], ['sim', 'Simulación'], ['ven', 'Ventas y clientes'], ['inv', 'Inventario'], ['abs', 'Abastecimiento'], ['sec', 'Sector'], ['dat', 'Datos']];
