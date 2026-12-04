@@ -1834,9 +1834,10 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .gb.tm-modo button[aria-pressed="true"],.gb.tm-modo button[aria-pressed="true"]:hover{background:var(--band,var(--ink-strong));color:var(--on-band,#fff)}
 .tmap-cat span{display:inline-flex;align-items:center;gap:5px}.tmap-cat i{width:10px;height:10px;border-radius:3px}
 .ix-s{margin:0 0 10px;font-size:12px;line-height:1.4;color:var(--muted)}
-/* ---------- portada: mazo de tarjetas de cristal esmerilado con el nombre al centro ---------- */
-.port{position:fixed;inset:0;z-index:70;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(18px,3.6vh,46px);padding:clamp(20px,4.5vh,64px) 20px;background:var(--bg);isolation:isolate;
-  --pk:clamp(58px,8.4vh,84px);--ph:calc(var(--pk) + 48px);--pg:color-mix(in srgb,var(--card-bg) 40%,transparent);--pe:color-mix(in srgb,var(--ink) 14%,transparent);--pz:cubic-bezier(.25,.1,.25,1)}
+/* ---------- portada: el nombre al centro y tres mazos de tarjetas de cristal esmerilado superpuestas, tres por columna ---------- */
+.port{position:fixed;inset:0;z-index:70;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(18px,3.8vh,44px);padding:clamp(18px,3.4vh,56px) 20px;background:var(--bg);isolation:isolate;
+  --pg:color-mix(in srgb,var(--card-bg) 40%,transparent);--pe:color-mix(in srgb,var(--ink) 14%,transparent);--pz:cubic-bezier(.25,.1,.25,1);
+  --pi:clamp(46px,6.6vh,64px);--pk:calc(var(--pi) + 108px);--ph:calc(var(--pk) + clamp(44px,6vh,60px))}
 .port[hidden]{display:none}
 .port::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;
   background:radial-gradient(40vmax 32vmax at 22% 30%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%),radial-gradient(40vmax 34vmax at 80% 76%,color-mix(in srgb,var(--band,var(--accent)) 28%,transparent),transparent 70%),radial-gradient(26vmax 22vmax at 72% 18%,color-mix(in srgb,var(--logo-hoja) 20%,transparent),transparent 70%);
@@ -1844,38 +1845,47 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 @keyframes portBg{to{transform:translate3d(3%,-2%,0) scale(1.06)}}
 .port-h{text-align:center;animation:portH .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes portH{from{opacity:0;transform:translateY(-14px)}}
-.port-t{display:inline-flex;align-items:center;gap:.18em;margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(40px,min(7.2vw,10vh),92px);font-weight:700;letter-spacing:.04em;line-height:1;color:var(--accent);-webkit-text-stroke:1px currentColor}
+.port-t{display:inline-flex;align-items:center;gap:.18em;margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(40px,min(7.2vw,9vh),88px);font-weight:700;letter-spacing:.04em;line-height:1;color:var(--accent);-webkit-text-stroke:1px currentColor}
 .port-t svg{flex:none;width:.6em;height:.6em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;-webkit-text-stroke:0}
-.port-dk{position:relative;flex:none;width:min(780px,100%);height:calc((var(--n) - 1)*var(--pk) + var(--ph));margin:0;padding:0;list-style:none}
-.port-c{appearance:none;position:absolute;left:0;right:0;top:calc(var(--j)*var(--pk));height:var(--ph);z-index:calc(var(--j) + 1);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-content:start;align-items:center;width:100%;margin:0;padding:clamp(16px,2.3vh,22px) 28px 0 clamp(16px,2.3vh,22px);text-align:left;font:inherit;color:var(--ink);cursor:pointer;
+.port-dk{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px);width:min(1000px,100%)}
+/* cada columna es un mazo: la tarjeta de atrás asoma lo justo para mostrar ícono, título y cifras, y la de delante se ve entera */
+.port-col{position:relative;height:calc((var(--n) - 1)*var(--pk) + var(--ph));margin:0;padding:0;list-style:none}
+.port-c{appearance:none;position:absolute;left:0;right:0;top:calc(var(--j)*var(--pk));height:var(--ph);z-index:calc(var(--j) + 1);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:100%;margin:0;padding:clamp(16px,2.2vh,20px) 20px 0;text-align:center;font:inherit;color:var(--ink);cursor:pointer;
   border:1px solid var(--pe);border-radius:26px;background:var(--pg);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
   box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 -12px 28px -20px var(--glass-shadow);
-  transform-origin:50% 0;transform:scale(calc(.93 + var(--j)*.01));transition:translate .25s ease;animation:portIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--j)*50ms)}
-@keyframes portIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:scale(calc(.93 + var(--j)*.01))}}
+  transform-origin:50% 0;transform:scale(calc(.955 + var(--j)*.0225));transition:translate .25s ease;animation:portIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--g)*45ms)}
+@keyframes portIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:scale(calc(.955 + var(--j)*.0225))}}
 .port-c:hover{translate:0 -6px}
 .port-c:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.port-ct{grid-column:2;min-width:0;font-size:clamp(17px,2.2vh,21px);font-weight:600;letter-spacing:-.01em;color:var(--ink-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s,font-size .4s var(--pz)}
+.port-ic{flex:none;display:grid;place-items:center;width:var(--pi);height:var(--pi);margin-bottom:6px;border-radius:calc(var(--pi)*.3);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);transition:background-color .3s,transform .4s var(--pz)}
+.port-ic svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.port-c:hover .port-ic{background:color-mix(in srgb,var(--accent) 20%,transparent);transform:scale(1.05)}
+.port-ct{max-width:100%;font-size:clamp(15px,1.25vw,17px);font-weight:600;line-height:1.3;letter-spacing:-.01em;color:var(--ink-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
 .port-c:hover .port-ct{color:var(--accent)}
-.port-ic{grid-column:1;grid-row:1/3;display:grid;place-items:center;width:clamp(42px,5.4vh,50px);height:clamp(42px,5.4vh,50px);border-radius:14px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);transition:background-color .3s,width .4s var(--pz),height .4s var(--pz),border-radius .4s var(--pz)}
-.port-ic svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.port-c:hover .port-ic{background:color-mix(in srgb,var(--accent) 20%,transparent)}
-.port-cs{grid-column:2;min-width:0;font-size:clamp(13px,1.65vh,15px);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s}
-.port-c .chev{grid-column:3;grid-row:1/3;width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .4s var(--pz)}
-/* al elegir un área la tarjeta crece hasta llenar la pantalla (0,4 s), la cabecera se reduce a 40 px, la flecha gira y entra la sección */
+.port-cs{max-width:34ch;font-size:13px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.port-c .chev{position:absolute;top:18px;right:18px;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.5;transition:transform .4s var(--pz),opacity .3s}
+.port-c:hover .chev{opacity:.85;transform:translateX(2px)}
+/* al elegir un área la tarjeta crece hasta llenar la pantalla (0,4 s), su contenido se desvanece, la flecha gira y entra la sección */
 .port.sel .port-h,.port.sel .port-c:not(.on){opacity:0;animation:none;transition:opacity .25s}
-.port-c.on{animation:none;z-index:30;padding-top:11px;border-radius:18px;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 16px 30px -18px var(--glass-shadow);
-  transition:top .4s var(--pz),left .4s var(--pz),width .4s var(--pz),height .4s var(--pz),border-radius .4s var(--pz),padding .4s var(--pz)}
+.port-c.on{animation:none;z-index:30;border-radius:18px;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 16px 30px -18px var(--glass-shadow);
+  transition:top .4s var(--pz),left .4s var(--pz),width .4s var(--pz),height .4s var(--pz),border-radius .4s var(--pz)}
 .port-c.on,.port-c.on:hover{translate:none}
-.port-c.on .port-ct{font-size:14px;color:var(--ink-strong)}
-.port-c.on .port-cs{opacity:0}
-.port-c.on .chev{grid-row:1;transform:rotate(90deg)}
-.port-c.on .port-ic{grid-row:1;width:22px;height:22px;border-radius:6px}
-.port-c.on::after{content:"";position:absolute;left:28px;right:28px;top:40px;height:1px;background:var(--line)}
+.port-c.on>:not(.chev){opacity:0;transition:opacity .2s}
+.port-c.on .chev{opacity:.85;transform:rotate(90deg)}
 html.port-on{overflow:hidden}
 html.port-on .app{visibility:hidden}
-@media (max-width:640px){.port{--pk:clamp(62px,8.6vh,72px);--ph:calc(var(--pk) + 40px);gap:26px}.port-c{gap:3px 10px;padding:13px 14px 0 13px;border-radius:22px}.port-ic{width:38px;height:38px;border-radius:11px}.port-ct{font-size:15.5px}.port-cs{font-size:12.5px}.port-c .chev{width:18px;height:18px}}
-@media (max-width:360px){.port{padding-inline:12px}.port-c{gap:2px 8px;padding:12px 10px 0}.port-ic{width:32px;height:32px;border-radius:10px}.port-ct{font-size:14px}.port-cs{font-size:12px}.port-c .chev{width:16px;height:16px}}
-@media (prefers-reduced-motion:reduce){.port::before,.port-h,.port-c{animation:none}.port-c,.port-c .chev,.port-ct{transition:none}}
+/* teléfono: los tres mazos uno debajo del otro, con la tarjeta en horizontal (ícono a la izquierda) para que asome menos */
+@media (max-width:760px){
+  .port{--pk:64px;--ph:104px;gap:26px}
+  .port-dk{grid-template-columns:minmax(0,1fr);gap:14px}
+  .port-c{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-content:start;align-items:center;padding:13px 34px 0 13px;text-align:left;border-radius:22px}
+  .port-ic{grid-row:1/3;width:38px;height:38px;margin:0;border-radius:12px}
+  .port-ct{font-size:15.5px}
+  .port-cs{max-width:none;font-size:12.5px;display:block;white-space:nowrap;text-overflow:ellipsis}
+  .port-c .chev{top:23px;right:12px;width:16px;height:16px}
+}
+@media (max-width:360px){.port{padding-inline:12px}.port-c{gap:2px 9px;padding:12px 32px 0 10px}.port-ic{width:34px;height:34px;border-radius:10px}.port-ct{font-size:14px}.port-cs{font-size:12px}.port-c .chev{right:10px;width:16px;height:16px}}
+@media (prefers-reduced-motion:reduce){.port::before,.port-h,.port-c{animation:none}.port-c,.port-c .chev,.port-ic,.port-ct{transition:none}}
 </style>
 <style id="base">
 /* base del navegador: preflight de Tailwind CSS 3.4.16 (licencia MIT), en el mismo orden en que lo aplicaba el CDN */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}
@@ -6923,13 +6933,14 @@ function setInicio(k) {
 /* ---------- portada: al abrir el tablero, una tarjeta de cristal por área con sus cifras clave y el nombre al centro ---------- */
 // se muestra si la dirección no nombra una sección ni un indicador; el logotipo vuelve a ella
 let PORT = !/(?:^#|&)(?:s|i|d|v)=/.test(location.hash);
-const PORT_AR = ['res', 'fin', 'ven', 'inv', 'abs', 'prod', 'mc', 'sec'];
+const PORT_AR = ['res', 'fin', 'ven', 'inv', 'abs', 'prod', 'mc', 'sec', 'mapa'];   // tres mazos de tres: tablero, operación y análisis
 // íconos de línea: los de las secciones del resumen y, para el resto, tablero, etiqueta, campana de escenarios y edificios
 const PORT_ICO = {...RS_ICO,
   res: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="4.5" rx="1.6"/><rect x="13" y="10.5" width="7" height="9.5" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/>',
   prod: '<path d="M4 12.6V5.5A1.5 1.5 0 0 1 5.5 4h7.1a1.5 1.5 0 0 1 1.06.44l6.4 6.4a1.5 1.5 0 0 1 0 2.12l-7.1 7.1a1.5 1.5 0 0 1-2.12 0l-6.4-6.4A1.5 1.5 0 0 1 4 12.6z"/><circle cx="8.6" cy="8.6" r="1.5"/>',
   mc: '<path d="M3.5 17.5c3.5 0 4.6-11 8.5-11s5 11 8.5 11"/><path d="M3 20.5h18M12 6.5v14" opacity=".45"/>',
-  sec: '<path d="M3 20.5h18M5 20.5V10h5v10.5M10 20.5V4.5h6v16M16 20.5V13h4v7.5"/><path d="M12.4 8h1.2M12.4 11.5h1.2M12.4 15h1.2" opacity=".6"/>'};
+  sec: '<path d="M3 20.5h18M5 20.5V10h5v10.5M10 20.5V4.5h6v16M16 20.5V13h4v7.5"/><path d="M12.4 8h1.2M12.4 11.5h1.2M12.4 15h1.2" opacity=".6"/>',
+  mapa: '<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v6c0 1.44 3.13 2.6 7 2.6s7-1.16 7-2.6V6"/><path d="M5 12v6c0 1.44 3.13 2.6 7 2.6s7-1.16 7-2.6v-6"/>'};
 const HOJA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.28 1 1 0 0 0-1.76-.33C15.83 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.91-4.54C7.61 15.21 8.35 15.24 11 13" opacity=".55"/></svg>';
 // resumen de cada tarjeta: cifras de ProDesarrollo en los meses elegidos
 function portSum(k) {
@@ -6941,14 +6952,15 @@ function portSum(k) {
     if (k === 'inv') { const m = selMerma().fh_pct; return `${nf(inv.dias, 0)} días de inventario · ${nf(inv.rot_anual, 1)} vueltas al año${m == null ? '' : ` · merma de ${pct(m)} en frutas y hortalizas`}`; }
     if (k === 'abs') { const P = selProv(); return `${nf(P.n)} proveedores · los cinco principales suman ${pct(P.top5)} de las entradas`; }
     if (k === 'prod') { const pp = selProd(); return `${nf(pp.nP)} productos con venta · el 20 % de ellos concentra ${pct(pp.curve[20])} de las ventas`; }
-    if (k === 'mc') return 'Escenarios del resultado de los próximos meses y probabilidad de cubrir los costos';
+    if (k === 'mc') return 'Escenarios de los próximos meses y probabilidad de cubrir los costos';
     if (k === 'sec') { const n = (D.sector && D.sector.emp || []).length; return `${n ? nf(n) + ' compañías de referencia · ' : ''}escenarios y umbrales del semáforo`; }
+    if (k === 'mapa') { const cb = COB(), f = (D.fuentes || []).length; return `${cb.completos} de ${IND.length} indicadores calculados${f ? ` · ${f} fuentes de datos` : ''}`; }
   } catch (e) {}
   return '';
 }
 function portHTML() {
   return `<header class="port-h"><h1 class="port-t"><span>ProDesarrollo</span>${HOJA}</h1></header>
-    <ol class="port-dk" aria-label="Áreas del tablero" style="--n:${PORT_AR.length}">${PORT_AR.map((k, j) => `<li><button type="button" class="port-c" data-go="${k}" style="--j:${j}"><span class="port-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${PORT_ICO[k]}</svg></span><span class="port-ct">${j + 1} · ${SECN[k]}</span><span class="port-cs">${portSum(k)}</span>${CHEV}</button></li>`).join('')}</ol>`;
+    <nav class="port-dk" aria-label="Áreas del tablero">${[0, 3, 6].map(c => `<ol class="port-col" start="${c + 1}" style="--n:3">${PORT_AR.slice(c, c + 3).map((k, j) => `<li><button type="button" class="port-c" data-go="${k}" style="--j:${j};--g:${c + j}"><span class="port-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${PORT_ICO[k]}</svg></span><span class="port-ct">${c + j + 1} · ${SECN[k]}</span><span class="port-cs">${portSum(k)}</span>${CHEV}</button></li>`).join('')}</ol>`).join('')}</nav>`;
 }
 function abrePortada(ini) {
   const p = $('port'), html = document.documentElement;
