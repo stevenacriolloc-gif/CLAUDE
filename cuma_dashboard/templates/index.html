@@ -1874,18 +1874,17 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .port-c.on .chev{opacity:.85;transform:rotate(90deg)}
 html.port-on{overflow:hidden}
 html.port-on .app{visibility:hidden}
-/* teléfono: un solo mazo con las nueve tarjetas (los tres grupos se encadenan sin hueco); cada una crece 2,25 % como en el escritorio
-   y proyecta sombra sobre la de atrás para dar profundidad; tarjeta en horizontal (ícono a la izquierda)
-   y el degradado de fondo solo en la parte inferior de la pantalla */
+/* teléfono: un solo mazo con las nueve tarjetas rectas, todas del mismo ancho (los tres grupos se encadenan sin hueco),
+   tarjeta en horizontal (ícono a la izquierda) y degradado en toda la pantalla salvo la parte superior, donde va el nombre */
 @media (max-width:760px){
   .port{--pk:64px;--ph:104px;gap:26px}
-  .port::before{inset:auto -12% -6% -12%;height:62vh;transform-origin:50% 100%;
-    background:radial-gradient(60% 70% at 18% 100%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%),radial-gradient(60% 70% at 84% 100%,color-mix(in srgb,var(--band,var(--accent)) 28%,transparent),transparent 70%),radial-gradient(40% 45% at 62% 92%,color-mix(in srgb,var(--logo-hoja) 20%,transparent),transparent 70%);
-    -webkit-mask-image:linear-gradient(to top,#000 45%,transparent);mask-image:linear-gradient(to top,#000 45%,transparent)}
+  .port::before{inset:0 -4% -4%;transform-origin:50% 100%;
+    background:radial-gradient(70% 38% at 14% 52%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 72%),radial-gradient(75% 40% at 88% 78%,color-mix(in srgb,var(--band,var(--accent)) 34%,transparent),transparent 72%),radial-gradient(55% 30% at 78% 34%,color-mix(in srgb,var(--logo-hoja) 26%,transparent),transparent 72%),radial-gradient(80% 34% at 24% 100%,color-mix(in srgb,var(--accent) 32%,transparent),transparent 72%);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 13%,#000 36%);mask-image:linear-gradient(to bottom,transparent 13%,#000 36%)}
   .port-dk{grid-template-columns:minmax(0,1fr);gap:0}
   .port-col{height:calc(var(--n)*var(--pk))}
   .port-col:last-child{height:calc((var(--n) - 1)*var(--pk) + var(--ph))}
-  .port-c{--ps:calc(.82 + var(--g)*.0225);z-index:calc(var(--g) + 1);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 -14px 26px -12px var(--glass-shadow);display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-content:start;align-items:center;padding:13px 34px 0 13px;text-align:left;border-radius:22px}
+  .port-c{--ps:1;z-index:calc(var(--g) + 1);display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-content:start;align-items:center;padding:13px 34px 0 13px;text-align:left;border-radius:22px}
   .port-ic{grid-row:1/3;width:38px;height:38px;margin:0;border-radius:12px}
   .port-ct{font-size:15.5px}
   .port-cs{max-width:none;font-size:12.5px;display:block;white-space:nowrap;text-overflow:ellipsis}
