@@ -1853,8 +1853,8 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .port-c{appearance:none;position:absolute;left:0;right:0;top:calc(var(--j)*var(--pk));height:var(--ph);z-index:calc(var(--j) + 1);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:100%;margin:0;padding:clamp(16px,2.2vh,20px) 20px 0;text-align:center;font:inherit;color:var(--ink);cursor:pointer;
   border:1px solid var(--pe);border-radius:26px;background:var(--pg);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
   box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 -12px 28px -20px var(--glass-shadow);
-  transform-origin:50% 0;transform:scale(calc(.955 + var(--j)*.0225));transition:translate .25s ease;animation:portIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--g)*45ms)}
-@keyframes portIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:scale(calc(.955 + var(--j)*.0225))}}
+  --ps:calc(.955 + var(--j)*.0225);transform-origin:50% 0;transform:scale(var(--ps));transition:translate .25s ease;animation:portIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--g)*45ms)}
+@keyframes portIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:scale(var(--ps))}}
 .port-c:hover{translate:0 -6px}
 .port-c:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .port-ic{flex:none;display:grid;place-items:center;width:var(--pi);height:var(--pi);margin-bottom:6px;border-radius:calc(var(--pi)*.3);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);transition:background-color .3s,transform .4s var(--pz)}
@@ -1874,11 +1874,18 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .port-c.on .chev{opacity:.85;transform:rotate(90deg)}
 html.port-on{overflow:hidden}
 html.port-on .app{visibility:hidden}
-/* teléfono: los tres mazos uno debajo del otro, con la tarjeta en horizontal (ícono a la izquierda) para que asome menos */
+/* teléfono: un solo mazo con las nueve tarjetas (los tres grupos se encadenan sin hueco); cada una crece 2,25 % como en el escritorio
+   y proyecta sombra sobre la de atrás para dar profundidad; tarjeta en horizontal (ícono a la izquierda)
+   y el degradado de fondo solo en la parte inferior de la pantalla */
 @media (max-width:760px){
   .port{--pk:64px;--ph:104px;gap:26px}
-  .port-dk{grid-template-columns:minmax(0,1fr);gap:14px}
-  .port-c{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-content:start;align-items:center;padding:13px 34px 0 13px;text-align:left;border-radius:22px}
+  .port::before{inset:auto -12% -6% -12%;height:62vh;transform-origin:50% 100%;
+    background:radial-gradient(60% 70% at 18% 100%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%),radial-gradient(60% 70% at 84% 100%,color-mix(in srgb,var(--band,var(--accent)) 28%,transparent),transparent 70%),radial-gradient(40% 45% at 62% 92%,color-mix(in srgb,var(--logo-hoja) 20%,transparent),transparent 70%);
+    -webkit-mask-image:linear-gradient(to top,#000 45%,transparent);mask-image:linear-gradient(to top,#000 45%,transparent)}
+  .port-dk{grid-template-columns:minmax(0,1fr);gap:0}
+  .port-col{height:calc(var(--n)*var(--pk))}
+  .port-col:last-child{height:calc((var(--n) - 1)*var(--pk) + var(--ph))}
+  .port-c{--ps:calc(.82 + var(--g)*.0225);z-index:calc(var(--g) + 1);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 -14px 26px -12px var(--glass-shadow);display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-content:start;align-items:center;padding:13px 34px 0 13px;text-align:left;border-radius:22px}
   .port-ic{grid-row:1/3;width:38px;height:38px;margin:0;border-radius:12px}
   .port-ct{font-size:15.5px}
   .port-cs{max-width:none;font-size:12.5px;display:block;white-space:nowrap;text-overflow:ellipsis}
