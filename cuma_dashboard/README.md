@@ -11,6 +11,7 @@ python app.py # http://localhost:8000
 - La base es la instantánea agregada `datos_publicados/indicadores.json` (inventario, horas y supuestos del informe incluidos).
 - Con Excel en `datos/`, se recalculan sobre ella las ventas, costos, gastos, compras, transferencias, transacciones y el Pareto.
 - `python -m cuma.calculo datos` imprime todo lo que se calcula desde los Excel.
+- `python -m cuma.ventas_dia datos/Datos_Cuma….xlsx` rehace `datos_publicados/ventas_dia.json`: venta, costo y facturas por fecha y producto (sin hora), para el filtro de semanas y fechas de Ventas. Solo guarda cifras agregadas por día.
 - Los Excel nunca se suben al repositorio (`.gitignore`): contienen datos de clientes.
 - En Render (`render.yaml` en la raíz): `DASHBOARD_PASSWORD` protege el tablero (usuario `cuma`) y `ADMIN_TOKEN` habilita `/actualizar` para subir Excel desde el navegador (el disco del plan gratuito se borra al reiniciar; la instantánea queda como respaldo).
 
