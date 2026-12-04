@@ -1647,10 +1647,15 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .pm-ax small{font-size:10.5px;font-weight:500;color:var(--muted)}
 .pm-axx{align-items:center;text-align:center}
 .pm-axt{align-items:flex-end;text-align:right}
-.pm-hc{padding:8px;font-size:11.5px;font-weight:600;color:var(--on-band,#fff);text-align:center;background:var(--band,var(--ink-strong));border-radius:7px}
+.pm-hc{padding:8px;font-size:11.5px;font-weight:600;color:var(--on-band,#fff);text-align:center;background:var(--band,var(--ink-strong));border-radius:7px;transition:background-color .4s cubic-bezier(.2,0,0,1),color .4s}
+/* título de la matriz al centro; los botones de nota y ampliar quedan a la derecha */
+.fg.pm-fg>figcaption{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.fg.pm-fg>figcaption>b{grid-column:2;text-align:center;padding-top:0}
+.fg.pm-fg>figcaption>.fgr{grid-column:3;justify-self:end}
 .pm-hr{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 10px;border-radius:7px;background:color-mix(in srgb,var(--accent) 13%,var(--card-bg))}
 .pm-hr b{font-size:13px;font-weight:600;color:var(--ink-strong)}.pm-hr small{font-size:10.5px;line-height:1.3;color:var(--muted)}
-.pm-hr.sec b::after{content:" · sector";font-weight:500;font-size:10.5px;color:var(--accent)}
+.pm-hr[style] b{color:inherit}.pm-hr[style] small{color:inherit;opacity:.8}
+.pm-hr.sec b::after{content:" · sector";font-weight:500;font-size:10.5px;color:inherit;opacity:.8}
 .pm-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));align-content:start;gap:5px;padding:6px;border-radius:7px;background:color-mix(in srgb,var(--ink) 5%,transparent);min-height:64px}
 .pm-c.abierta{max-height:420px;overflow-y:auto;scrollbar-width:thin;background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .pm-0{grid-column:1 / -1;align-self:center;text-align:center;color:var(--muted);font-size:12px;padding-top:14px}
@@ -6430,8 +6435,11 @@ function pmTema() { const k = document.documentElement.dataset.theme || ''; if (
   Object.assign(PMC, {k, lo: rgb('var(--card-bg)'), hi: rgb('var(--band, var(--accent))'), ink: rgb('var(--ink-strong)'), on: rgb('var(--on-band, #fff)')}); d.remove(); return PMC; }
 const pmLum = c => { const f = v => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
 const pmCon = (a, b) => { const x = pmLum(a), y = pmLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
-const pmCol = s => { const T = pmTema(), f = .07 + .78 * s, c = T.lo.map((v, i) => v + (T.hi[i] - v) * f);
+const pmMez = f => { const T = pmTema(), c = T.lo.map((v, i) => v + (T.hi[i] - v) * f);
   return {c: `color-mix(in srgb,var(--band,var(--accent)) ${(f * 100).toFixed(1)}%,var(--card-bg))`, tx: pmCon(c, T.on) > pmCon(c, T.ink) ? 'var(--on-band,#fff)' : 'var(--ink-strong)'}; };
+const pmCol = s => pmMez(.07 + .78 * s);
+// encabezados de la matriz: el tono pleno marca la columna con más venta o margen y la fila que más rota; se aclara hacia el otro extremo
+const pmEnc = (j, n) => pmMez(n > 1 ? 1 - j / (n - 1) * .7 : 1);
 // clases y estilo de color de un cuadro (también al cambiar de color sin rehacer la matriz)
 const pmPintaDe = (r, col) => { const s = pmCalor(r, col), cc = s == null ? null : pmCol(s); return {cal: !!cc, sd: s === null, bg: cc ? cc.c : '', tx: cc ? cc.tx : ''}; };
 const pmTile = (r, sel, col, dim) => { const m = r.mp, f = m > 0 ? Math.min(1, m / 20) : 0, tx = m == null ? 'sin entradas' : m > 0.05 ? `merma ${pct(m)}` : m < -0.05 ? `sobra ${pct(-m)}` : 'sin merma';
@@ -6442,7 +6450,7 @@ function secProductos(el) {
   const st = pmSt();
   el.innerHTML = `<div class="pm">
       <div class="pm-main">${FIG(0, '<span id="pm-tt">Productos por rotación y venta</span>', '<div class="pm-w" id="pm-m"></div>',
-        {lec: false, i: 'Cada cuadro es un producto con existencia en los conteos. Su fila es la rotación del inventario (vueltas al año; arriba gira más) y su columna, la venta o el margen del periodo (a la izquierda, más). El cuadro se rellena de izquierda a derecha según su merma: la pérdida neta sobre sus entradas del periodo (completo a partir del 20 %). Al pie y a la derecha, los totales de cada columna y fila.'})}</div>
+        {cls: 'pm-fg', lec: false, i: 'Cada cuadro es un producto con existencia en los conteos. Su fila es la rotación del inventario (vueltas al año) y su columna, la venta o el margen del periodo; el tono de los encabezados va de intenso (más rotación, más venta o más margen) a suave. El cuadro se rellena de izquierda a derecha según su merma: la pérdida neta sobre sus entradas del periodo (completo a partir del 20 %). Al pie y a la derecha, los totales de cada columna y fila.'})}</div>
       <aside class="pm-ctl" id="pm-ctl" aria-label="Panel de control"></aside></div>`;
   PEND.push(() => { if (!$('pm-m')) return; pmPanel(); pmMatriz();
     if (!IV) cargaIV().then(() => { if (S.sec === 'prod' && $('pm-m')) { delete AGG.pm; pmPanel(); pmMatriz(); } }).catch(() => { const m = $('pm-m'); if (m) m.innerHTML = '<div class="empty-st">No se pudo cargar el inventario de cada producto.</div>'; }); });
@@ -6473,11 +6481,11 @@ function pmMatriz(suave) {
   const celda = (i, j) => { const xs = cel[i][j], k = i + '-' + j, abierta = st.abre === k, lim = abierta || st.max === 0 || st.max >= mxC ? xs.length : Math.max(Math.min(xs.length, st.max), q ? xs.filter(hay).length : 0);
     return `<div class="pm-c${abierta ? ' abierta' : ''}" data-k="${k}">${xs.slice(0, lim).map(r => pmTile(r, r.id === st.p, st.col, q && !hay(r))).join('')}${xs.length > lim ? `<button type="button" class="pm-mas" data-k="${k}">+${nf(xs.length - lim)} más</button>` : abierta && xs.length > st.max ? `<button type="button" class="pm-mas" data-k="">Ver menos</button>` : ''}${xs.length ? '' : '<span class="pm-0">—</span>'}</div>`; };
   el.innerHTML = `<div class="pm-g" style="--nc:${C.length}">
-      <div class="pm-ax pm-axy"><span>Rotación del inventario</span><small>vueltas al año · ↑ gira más</small></div>
-      <div class="pm-ax pm-axx" style="grid-column:2 / span ${C.length}"><span>${nomX}</span><small>← más ${nomT}</small></div>
+      <div class="pm-ax pm-axy"><span>Rotación del inventario</span><small>vueltas al año</small></div>
+      <div class="pm-ax pm-axx" style="grid-column:2 / span ${C.length}"><span>${nomX}</span></div>
       <div class="pm-ax pm-axt"><span>Totales</span><small>de cada fila</small></div>
-      <div class="pm-h0"></div>${C.map(c => `<div class="pm-hc">${c[2]}</div>`).join('')}<div class="pm-h0"></div>
-      ${PM_FIL.map((f, i) => `<div class="pm-hr${PM_FIL[i][0] <= (qv('I13', 'me') || 7.9) && (qv('I13', 'me') || 7.9) < PM_FIL[i][1] ? ' sec' : ''}"><b>${f[2]}</b><small>${f[3]}</small></div>${C.map((_, j) => celda(i, j)).join('')}<div class="pm-tr">${fT(sum(cel[i].flat()), cel[i].flat().length, 'r' + i)}</div>`).join('')}
+      <div class="pm-h0"></div>${C.map((c, j) => { const e = pmEnc(j, C.length); return `<div class="pm-hc" style="background:${e.c};color:${e.tx}">${c[2]}</div>`; }).join('')}<div class="pm-h0"></div>
+      ${PM_FIL.map((f, i) => `<div class="pm-hr${PM_FIL[i][0] <= (qv('I13', 'me') || 7.9) && (qv('I13', 'me') || 7.9) < PM_FIL[i][1] ? ' sec' : ''}" style="background:${pmEnc(i, PM_FIL.length).c};color:${pmEnc(i, PM_FIL.length).tx}"><b>${f[2]}</b><small>${f[3]}</small></div>${C.map((_, j) => celda(i, j)).join('')}<div class="pm-tr">${fT(sum(cel[i].flat()), cel[i].flat().length, 'r' + i)}</div>`).join('')}
       <div class="pm-hr pm-tl"><b>Totales</b><small>de cada columna</small></div>${C.map((_, j) => { const xs = cel.map(f => f[j]).flat(); return `<div class="pm-tc">${fT(sum(xs), xs.length, 'c' + j)}</div>`; }).join('')}<div class="pm-tc pm-tg">${fT(tot, totN, 'g')}</div>
     </div>
     <p class="fg-src">Fuente: líneas de venta del periodo (sin IVA), conteos físicos y existencia diaria para la rotación, y diferencias de conteo sobre las entradas del periodo para la merma. ${nf(A.length - F.length)} productos ocultos por los filtros.</p>`;
