@@ -1834,16 +1834,55 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .gb.tm-modo button[aria-pressed="true"],.gb.tm-modo button[aria-pressed="true"]:hover{background:var(--band,var(--ink-strong));color:var(--on-band,#fff)}
 .tmap-cat span{display:inline-flex;align-items:center;gap:5px}.tmap-cat i{width:10px;height:10px;border-radius:3px}
 .ix-s{margin:0 0 10px;font-size:12px;line-height:1.4;color:var(--muted)}
+/* ---------- portada: mazo de tarjetas de cristal esmerilado con el nombre al centro ---------- */
+.port{position:fixed;inset:0;z-index:70;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(18px,3.6vh,46px);padding:clamp(20px,4.5vh,64px) 20px;background:var(--bg);isolation:isolate;
+  --pk:clamp(58px,8.4vh,84px);--ph:calc(var(--pk) + 48px);--pg:color-mix(in srgb,var(--card-bg) 40%,transparent);--pe:color-mix(in srgb,var(--ink) 14%,transparent);--pz:cubic-bezier(.25,.1,.25,1)}
+.port[hidden]{display:none}
+.port::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40vmax 32vmax at 22% 30%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%),radial-gradient(40vmax 34vmax at 80% 76%,color-mix(in srgb,var(--band,var(--accent)) 28%,transparent),transparent 70%),radial-gradient(26vmax 22vmax at 72% 18%,color-mix(in srgb,var(--logo-hoja) 20%,transparent),transparent 70%);
+  animation:portBg 28s ease-in-out infinite alternate}
+@keyframes portBg{to{transform:translate3d(3%,-2%,0) scale(1.06)}}
+.port-h{text-align:center;animation:portH .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes portH{from{opacity:0;transform:translateY(-14px)}}
+.port-t{display:inline-flex;align-items:center;gap:.2em;margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(40px,min(7.2vw,10vh),92px);font-weight:700;letter-spacing:.04em;line-height:1;color:var(--accent);-webkit-text-stroke:1px currentColor}
+.port-t svg{flex:none;width:.6em;height:.6em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;-webkit-text-stroke:0}
+.port-s{margin:14px 0 0;font-size:15px;color:var(--muted)}
+.port-dk{position:relative;flex:none;width:min(780px,100%);height:calc((var(--n) - 1)*var(--pk) + var(--ph));margin:0;padding:0;list-style:none}
+.port-c{appearance:none;position:absolute;left:0;right:0;top:calc(var(--j)*var(--pk));height:var(--ph);z-index:calc(var(--j) + 1);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-content:start;align-items:center;width:100%;margin:0;padding:clamp(16px,2.3vh,22px) 28px 0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;
+  border:1px solid var(--pe);border-radius:26px;background:var(--pg);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 -12px 28px -20px var(--glass-shadow);
+  transform-origin:50% 0;transform:scale(calc(.93 + var(--j)*.01));transition:translate .25s ease;animation:portIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--j)*50ms)}
+@keyframes portIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:scale(calc(.93 + var(--j)*.01))}}
+.port-c:hover{translate:0 -6px}
+.port-c:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.port-ct{grid-column:1;min-width:0;font-size:clamp(17px,2.2vh,21px);font-weight:600;letter-spacing:-.01em;color:var(--ink-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s,font-size .4s var(--pz)}
+.port-c:hover .port-ct{color:var(--accent)}
+.port-cs{grid-column:1;min-width:0;font-size:clamp(13px,1.65vh,15px);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s}
+.port-c .chev{grid-column:2;grid-row:1/3;width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .4s var(--pz)}
+/* al elegir un área la tarjeta crece hasta llenar la pantalla (0,4 s), la cabecera se reduce a 40 px, la flecha gira y entra la sección */
+.port.sel .port-h,.port.sel .port-c:not(.on){opacity:0;animation:none;transition:opacity .25s}
+.port-c.on{animation:none;z-index:30;padding-top:11px;border-radius:18px;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 16px 30px -18px var(--glass-shadow);
+  transition:top .4s var(--pz),left .4s var(--pz),width .4s var(--pz),height .4s var(--pz),border-radius .4s var(--pz),padding .4s var(--pz)}
+.port-c.on,.port-c.on:hover{translate:none}
+.port-c.on .port-ct{font-size:14px;color:var(--ink-strong)}
+.port-c.on .port-cs{opacity:0}
+.port-c.on .chev{grid-row:1;transform:rotate(90deg)}
+.port-c.on::after{content:"";position:absolute;left:28px;right:28px;top:40px;height:1px;background:var(--line)}
+html.port-on{overflow:hidden}
+html.port-on .app{visibility:hidden}
+@media (max-width:640px){.port{--pk:clamp(62px,8.6vh,72px);--ph:calc(var(--pk) + 40px);gap:26px}.port-c{gap:3px 12px;padding:13px 18px 0;border-radius:22px}.port-ct{font-size:16px}.port-cs{font-size:12.5px}.port-c .chev{width:20px;height:20px}.port-s{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.port::before,.port-h,.port-c{animation:none}.port-c,.port-c .chev,.port-ct{transition:none}}
 </style>
 <style id="base">
 /* base del navegador: preflight de Tailwind CSS 3.4.16 (licencia MIT), en el mismo orden en que lo aplicaba el CDN */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}
 </style>
 </head>
 <body>
+<section class="port" id="port" aria-label="Portada" hidden></section>
 <div class="app">
   <header class="top">
     <nav class="tbar" aria-label="Navegación">
-      <a class="brand" href="#" id="brand" aria-label="ProDesarrollo · volver al tablero principal"><span class="brand__word">ProDesarrollo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.28 1 1 0 0 0-1.76-.33C15.83 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.91-4.54C7.61 15.21 8.35 15.24 11 13" opacity=".55"/></svg></a>
+      <a class="brand" href="#" id="brand" aria-label="ProDesarrollo · volver a la portada"><span class="brand__word">ProDesarrollo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.28 1 1 0 0 0-1.76-.33C15.83 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.91-4.54C7.61 15.21 8.35 15.24 11 13" opacity=".55"/></svg></a>
       <button type="button" class="tbtn" id="b-sec" data-act="sec" aria-haspopup="dialog" aria-expanded="false" aria-label="Secciones: Resumen ejecutivo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path d="M7 18V9m5 9V6m5 12v-5"/></g></svg><span class="tbtn__l" aria-hidden="true">Indicadores</span><span class="tip" id="b-sec-tip">Resumen ejecutivo</span></button>
       <button type="button" class="tbtn" id="b-prod" data-act="prod" aria-label="Análisis de productos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><path d="M7.5 9.2 12 7l4.5 2.2v5.6L12 17l-4.5-2.2z"/><path d="M7.5 9.2 12 11.4l4.5-2.2M12 11.4V17"/></g></svg><span class="tbtn__l" aria-hidden="true"><span class="tl-lg">Análisis de productos</span><span class="tl-sm">Productos</span></span><span class="tip" id="b-prod-tip">Análisis de productos</span></button>
       <button type="button" class="tbtn" id="b-sector" data-act="sector" aria-label="Sector y escenarios"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 22c-4.71 0-7.07 0-8.54-1.46C2 19.07 2 16.71 2 12s0-7.07 1.46-8.54C4.93 2 7.29 2 12 2s7.07 0 8.54 1.46C22 4.93 22 7.29 22 12s0 7.07-1.46 8.54C19.07 22 16.71 22 12 22Z" opacity=".5"/><circle cx="8" cy="16" r="2.2"/><circle cx="16" cy="8" r="2.2"/><path d="M9.6 14.4l4.8-4.8"/></g></svg><span class="tbtn__l" aria-hidden="true"><span class="tl-lg">Sector y escenarios</span><span class="tl-sm">Sector</span></span><span class="tip" id="b-sector-tip">Sector y escenarios</span></button>
@@ -6771,8 +6810,7 @@ function hashDe() {
   const q = [];
   if (S.mes !== 'acum') q.push('m=' + S.mes);
   else if (PER.join() !== D.meses.slice(idx0).join()) q.push('p=' + perCod(PER));
-  if (S.sec !== 'res') q.push('s=' + slug(SECN[S.sec]));
-  const fx = FXS[S.sec]; if (fx && fx.on()) q.push('x=' + fx.cod());
+  if (!PORT) { q.push('s=' + slug(SECN[S.sec])); const fx = FXS[S.sec]; if (fx && fx.on()) q.push('x=' + fx.cod()); }
   if (S.sel) q.push('i=' + S.sel);
   if (!semInforme()) q.push('b=' + Object.keys(SEM0).map(k => SM[k]).join('.'));
   return q.length ? '#' + q.join('&') : '';
@@ -6878,8 +6916,67 @@ function setInicio(k) {
   refresh();
 }
 
+/* ---------- portada: al abrir el tablero, una tarjeta de cristal por área con sus cifras clave y el nombre al centro ---------- */
+// se muestra si la dirección no nombra una sección ni un indicador; el logotipo vuelve a ella
+let PORT = !/(?:^#|&)(?:s|i|d|v)=/.test(location.hash);
+const PORT_AR = ['res', 'fin', 'ven', 'inv', 'abs', 'prod', 'mc', 'sec'];
+const HOJA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.28 1 1 0 0 0-1.76-.33C15.83 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.91-4.54C7.61 15.21 8.35 15.24 11 13" opacity=".55"/></svg>';
+// resumen de cada tarjeta: cifras de ProDesarrollo en los meses elegidos
+function portSum(k) {
+  try {
+    const r = calc(SI()), inv = D.inventario;
+    if (k === 'res') { const n = TABLERO.filter(id => V[id].st === 'bad').length; return `${usd(r.V)} en ventas · ${n} de ${TABLERO.length} indicadores clave requieren acción`; }
+    if (k === 'fin') return `Margen bruto ${V.I1.v} · margen operativo ${V.I3.v} · autosuficiencia ${V.I6.v}`;
+    if (k === 'ven') return `${usd(r.vmes)} al mes · ${nf(r.trans)} transacciones al mes · ticket de ${usd(r.ticket, 2)}`;
+    if (k === 'inv') { const m = selMerma().fh_pct; return `${nf(inv.dias, 0)} días de inventario · ${nf(inv.rot_anual, 1)} vueltas al año${m == null ? '' : ` · merma de ${pct(m)} en frutas y hortalizas`}`; }
+    if (k === 'abs') { const P = selProv(); return `${nf(P.n)} proveedores · los cinco principales suman ${pct(P.top5)} de las entradas`; }
+    if (k === 'prod') { const pp = selProd(); return `${nf(pp.nP)} productos con venta · el 20 % de ellos concentra ${pct(pp.curve[20])} de las ventas`; }
+    if (k === 'mc') return 'Escenarios del resultado de los próximos meses y probabilidad de cubrir los costos';
+    if (k === 'sec') { const n = (D.sector && D.sector.emp || []).length; return `${n ? nf(n) + ' compañías de referencia · ' : ''}escenarios y umbrales del semáforo`; }
+  } catch (e) {}
+  return '';
+}
+function portHTML() {
+  return `<header class="port-h"><h1 class="port-t">${HOJA}<span>ProDesarrollo</span></h1><p class="port-s">Tablero de indicadores · ${perEtiq()}</p></header>
+    <ol class="port-dk" aria-label="Áreas del tablero" style="--n:${PORT_AR.length}">${PORT_AR.map((k, j) => `<li><button type="button" class="port-c" data-go="${k}" style="--j:${j}"><span class="port-ct">${j + 1} · ${SECN[k]}</span><span class="port-cs">${portSum(k)}</span>${CHEV}</button></li>`).join('')}</ol>`;
+}
+function abrePortada(ini) {
+  const p = $('port'), html = document.documentElement;
+  closePop(true); if (DRW.open) DRW.close();
+  if (RSO) { RSO(); RSO = null; }
+  PORT = true; syncHash();
+  p.getAnimations().forEach(a => a.cancel());
+  p.className = 'port'; p.innerHTML = portHTML(); p.hidden = false; p.scrollTop = 0;
+  p.querySelectorAll('.port-c').forEach(b => b.onclick = () => portEntra(b));
+  if (ini || reduce() || html.classList.contains('port-on')) { html.classList.add('port-on'); return; }   // al cargar, sin fundido: la barra no asoma
+  p.animate([{opacity: 0}, {opacity: 1}], {duration: 320, easing: 'ease'}).onfinish = () => { if (PORT) html.classList.add('port-on'); };
+}
+// abrir un área: la tarjeta crece desde su sitio hasta llenar la pantalla y se desvanece sobre la sección
+function portEntra(b) {
+  const p = $('port'), k = b.dataset.go; if (p.classList.contains('sel')) return;
+  const sale = () => {
+    PORT = false; document.documentElement.classList.remove('port-on');
+    S.sec = k; S.sel = null; S.area = null; closePop(true); secNav(); renderSeccion(); syncHash(); scrollTo(0, 0); topH(); entradaApp();
+  };
+  const fin = () => { p.hidden = true; p.innerHTML = ''; p.className = 'port'; p.getAnimations().forEach(a => a.cancel()); };
+  if (reduce()) { fin(); sale(); return; }
+  const r = b.getBoundingClientRect();
+  Object.assign(b.style, {position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', right: 'auto', transform: 'none'});
+  p.classList.add('sel'); b.classList.add('on'); b.getBoundingClientRect();
+  Object.assign(b.style, {left: '14px', top: '14px', width: 'calc(100% - 28px)', height: 'calc(100% - 28px)'});
+  setTimeout(() => { sale(); p.animate([{opacity: 1}, {opacity: 0}], {duration: 380, easing: 'ease', fill: 'forwards'}).onfinish = fin; }, 420);
+}
+// entrada de la página: la barra cae con rebote, los íconos aparecen y las tarjetas se abren
+function entradaApp() {
+  if (reduce()) return;
+  [...document.querySelectorAll('.top>*')].forEach((c, i) => c.animate([{transform: 'translateY(-70px)'}, {transform: 'none'}],
+    {duration: 900, delay: 20 + i * 70, easing: 'cubic-bezier(.34,1.45,.64,1)', fill: 'backwards'}));
+  document.querySelectorAll('.top .tbtn, .top .brand').forEach((b, i) => b.animate([{opacity: 0, transform: 'scale(.6)'}, {opacity: 1, transform: 'none'}], {duration: 600, delay: 260 + i * 40, easing: 'cubic-bezier(.34,1.45,.64,1)', fill: 'backwards'}));
+  [...$('secp').children].forEach((k, i) => reveal(k, 160 + Math.min(i, 8) * 60));
+}
+
 /* ---------- arranque y eventos ---------- */
-$('brand').onclick = e => { e.preventDefault(); if (DRW.open) cierraFicha(); goSec('res'); };
+$('brand').onclick = e => { e.preventDefault(); abrePortada(); };
 document.querySelector('.top').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   ({fechas: openMes, sec: openSec, mc: () => goSec('mc'), mapa: () => goSec('mapa'), sector: () => goSec('sec'), prod: () => goSec('prod'), tema: cycleTheme, buscar: openFinder, ajustes: openAjustes})[b.dataset.act]?.();
@@ -6921,15 +7018,13 @@ function cycleTheme() {
 const topH = () => document.documentElement.style.setProperty('--toph', document.querySelector('.top').offsetHeight + 'px');
 addEventListener('resize', topH);
 leeHash();
-applyTheme(); defaults(); compute(); renderHead(); secNav(); renderSeccion(); topH();
-if (S.sel) { const id = S.sel; S.sel = null; pick(id); } else syncHash();   // los enlaces anteriores quedan con la forma nueva
-
-/* entrada de la página: la barra cae con rebote, los íconos aparecen y las tarjetas se abren */
-if (!reduce()) {
-  [...document.querySelectorAll('.top>*')].forEach((c, i) => c.animate([{transform: 'translateY(-70px)'}, {transform: 'none'}],
-    {duration: 900, delay: 20 + i * 70, easing: 'cubic-bezier(.34,1.45,.64,1)', fill: 'backwards'}));
-  document.querySelectorAll('.top .tbtn, .top .brand').forEach((b, i) => b.animate([{opacity: 0, transform: 'scale(.6)'}, {opacity: 1, transform: 'none'}], {duration: 600, delay: 260 + i * 40, easing: 'cubic-bezier(.34,1.45,.64,1)', fill: 'backwards'}));
-  [...$('secp').children].forEach((k, i) => reveal(k, 160 + Math.min(i, 8) * 60));
+applyTheme(); defaults(); compute(); renderHead(); secNav(); topH();
+// sin sección ni indicador en la dirección, el tablero abre en la portada; la sección se dibuja al elegir un área
+if (PORT) abrePortada(true);
+else {
+  renderSeccion();
+  if (S.sel) { const id = S.sel; S.sel = null; pick(id); } else syncHash();   // los enlaces anteriores quedan con la forma nueva
+  entradaApp();
 }
 })();
 </script>
