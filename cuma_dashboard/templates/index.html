@@ -1648,10 +1648,8 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .pm-axx{align-items:center;text-align:center}
 .pm-axt{align-items:flex-end;text-align:right}
 .pm-hc{padding:8px;font-size:11.5px;font-weight:600;color:var(--on-band,#fff);text-align:center;background:var(--band,var(--ink-strong));border-radius:7px;transition:background-color .4s cubic-bezier(.2,0,0,1),color .4s}
-/* título de la matriz al centro; los botones de nota y ampliar quedan a la derecha */
-.fg.pm-fg>figcaption{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.fg.pm-fg>figcaption>b{grid-column:2;text-align:center;padding-top:0}
-.fg.pm-fg>figcaption>.fgr{grid-column:3;justify-self:end}
+/* título de la matriz: encabeza el panel de control, sobre sus opciones */
+.pm-tit{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:16px;font-weight:700;line-height:1.3;letter-spacing:-.01em;color:var(--ink-strong);text-wrap:balance}
 .pm-hr{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 10px;border-radius:7px;background:color-mix(in srgb,var(--accent) 13%,var(--card-bg))}
 .pm-hr b{font-size:13px;font-weight:600;color:var(--ink-strong)}.pm-hr small{font-size:10.5px;line-height:1.3;color:var(--muted)}
 .pm-hr[style] b{color:inherit}.pm-hr[style] small{color:inherit;opacity:.8}
@@ -6449,8 +6447,7 @@ const pmTile = (r, sel, col, dim) => { const m = r.mp, f = m > 0 ? Math.min(1, m
 function secProductos(el) {
   const st = pmSt();
   el.innerHTML = `<div class="pm">
-      <div class="pm-main">${FIG(0, '<span id="pm-tt">Productos por rotación y venta</span>', '<div class="pm-w" id="pm-m"></div>',
-        {cls: 'pm-fg', lec: false, i: 'Cada cuadro es un producto con existencia en los conteos. Su fila es la rotación del inventario (vueltas al año) y su columna, la venta o el margen del periodo; el tono de los encabezados va de intenso (más rotación, más venta o más margen) a suave. El cuadro se rellena de izquierda a derecha según su merma: la pérdida neta sobre sus entradas del periodo (completo a partir del 20 %). Al pie y a la derecha, los totales de cada columna y fila.'})}</div>
+      <div class="pm-main"><figure class="fg pm-fg"><div class="fgb"><div class="pm-w" id="pm-m"></div></div></figure></div>
       <aside class="pm-ctl" id="pm-ctl" aria-label="Panel de control"></aside></div>`;
   PEND.push(() => { if (!$('pm-m')) return; pmPanel(); pmMatriz();
     if (!IV) cargaIV().then(() => { if (S.sec === 'prod' && $('pm-m')) { delete AGG.pm; pmPanel(); pmMatriz(); } }).catch(() => { const m = $('pm-m'); if (m) m.innerHTML = '<div class="empty-st">No se pudo cargar el inventario de cada producto.</div>'; }); });
@@ -6472,7 +6469,7 @@ function pmMatriz(suave) {
   const fT = (t, n, k) => { const v = st.u === '%' ? (tot ? t / tot * 100 : 0) : t, f = st.u === '%' ? 'pct' : 'usd';
     return `<b class="num" data-ck="${st.u}${k}" data-f="${f}" data-v="${v}">${pmFmt(f, v)}</b><small data-ck="n${k}" data-f="cnt" data-v="${n}">${pmFmt('cnt', n)}</small>`; };
   const nomX = st.x === 'v' ? 'Venta del periodo' : 'Margen bruto del periodo', nomT = st.x === 'v' ? 'venta' : 'margen';
-  $('pm-tt').textContent = 'Productos por rotación y ' + (st.x === 'v' ? 'venta' : 'margen');
+  const tt = $('pm-tt'); if (tt) tt.textContent = 'Productos por rotación y ' + (st.x === 'v' ? 'venta' : 'margen');
   // lectura: cuánto de la venta o el margen está en productos que giran rápido y dónde se concentra la merma
   const rap = sum(F.filter(r => r.rot >= 12)), len = F.filter(r => r.rot < 2), mermaT = F.reduce((s, r) => s + Math.max(0, r.perd), 0), mermaL = len.reduce((s, r) => s + Math.max(0, r.perd), 0);
   const ck = (k, f, v) => `<span data-ck="${k}" data-f="${f}" data-v="${v}">${pmFmt(f, v)}</span>`;
@@ -6561,7 +6558,7 @@ function pmPanel() {
   const cats = DET.cats.map((n, c) => [c, n, cuenta(r => r.c === c)]).filter(x => x[2]).sort((a, b) => b[2] - a[2]);
   const ordenCats = () => { const ls = el.querySelector('.pm-lsc'); if (!ls) return; [...ls.children].sort((a, b) => (b.querySelector('input').checked - a.querySelector('input').checked) || 0).forEach(x => ls.appendChild(x)); ls.scrollTop = 0; };   // las elegidas suben arriba
   const ab = el.querySelector('.pm-pc'), abierto = ab ? ab.open : innerWidth > 1100;   // en pantallas angostas empieza plegado
-  el.innerHTML = `<details class="pm-pc"${abierto ? ' open' : ''}><summary class="pm-ct">Panel de control</summary><div class="pm-pcb">
+  el.innerHTML = `<h2 class="pm-tit" id="pm-tt">Productos por rotación y ${st.x === 'v' ? 'venta' : 'margen'}</h2><details class="pm-pc"${abierto ? ' open' : ''}><summary class="pm-ct">Panel de control</summary><div class="pm-pcb">
     <div class="pm-b"><label class="dt-q pm-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pm-q" placeholder="Buscar un producto" autocomplete="off" aria-label="Buscar un producto"></label><span class="pm-qn" id="pm-qn"></span></div>
     <p class="pm-lec" id="pm-lec"></p>
     <div class="pm-b"><span class="pm-lb">Totales en</span>${seg('u', [['$', '$ dólares'], ['%', '% del total']])}</div>
