@@ -991,7 +991,7 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 /* ficha: estado arriba del nombre; figuras de la columna derecha sin caja propia, separadas por una línea */
 .ficha__k{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
 .ficha__c{display:flex;flex-direction:column;gap:18px;min-width:0}
-.ficha__c>.fg{border:0;border-radius:0;padding:0;background:none}
+.ficha__c>.fg,.ficha__d>.fg{border:0;border-radius:0;padding:0;background:none}
 .ficha__c>.fg+.fg{border-top:1px solid var(--line-soft);padding-top:18px}
 .ar-izq{display:flex;flex-direction:column;gap:18px;min-width:0}
 .ar-izq>.fg{border:0;border-radius:0;padding:18px 0 0;background:none;border-top:1px solid var(--line-soft)}
@@ -2412,7 +2412,7 @@ const mesMin = (vals, ks) => { let j = -1; vals.forEach((v, i) => { if (v != nul
 const mesMax = (vals, ks) => { let j = -1; vals.forEach((v, i) => { if (v != null && (j < 0 || v > vals[j])) j = i; }); return j < 0 ? null : {k: ks[j], v: vals[j]}; };
 const LEC = [
   ['Ventas y su variación', () => { const ii = SI(), g = ii.map(growth), n = g.filter(v => v != null), ng = n.filter(v => v < 0).length, mx = mesMax(g, ii.map(i => D.meses[i]));
-    return n.length < 2 ? null : `Las ventas bajaron frente al mes anterior en <b>${ng} de ${n.length} meses</b>${mx ? `; el mejor fue ${lblL(mx.k)} (${sgn(mx.v)})` : ''}. La tendencia del periodo es ${V.I5 ? V.I5.v : '—'} al mes${V.I5 && V.I5.st === 'bad' ? ', en zona de acción frente al sector' : ''}.`; },
+    return n.length < 2 ? null : `Las ventas bajaron frente al mes anterior en <b>${ng} de ${n.length} meses</b>${mx ? `; el mejor fue ${lblL(mx.k)} (${sgn(mx.v)})` : ''}. La tendencia del periodo es ${V.I5 ? V.I5.v : '—'} al mes.`; },
     'Ventas sin IVA del sistema de facturación. Crecimiento = variación frente al mes anterior.'],
   ['Margen bruto mensual', () => { const F = D.fig, ii = SI(), sv = sumI(F.f3_ventas, ii), sc = sumI(F.f3_costo, ii), mw = (sv - sc) / sv * 100, cw = calc(ii).mb, lo = mesMin(ii.map(i => cM(i).mb), ii.map(i => D.meses[i]));
     return `El margen contable (<b>${pct(cw)}</b>) queda ${nf(mw - cw, 1)} puntos bajo el margen por producto (${pct(mw)}): esa diferencia son pérdidas de inventario y valoración del costo.${lo && ii.length > 1 ? ` El mes más bajo fue ${lblL(lo.k)} (${pct(lo.v)}).` : ''}`; },
@@ -2826,7 +2826,7 @@ function selMerma() { return memo('merma', () => {
     perec_pct: pe(cats.filter(c => DET.perec[c])), fh_pct: pe(FH()),
     cat: cats.map(c => ({cat: DET.cats[c], perdida: perdida(c), entradas: (ent[c] || 0) / 100, pct: (ent[c] || 0) > 10000 ? perdida(c) / (ent[c] / 100) * 100 : null, perec: DET.perec[c]}))
       .filter(x => Math.abs(x.perdida) >= .5).sort((a, b) => b.perdida - a.perdida),
-    prod: [...byP.values()].map(o => ({id: o.p, p: o.p < 0 ? 'Líneas de conteo sin código' : (DET.p.n[o.p] || '—'), cat: o.p < 0 ? '—' : DET.cats[o.c], tipo: DET.perec[o.c] ? 'Perecible' : 'No perecible', neto: (o.f - o.s) / 100, falt: o.f / 100, sobr: o.s / 100, n: o.n}))
+    prod: [...byP.values()].map(o => ({id: o.p, c: o.c, p: o.p < 0 ? 'Líneas de conteo sin código' : (DET.p.n[o.p] || '—'), cat: o.p < 0 ? '—' : DET.cats[o.c], tipo: DET.perec[o.c] ? 'Perecible' : 'No perecible', neto: (o.f - o.s) / 100, falt: o.f / 100, sobr: o.s / 100, n: o.n}))
       .sort((a, b) => Math.abs(b.neto) - Math.abs(a.neto))};
 }); }
 const fechasSel = () => { const s = new Set(SI().map(i => D.meses[i])), per = new Set(PER); return D.merma_fechas.filter(f => per.has(f.d.slice(0, 7))).map(f => ({...f, on: s.has(f.d.slice(0, 7))})); };
@@ -3392,9 +3392,7 @@ function detailViz(id) {
           scales: {x: {type: 'logarithmic', min: .5, max: 64, grid: {color: css('--line-soft')}, border: {display: false}, title: {display: true, text: 'rotación: vueltas al año del inventario (escala logarítmica)', font: {size: 10}}, ticks: {maxRotation: 0, autoSkip: false, callback: v => xs.includes(v) ? nf(v, v < 1 ? 1 : 0) : ''}},
             y: {...axY(v => v + '\u00a0%'), min: 0, max: 40, title: {display: true, text: 'margen bruto', font: {size: 10}}}}}}); }),
       {lec: false, i: `Cada burbuja es una categoría con más de USD 80 en existencia (su tamaño, ese dinero; su color, de terracota a verde según quede bajo o sobre la meta). Las curvas unen las combinaciones de margen y rotación que dan el mismo margen por dólar en existencia: la oscura es la meta (${nf(N.meta, 2)}). Margen sobre inventario = margen ÷ (1 − margen) × rotación; se sube con más margen, con más rotación o con ambos.`}); }
-  if (id === 'I15') return FG.f11a(240) + FIG(0, 'Pérdida por categoría · % de sus entradas' + perT(), dt({cols: [{k: 'cat', l: 'Categoría', b: true}, {k: 'tipo', l: 'Tipo', t: 'tag', tc: v => v === 'Perecible' ? 'full' : ''}, {k: 'pct', l: '% de sus entradas', t: 'pct', heat: -1, bar: true}, {k: 'perdida', l: 'Pérdida neta', t: 'usd'}, {k: 'entradas', l: 'Entradas', t: 'usd'}],
-      rows: selMerma().cat.filter(c => c.pct != null).map(c => ({...c, tipo: c.perec ? 'Perecible' : 'No perecible'})), sort: ['pct', 'desc'], filters: ['tipo'], search: false, top: 10, unit: 'categorías', name: 'perdida_por_categoria'}),
-      {i: 'Pérdida neta de cada categoría sobre sus entradas al costo del periodo, de mayor a menor. Solo categorías con más de USD 100 de entradas.'});
+  if (id === 'I15') return FG.f11a(matchMedia('(max-width:980px)').matches ? 260 : 490);   // la pérdida por categoría va a su lado, en la columna de datos, con la misma altura; en una sola columna, más baja
   if (id === 'I17') return combo();
   if (id === 'I16') { const q = D.quiebre, s_ = qbSel();
     return FIG(0, 'Días sin existencia por mes · % de los días', `<div class="chart" style="height:230px"><canvas id="p1"></canvas></div>`, {i: 'Parte de los días en que los productos de venta regular amanecieron y cerraron sin existencia, según la existencia diaria reconstruida con los archivos. Solo hay existencia diaria de mayo a septiembre.'})
@@ -3472,8 +3470,9 @@ function tablaDatos(id) {
       rows: G, search: false, sort: ['gm', 'desc'], top: 12, unit: 'categorías', foot: {inv: 'sum', mga: 'sum', gm: () => T.inv ? T.mga / T.inv : null}, footL: 'Total', name: 'margen_sobre_inventario_categorias'})
       + `<p class="fg-src">Por dólar: margen bruto al año por cada dólar en existencia. Con el margen de cada venta (${pct(selProd().mg)}). El indicador, ${nf(D.inventario.gmroi_anual, 2)}, usa el margen contable (${pct(SEC.I1.pd * 100)}), que descuenta las pérdidas de inventario.</p>`; }
   if (id === 'I13' || id === 'I14') return dt({csv: id !== 'I13', cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'inv', l: 'Inventario', t: 'usd', bar: true}, {k: 'rot', l: 'Rotación', t: 'num', d: 1, heat: 1}, {k: 'dias', l: 'Días', t: 'num', heat: -1}], rows: D.tabla.rot.map(rotRow), filters: ['cat'], sort: ['inv', 'desc'], top: 10, unit: 'productos', name: 'rotacion'});
-  if (id === 'I15') return dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'mov', l: 'Resultado', t: 'tag', tc: v => v === 'Merma' ? 'bad' : 'full'}, {k: 'monto', l: 'Monto neto', t: 'usd', d: 2, bar: true}, {k: 'falt', l: 'Faltante', t: 'usd', d: 2}, {k: 'sobr', l: 'Sobrante', t: 'usd', d: 2}, {k: 'n', l: 'Conteos', t: 'num'}],
-    rows: selMerma().prod.filter(r => Math.abs(r.neto) >= .005).map(r => ({...r, mov: r.neto > 0 ? 'Merma' : 'Sobrante', monto: Math.abs(r.neto)})), filters: ['mov', 'tipo'], sort: ['monto', 'desc'], top: 10, unit: 'productos', foot: {falt: 'sum', sobr: 'sum', n: 'sum'}, name: 'merma'});
+  if (id === 'I15') return FIG(0, 'Pérdida por categoría · % de sus entradas' + perT(), dt({cols: [{k: 'cat', l: 'Categoría', b: true}, {k: 'tipo', l: 'Tipo', t: 'tag', tc: v => v === 'Perecible' ? 'full' : ''}, {k: 'pct', l: '% de sus entradas', t: 'pct', heat: -1, bar: true}, {k: 'perdida', l: 'Pérdida neta', t: 'usd'}, {k: 'entradas', l: 'Entradas', t: 'usd'}],
+      rows: selMerma().cat.filter(c => c.pct != null).map(c => ({...c, tipo: c.perec ? 'Perecible' : 'No perecible'})), sort: ['pct', 'desc'], filters: ['tipo'], search: false, top: 10, unit: 'categorías', name: 'perdida_por_categoria'}),
+      {i: 'Pérdida neta de cada categoría sobre sus entradas al costo del periodo, de mayor a menor. Solo categorías con más de USD 100 de entradas.'});   // la tabla de merma por producto está en Inventario
   if (id === 'I8') { const m = selIVA(); return dt({cols: [{k: 'n', l: 'Canasta', b: true}, {k: 'mg', l: 'Margen', t: 'pct'}, {k: 'pv', l: 'Peso en la venta', t: 'pct', bar: true}, {k: 'pa', l: 'Aporte al margen', t: 'pct', bar: true}],
     rows: [{n: 'Básicos (IVA 0\u00a0%)', mg: m.basicos, pv: 100 - m.nb_venta, pa: 100 - m.nb_aporte}, {n: 'No básicos', mg: m.no_basicos, pv: m.nb_venta, pa: m.nb_aporte}], search: false, name: 'subsidio_cruzado'}); }
   if (id === 'I21') { const R_ = recSel(); return dt({cols: [{k: 'mes', l: 'Mes', b: true}, {k: 'v', l: 'Repiten el mes siguiente', t: 'pct', bar: true}], rows: R_.k.map((m, j) => ({mes: `${lbl(m)} ${m.slice(0, 4)}`, v: R_.v[j]})), search: false, foot: {v: 'avg'}, footL: 'Promedio', name: 'recurrencia'}); }
@@ -4632,8 +4631,8 @@ function ixPintar(primera) {
   if (!$('ix-f')) return;
   const R = IV ? ixCalc() : null;
   document.querySelectorAll('#secp .fg-lec:not(.tm-lec)').forEach(e => { e.hidden = IXK.some(k => S.ix[k] != null); });
-  ixFiltros(); ixKpi(R); ixStock(R); ixMesE(R); ixMesM(R); ixTipo(R); ixFechas(R); ixCats(R); ixProds(R); ixRotT(R); ixQuiebre(R); ixQuiebreMes(R); ixExist(); ixCuadre(R); ixMapa(R);
-  if (!primera) ['ix-k', 'ix-t', 'ix-c', 'ix-p', 'ix-rr', 'ix-rl'].forEach(id => vxFx($(id)));
+  ixFiltros(); ixKpi(R); ixStock(R); ixMesE(R); ixMesM(R); ixTipo(R); ixFechas(R); ixCats(R); ixProds(R); ixMermaT(R); ixRotT(R); ixQuiebre(R); ixQuiebreMes(R); ixExist(); ixCuadre(R); ixMapa(R);
+  if (!primera) ['ix-k', 'ix-t', 'ix-c', 'ix-p', 'ix-mt', 'ix-rr', 'ix-rl'].forEach(id => vxFx($(id)));
 }
 
 function ixFiltros() {
@@ -4871,6 +4870,20 @@ function ixProds(R) {
     rows, sort: ['perd', 'desc'], top: 15, unit: 'productos', name: 'inventario_productos', mark: r => r._p != null && r._p === f.prod, click: r => { if (r._p != null) ixSet('prod', r._p); }});
   const T = R.T;
   if (T.sv) el.insertAdjacentHTML('beforeend', `<p class="vx-nota">${nf(T.sv)} producto${T.sv === 1 ? '' : 's'} con existencia y sin venta de mayo a septiembre: ${usd(T.svU / 100)} inmovilizados.</p>`);
+  flush(el);
+}
+
+// merma y sobrante de cada producto en los conteos del periodo: sigue los filtros del análisis (menos el de producto, que se marca en la tabla); tocar una fila elige el producto
+function ixMermaT(R) {
+  const el = $('ix-mt'); if (!el) return;
+  const f = S.ix, filt = !!R && IXK.some(k => k !== 'prod' && f[k] != null), en = R ? new Set(R.Pr.map(x => x.p)) : null;
+  // líneas sin código: no tienen producto, origen ni área conocida
+  const pasa = r => !filt || (r.id >= 0 ? en.has(r.id) : f.area == null && f.orig == null && (f.cat == null || r.c === f.cat) && (f.tipo == null || perecDe(r.c) === f.tipo));
+  const rows = selMerma().prod.filter(r => Math.abs(r.neto) >= .005 && pasa(r)).map(r => ({...r, mov: r.neto > 0 ? 'Merma' : 'Sobrante', monto: Math.abs(r.neto)}));
+  $('ix-tmt').textContent = 'Merma por producto · ' + (filt ? ixTxt('prod') : selL());
+  el.innerHTML = rows.length ? dt({cols: [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'mov', l: 'Resultado', t: 'tag', tc: v => v === 'Merma' ? 'bad' : 'full'}, {k: 'monto', l: 'Monto neto', t: 'usd', d: 2, bar: true}, {k: 'falt', l: 'Faltante', t: 'usd', d: 2}, {k: 'sobr', l: 'Sobrante', t: 'usd', d: 2}, {k: 'n', l: 'Conteos', t: 'num'}],
+    rows, filters: ['mov'], sort: ['monto', 'desc'], top: 10, unit: 'productos', foot: {falt: 'sum', sobr: 'sum', n: 'sum'}, name: 'merma',   // el tipo se filtra con «Por tipo», para todo el análisis
+    mark: r => r.id >= 0 && r.id === f.prod, click: r => { if (r.id >= 0) ixSet('prod', r.id); }}) : '<div class="empty-st">Sin merma ni sobrante con este filtro.</div>';
   flush(el);
 }
 
@@ -5740,6 +5753,7 @@ const IXF = {
   fc: () => FIG(0, '<span id="ix-tf">Resultado de cada conteo · USD</span>', '<div id="ix-fc"></div>', {i: 'Hacia abajo: pérdida neta de la fecha; hacia arriba: sobrante neto. Toca una fecha para enfocar el periodo en su mes.'}),
   c: () => FIG(0, '<span id="ix-tc">Pérdida por categoría</span>', '<div id="ix-c"></div>', {i: IXI}),
   p: () => FIG(0, '<span id="ix-tp">Pérdida por producto</span>', '<div id="ix-p"></div>', {i: IXI}),
+  mt: () => FIG(0, '<span id="ix-tmt">Merma por producto</span>', '<div id="ix-mt"></div>', {i: 'Resultado neto de los conteos físicos de cada producto en el periodo, al costo: merma cuando faltó más de lo que sobró; sobrante, en el caso contrario. Toca un producto para filtrar el resto del análisis.'}),
   t: () => FIG(11, '<span id="ix-tt">Pérdida neta por tipo de producto</span>', '<div id="ix-t"></div>', {cls: 'mid', i: 'Perecibles: frutas, hortalizas, carnes, pollos, pescados, embutidos, huevos, granos y elaborados. Toca un tipo para filtrar.'}),
   q: () => FIG(9, '<span id="ix-tq">Cuadre de inventario al 30 de septiembre</span>', '<div id="ix-q"></div>', {i: 'Compras y transferencias, más los ajustes de conteo y menos el costo de lo vendido, dejan el inventario según los archivos; el conteo del 30 de septiembre encontró otro valor. Es un saldo acumulado desde la apertura: no cambia con los meses elegidos.'}),
   x: () => FIG(18, '<span id="ix-tx">Huevos: existencia según archivos y huevos vendidos en cubetas · unidades</span>', '<div id="ix-x"></div>', {i: 'Sin un producto elegido: los huevos, que entran por unidad y salen en cubetas de 30 y 15; el sistema descarga las unidades con una lista de materiales que los archivos no registran. Con un producto elegido: su existencia día a día según los archivos (entradas, ventas y ajustes), la que registraba el sistema en cada conteo y la contada. Muestra los meses del periodo; el mes elegido va sombreado.'}),
@@ -5824,7 +5838,7 @@ const VN = {
     },
     sub: {
       exi: {i: [['e', 'Evolución', IXF.e], ['r', 'Rotación rápida', IXF.rr], ['l', 'Rotación lenta', IXF.rl], ['q', 'Quiebres', IXF.qb]], d: [['a', 'Por área', IXF.s], ['mp', 'Mapa', () => IXMAPA()], ['q', 'Quiebre', IXF.qm]]},
-      mer: {i: [['e', 'Evolución', IXF.m], ['f', 'Por conteo', IXF.fc], ['c', 'Categorías', IXF.c], ['p', 'Productos', IXF.p]], d: [['t', 'Por tipo', IXF.t]]},
+      mer: {i: [['e', 'Evolución', IXF.m], ['f', 'Por conteo', IXF.fc], ['c', 'Categorías', IXF.c], ['p', 'Productos', IXF.p], ['tb', 'Tabla', IXF.mt]], d: [['t', 'Por tipo', IXF.t]]},
       ras: {i: [['m', 'Movimientos', () => FG.r1(290)], ['x', 'Un producto', IXF.x], ['f', 'Fechas de conteo', () => FG.r3(260)], ['t', 'Tabla', IXF.rt]], d: [['q', 'Cuadre', IXF.q], ['p', 'Puente', () => FG.r2(290)], ['c', 'Composición', () => FG.rc()], ['k', 'Kits', () => FG.r5()]]}
     },
     pinta: () => ixPintar(true),
