@@ -1874,7 +1874,8 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .port-c.on .chev{opacity:.85;transform:rotate(90deg)}
 html.port-on{overflow:hidden}
 html.port-on .app{visibility:hidden}
-/* teléfono: un solo mazo con las nueve tarjetas (los tres grupos se encadenan sin hueco), tarjeta en horizontal (ícono a la izquierda)
+/* teléfono: un solo mazo con las nueve tarjetas (los tres grupos se encadenan sin hueco); cada una crece 2,25 % como en el escritorio
+   y proyecta sombra sobre la de atrás para dar profundidad; tarjeta en horizontal (ícono a la izquierda)
    y el degradado de fondo solo en la parte inferior de la pantalla */
 @media (max-width:760px){
   .port{--pk:64px;--ph:104px;gap:26px}
@@ -1884,7 +1885,7 @@ html.port-on .app{visibility:hidden}
   .port-dk{grid-template-columns:minmax(0,1fr);gap:0}
   .port-col{height:calc(var(--n)*var(--pk))}
   .port-col:last-child{height:calc((var(--n) - 1)*var(--pk) + var(--ph))}
-  .port-c{--ps:calc(.96 + var(--g)*.005);z-index:calc(var(--g) + 1);display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-content:start;align-items:center;padding:13px 34px 0 13px;text-align:left;border-radius:22px}
+  .port-c{--ps:calc(.82 + var(--g)*.0225);z-index:calc(var(--g) + 1);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 -14px 26px -12px var(--glass-shadow);display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-content:start;align-items:center;padding:13px 34px 0 13px;text-align:left;border-radius:22px}
   .port-ic{grid-row:1/3;width:38px;height:38px;margin:0;border-radius:12px}
   .port-ct{font-size:15.5px}
   .port-cs{max-width:none;font-size:12.5px;display:block;white-space:nowrap;text-overflow:ellipsis}
