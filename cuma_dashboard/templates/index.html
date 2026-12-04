@@ -1488,6 +1488,25 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 /* filtros: solo las etiquetas redondas de lo elegido, sin franja; sin filtros no ocupa lugar */
 .vx-f{position:static;display:none;min-height:0;padding:0;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .vx-f:has(.vx-ch),.vx-f:has(.vx-av:not(:empty)){display:flex}
+/* fechas de Ventas: el periodo, las últimas semanas o dos fechas, en la misma fila que lo elegido */
+.vx-f:has(.vx-fe){display:flex;column-gap:10px;row-gap:8px}
+.vx-chs{display:contents}
+.vx-fe{flex:none;justify-content:flex-start;gap:2px;padding:3px;border-radius:var(--r-ctl);box-shadow:inset 0 0 0 1px var(--line)}
+.vx-fe button{padding:6px 12px;font-size:12.5px}
+.vx-fe .fe-c{display:none}
+.vx-fr{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums;animation:vxIn .38s var(--expo) both}
+.vx-fr:empty{display:none}
+.vx-fr b{font-weight:600;color:var(--ink-strong)}
+.vx-fd{color:var(--muted)}
+.vx-fi{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-strong);background:transparent;border:0;border-radius:var(--r-ctl);padding:5px 8px;box-shadow:inset 0 0 0 1px var(--line);font-variant-numeric:tabular-nums;transition:box-shadow .2s}
+.vx-fi:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.vx-fi:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* meses sin ventas por hora: el aviso ocupa todo el ancho del mapa */
+.hm>.empty-st{grid-column:1/-1;align-self:center}
+/* con un rango de fechas, el mapa por hora se lee pero no filtra horas */
+.hm.vxh.sinh .c,.hm.vxh.sinh .rl[data-j]{cursor:default}
+.hm.vxh.sinh .c:hover{transform:none;box-shadow:none}
+@media (max-width:640px){.vx-fe{width:100%;overflow-x:auto}.vx-fe button{flex:1 0 auto;padding:6px 9px}.vx-fe .fe-l{display:none}.vx-fe .fe-c{display:inline}}
 /* productos: buscador arriba y la lista se desplaza dentro de la tarjeta */
 .vx-pq{flex:none;max-width:none;margin:0 0 8px}
 .fz-col>.fg:not(.xl)>.fgb>#vx-p{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;margin:0}
@@ -3872,15 +3891,56 @@ function prepVH(J) {
   const TOT = new Int32Array(7 * NH * NM); { let cm = 0; for (let i = 0; i < J.t.length; i += 2) { cm += J.t[i]; TOT[cm] = J.t[i + 1]; } }
   return VH = {P, CM, V: V_, C: C_, N: N_, n, CAT, TOT, NM, NH};
 }
+// venta por fecha y producto (facturas sin IVA, sin hora): se pide la primera vez que se elige un rango de fechas
+let VD = null, VDP = null, VXD = null;
+function cargaVD() {
+  if (VD) return Promise.resolve(VD);
+  return VDP || (VDP = fetch('api/ventas-dia', {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(prepVD).catch(e => { VDP = null; throw e; }));
+}
+const DIA_MS = 864e5, fechaUTC = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+function prepVD(J) {
+  if (J.np !== DET.p.n.length) throw new Error('ventas por fecha de otra versión de los datos');
+  let n = 0; J.p.forEach(a => { n += (a.length - 1) / 4; });
+  const P = new Int32Array(n), T = new Int32Array(n), V_ = new Float64Array(n), C_ = new Float64Array(n), N_ = new Int32Array(n);
+  let k = 0;
+  J.p.forEach(a => { let t = 0; for (let i = 1; i < a.length; i += 4) { t += a[i]; P[k] = a[0]; T[k] = t; V_[k] = a[i + 1]; C_[k] = a[i + 2]; N_[k] = a[i + 3]; k++; } });
+  const CAT = new Map(); J.c.forEach(a => { const x = []; let t = 0; for (let i = 1; i < a.length; i += 2) { t += a[i]; x.push(t, a[i + 1]); } CAT.set(a[0], x); });
+  const t0 = fechaUTC(J.desde);
+  return VD = {P, T, V: V_, C: C_, N: N_, n, CAT, TV: J.v, TN: J.n, t0, ND: J.v.length, w0: (new Date(t0).getUTCDay() + 6) % 7};
+}
+// día i del registro: fecha, día de la semana (lunes = 0) y textos
+const vdF = i => new Date(VD.t0 + i * DIA_MS), vdSem = i => (VD.w0 + i) % 7, vdIso = i => vdF(i).toISOString().slice(0, 10), vdIdx = s => Math.round((fechaUTC(s) - VD.t0) / DIA_MS);
+const vdCorto = i => { const f = vdF(i); return f.getUTCDate() + ' ' + MES[f.getUTCMonth()].toLowerCase(); };
+const vdTxt = (a, b) => { const fa = vdF(a), fb = vdF(b), ya = fa.getUTCFullYear(), yb = fb.getUTCFullYear(), ma = fa.getUTCMonth(), mb = fb.getUTCMonth();
+  if (a === b) return `${vdCorto(a)} ${yb}`;
+  return ya !== yb ? `${vdCorto(a)} ${ya} – ${vdCorto(b)} ${yb}` : ma !== mb ? `${vdCorto(a)} – ${vdCorto(b)} ${yb}` : `${fa.getUTCDate()} – ${vdCorto(b)} ${yb}`; };
+// rango de fechas: las últimas 1 a 4 semanas hasta el último día del periodo elegido, o dos fechas a mano
+const VFS = [[1, 'Última semana', '1 sem'], [2, '2 semanas', '2 sem'], [3, '3 semanas', '3 sem'], [4, '4 semanas', '4 sem']];
+function vfRango(w = S.vx.w) {
+  if (!w || !VD) return null;
+  let i0, i1;
+  if (Array.isArray(w)) { i0 = vdIdx(w[0]); i1 = vdIdx(w[1]); if (i0 > i1) [i0, i1] = [i1, i0]; }
+  else { const [y, m] = D.meses[Math.max(...SI())].split('-').map(Number); i1 = Math.min(Math.round((Date.UTC(y, m, 0) - VD.t0) / DIA_MS), VD.ND - 1); i0 = i1 - 7 * w + 1; }
+  i0 = clamp(i0, 0, VD.ND - 1); i1 = clamp(i1, 0, VD.ND - 1);
+  const ms = new Set(); for (let i = i0; i <= i1; i++) ms.add(vdIso(i).slice(0, 7));
+  return {i0, i1, n: i1 - i0 + 1, ii: [...ms].map(k => D.meses.indexOf(k)).filter(i => i >= 0)};
+}
+const fechaTxt = () => { const r = vfRango(); return r ? vdTxt(r.i0, r.i1) : ''; };
+// lo que va por hora no tiene fecha: con un rango, se calcula con los meses completos que toca el rango
+function enMeses(ii, f) { if (!ii || !ii.length) return f(); const s0 = SIX, a0 = AGG; SIX = ii; AGG = {k: null}; try { return f(); } finally { SIX = s0; AGG = a0; } }
+const vxHM = () => { const r = vfRango(); return r ? r.ii : null; };
+// en el título de lo que va por hora, con un rango: los meses completos que se usan
+const vxMesesH = () => { if (!S.vx.w || !VD) return ''; const h = selHoras(); return h ? ' · ' + mesesL(h.meses) + (h.meses.length > 1 ? ' completos' : ' completo') : ''; };
 
 // filtro: d días, h horas, b franjas, c celdas (d·32 + j), cat categorías y prod productos. Cada lista acumula lo que se toca; tocarlo otra vez lo quita.
 // Cuándo: días × horas (lo que no se elige cuenta como todo), más las celdas sueltas. Qué: categorías y productos;
 // un producto de una categoría elegida la acota a lo elegido, uno de otra categoría se suma.
-const VX0 = () => ({d: [], h: [], b: [], c: [], cat: [], prod: []});
+// w: rango de fechas (1 a 4 semanas, o [desde, hasta]); con un rango no se filtra por hora, porque el registro por fecha no la tiene
+const VX0 = () => ({d: [], h: [], b: [], c: [], cat: [], prod: [], w: null});
 S.vx = S.vx || VX0();
 const vxCuando = (f = S.vx) => !!(f.d.length || f.h.length || f.b.length || f.c.length);
 const vxQue = (f = S.vx) => !!(f.cat.length || f.prod.length);
-const vxOn = () => vxCuando() || vxQue();
+const vxOn = () => vxCuando() || vxQue() || !!S.vx.w;
 const FRJ = [[7, 10, '07:00 – 09:59'], [10, 13, '10:00 – 12:59'], [13, 16, '13:00 – 15:59'], [16, 19, '16:00 – 18:59'], [19, 24, '19:00 – cierre']];
 const enFrj = (b, j) => { const hh = DET.h.horas[j]; return hh >= FRJ[b][0] && hh < FRJ[b][1]; };
 // horas elegidas: las tocadas y las de cada franja
@@ -3894,7 +3954,7 @@ const diasTxt = ds => { const k = [...ds].sort().join(); return k === '0,1,2,3,4
   : tramos(ds).map(([a, b]) => a === b ? DIAS[a] : b === a + 1 ? DIAS[a] + ', ' + DIAS[b] : DIAS[a] + '–' + DIAS[b]).join(', '); };
 const horasTxt = hs => tramos(hs).map(([a, b]) => `${DET.h.horas[a]}:00 – ${DET.h.horas[b]}:59`).join(', ');
 const celdaTxt = x => `${DIAS[x >> 5]} ${DET.h.horas[x & 31]}:00`;
-const cuandoTxt = (f = S.vx) => [f.d.length ? diasTxt(f.d) : '', f.h.length ? horasTxt(f.h) : '', ...[...f.b].sort((a, b) => a - b).map(b => FRJ[b][2]), f.c.length > 2 ? nf(f.c.length) + ' celdas' : f.c.map(celdaTxt).join(', ')].filter(Boolean).join(' · ');
+const cuandoTxt = (f = S.vx) => [f === S.vx ? fechaTxt() : '', f.d.length ? diasTxt(f.d) : '', f.h.length ? horasTxt(f.h) : '', ...[...f.b].sort((a, b) => a - b).map(b => FRJ[b][2]), f.c.length > 2 ? nf(f.c.length) + ' celdas' : f.c.map(celdaTxt).join(', ')].filter(Boolean).join(' · ');
 const catTxt = (f = S.vx) => f.cat.length > 2 ? nf(f.cat.length) + ' categorías' : f.cat.map(c => DET.cats[c]).join(', ');
 const prodTxt = (f = S.vx) => f.prod.length > 2 ? nf(f.prod.length) + ' productos' : f.prod.map(p => DET.p.n[p]).join(', ');
 const vxTxt = (sinCel = false) => [sinCel ? '' : cuandoTxt(), catTxt(), prodTxt()].filter(Boolean).join(' · ');
@@ -3939,21 +3999,62 @@ function vxCalc() {
   const aprox = f.cat.filter(c => !kRef[c]).length + f.prod.length > 1;
   return {pV, pC, pN, cV, cN, kV, mV, mN, hk, hT, dias, tV, sV, sC, sN, msk, aprox};
 }
+// lo mismo con la venta por fecha (centavos), en los días del rango y de los días de la semana elegidos;
+// además, la venta de lo elegido en los días anteriores de igual largo, para comparar
+function vdCalc(rg) {
+  const X = VD, f = S.vx, i0 = rg.i0, i1 = rg.i1, nd = rg.n, q0 = i0 - nd, pc = DET.p.c, nc = DET.cats.length, np = DET.p.n.length;
+  const dOk = d => !f.d.length || f.d.includes(vdSem(d));
+  const kOn = new Uint8Array(nc), kRef = new Uint8Array(nc), pOn = new Uint8Array(np);
+  f.cat.forEach(c => { kOn[c] = 1; }); f.prod.forEach(p => { pOn[p] = 1; if (kOn[pc[p]]) kRef[pc[p]] = 1; });
+  const hayK = f.cat.length > 0, que = hayK || f.prod.length > 0;
+  const pV = new Float64Array(np), pC = new Float64Array(np), pN = new Float64Array(np), kV = new Float64Array(nc), dV = new Float64Array(nd), dN = new Float64Array(nd);
+  let tV = 0, sV = 0, sC = 0, sN = 0, sVp = 0;
+  for (let k = 0; k < X.n; k++) {
+    const d = X.T[k]; if (d < q0 || d > i1) continue;
+    const p = X.P[k], v = X.V[k], kc = pc[p], inQue = !que || pOn[p] || (kOn[kc] && !kRef[kc]), ok = dOk(d);
+    if (d < i0) { if (ok && inQue) sVp += v; continue; }
+    tV += v; if (!ok) continue;
+    const t = d - i0;
+    if (!hayK || kOn[kc] || pOn[p]) { pV[p] += v; pC[p] += X.C[k]; pN[p] += X.N[k]; }
+    kV[kc] += v;
+    if (inQue) { sV += v; sC += X.C[k]; dV[t] += v; if (pOn[p]) { sN += X.N[k]; dN[t] += X.N[k]; } }
+  }
+  // facturas: sin nada elegido, las del día; cada categoría entera, las facturas con ella; cada producto, las suyas (arriba)
+  if (!que) { for (let d = i0; d <= i1; d++) if (dOk(d)) { dN[d - i0] += X.TN[d]; sN += X.TN[d]; } }
+  else f.cat.forEach(c => { if (kRef[c]) return; const a = X.CAT.get(c) || []; for (let i = 0; i < a.length; i += 2) { const d = a[i]; if (d >= i0 && d <= i1 && dOk(d)) { dN[d - i0] += a[i + 1]; sN += a[i + 1]; } } });
+  // días con venta (los días sin ninguna venta, la tienda cerró)
+  let dias = 0; const abre = new Uint8Array(nd); for (let d = i0; d <= i1; d++) if (dOk(d) && X.TV[d] > 0) { abre[d - i0] = 1; dias++; }
+  const aprox = f.cat.filter(c => !kRef[c]).length + f.prod.length > 1;
+  return {rango: true, i0, i1, nd, pV, pC, pN, kV, dV, dN, abre, dias, tV, sV, sC, sN, sVp: q0 >= 0 ? sVp : null, aprox};
+}
 
 // tocar algo lo suma a la selección; tocarlo otra vez lo quita. Una categoría que se suma entra entera: salen los productos elegidos de ella
 function vxSet(k, v) {
   const f = S.vx, a = f[k], i = a.indexOf(v);
+  if (f.w && 'hbc'.includes(k) && i < 0) { vxSinHora(); return; }
   if (i >= 0) a.splice(i, 1); else { a.push(v); if (k === 'cat') f.prod = f.prod.filter(p => DET.p.c[p] !== v); }
   vxVa();
 }
-function vxVa() {
+// con un rango de fechas, tocar una hora, una franja o una celda solo avisa
+const VX_SH = 'Con un rango de fechas no se puede filtrar por hora: el registro por fecha no tiene hora. Las vistas por hora muestran los meses completos del rango.';
+function vxSinHora() { vxAviso(VX_SH); const a = $('vx-av'); if (a && !reduce()) a.animate([{opacity: .3}, {opacity: 1}], {duration: 420, easing: 'cubic-bezier(.16,1,.3,1)'}); }
+// lo que falta por cargar: el detalle por hora (cualquier filtro) y la venta por fecha (con un rango)
+function vxVa(nota) {
   syncHash();
-  if (VH) { vxPintar(); return; }
-  vxAviso('Cargando el detalle por hora…');
-  cargaVH().then(() => vxPintar()).catch(vxFalla);
+  const falta = [!VH && cargaVH(), S.vx.w && !VD && cargaVD()].filter(Boolean), listo = () => { vxPintar(); if (nota) vxAviso(nota); };
+  if (!falta.length) { listo(); return; }
+  vxAviso(S.vx.w && !VD ? 'Cargando las ventas por fecha…' : 'Cargando el detalle por hora…');
+  Promise.all(falta).then(listo).catch(vxFalla);
+}
+// elegir un rango quita las horas, las franjas y las celdas elegidas (no se pueden cruzar con fechas)
+function vxFecha(w) {
+  const f = S.vx, habia = f.h.length + f.b.length + f.c.length > 0;
+  f.w = w; if (w) { f.h = []; f.b = []; f.c = []; }
+  vxVa(w && habia ? 'Se quitaron las horas elegidas: el registro por fecha no tiene hora.' : '');
 }
 // una hora que entra por su franja: tocarla deja elegidas las otras horas de la franja
 function vxHora(j) {
+  if (S.vx.w) { vxSinHora(); return; }
   const f = S.vx, b = f.h.includes(j) ? null : f.b.find(x => enFrj(x, j));
   if (b == null) { vxSet('h', j); return; }
   f.b = f.b.filter(x => x !== b); DET.h.horas.forEach((_, i) => { if (i !== j && enFrj(b, i) && !f.h.includes(i)) f.h.push(i); }); vxVa();
@@ -3968,7 +4069,7 @@ function mesFoco(k) {
   setTimeout(refresh, 0);   // fuera del evento de la gráfica, que se destruye al redibujar
 }
 const vxAviso = t => { const el = $('vx-av'); if (el) el.textContent = t; };
-function vxFalla() { vxAviso('No se pudo cargar el detalle por hora; los filtros se aplicarán cuando vuelva la conexión.'); }
+function vxFalla() { vxAviso('No se pudo cargar el detalle; los filtros se aplicarán cuando vuelva la conexión.'); }
 // al actualizar, cada bloque aparece con un fundido corto
 const vxFx = el => { if (el && !reduce()) el.animate([{opacity: .35}, {opacity: 1}], {duration: 280, easing: 'cubic-bezier(.16,1,.3,1)'}); };
 
@@ -3986,7 +4087,7 @@ function cardVentas(db) {
     ${FIG(0, '<span id="vx-tt">Productos</span>', '<div id="vx-tb2"></div>', {tools: '<nav class="gb vw" id="vx-tbn" aria-label="Tabla"></nav>', i: `Margen promedio por producto de ${selL()}: ${pct(mp)}. Toca una fila para elegir el producto.`})}`;
   PEND.push(() => {
     if (!$('vx-f')) return;
-    menu($('hm-mode'), [['v', 'Ventas'], ['t', 'Transacciones']], S.hm || 'v', v => { S.hm = v; vxHeat(VXR); });
+    menu($('hm-mode'), [['v', 'Ventas'], ['t', 'Transacciones']], S.hm || 'v', v => { S.hm = v; enMeses(vxHM(), () => vxHeat(VXR)); });
     vxAlto(); addEventListener('resize', vxAlto);
     vxPintar(true);
     if (vxOn() || !VH) cargaVH().then(() => { if (vxOn()) vxPintar(); }).catch(() => { if (vxOn()) vxFalla(); });
@@ -3996,23 +4097,52 @@ function cardVentas(db) {
 function vxAlto() { const f = $('vx-f') || $('ix-f'); if (f) f.style.setProperty('--dkh', '0px'); }
 function vxPintar(primera) {
   if (!$('vx-f')) return;
-  const sinH = vxOn() && !selHoras();   // meses sin ventas por hora: el filtro queda guardado, pero no hay con qué aplicarlo
-  const R = VXR = VH && vxOn() && !sinH ? vxCalc() : null;
+  if (S.vx.w && !VD) cargaVD().then(() => vxPintar()).catch(vxFalla);   // el rango se aplica en cuanto llega la venta por fecha
+  // por hora: los meses del periodo, o los meses completos del rango; por fecha: los días del rango
+  const rg = vfRango(), hm = rg ? rg.ii : null, filtra = vxCuando() || vxQue();
+  const sinH = filtra && !enMeses(hm, selHoras);   // meses sin ventas por hora: el filtro queda guardado, pero no hay con qué aplicarlo
+  const R = VXR = VH && filtra && !sinH ? enMeses(hm, vxCalc) : null, RD = VXD = rg ? vdCalc(rg) : null, Rq = RD || R;
   document.querySelectorAll('#secp .fg-lec:not(.tm-lec)').forEach(e => { e.hidden = vxOn(); });
-  vxFiltros(); if (sinH) vxAviso('Los meses elegidos no tienen ventas por hora: el registro empieza en febrero de 2026.'); vxKpi(R); vxHeat(R); vxProd(R); vxMes(R); vxCat(R); vxDia(R); vxFranja(R); vxTabla(R); vxDisp(R); vxHC(R); vxClientes(R); vxMapa(R);
+  vxFiltros(); if (sinH && !rg) vxAviso('Los meses elegidos no tienen ventas por hora: el registro empieza en febrero de 2026.');
+  enMeses(hm, () => { vxHeat(R); vxFranja(R); vxHC(R); });
+  vxKpi(Rq); vxProd(Rq); vxMes(Rq); vxCat(Rq); vxDia(Rq); vxTabla(Rq); vxDisp(Rq); vxClientes(Rq); vxMapa(Rq);
   if (!primera) ['vx-k', 'vx-p', 'vx-c', 'vx-b', 'vx-tb2', 'vx-hc', 'vx-q'].forEach(id => vxFx($(id)));
 }
 
 // barra de filtros: lo elegido, para quitarlo de uno en uno o todo junto
+// fechas: el periodo, las últimas semanas o dos fechas; el control queda fijo y solo cambia lo elegido
+function vxFechas() {
+  const el = $('vx-f'); if (!el) return;
+  if (!$('vx-fe')) {
+    el.innerHTML = `<nav class="gb vx-fe" id="vx-fe" aria-label="Fechas del análisis"></nav><span class="vx-fr" id="vx-fr"></span><span class="vx-chs" id="vx-chs"></span>`;
+    const op = [['p', '<span class="fe-l">Todo el periodo</span><span class="fe-c">Periodo</span>'], ...VFS.map(([k, l, c]) => [String(k), `<span class="fe-l">${l}</span><span class="fe-c">${c}</span>`]), ['r', 'Fechas']];
+    menu($('vx-fe'), op, vxFeK(), v => {
+      if (v === 'p') vxFecha(null);
+      else if (v !== 'r') vxFecha(+v);
+      else { const va = () => { const r = vfRango() || vfRango(2); vxFecha([vdIso(r.i0), vdIso(r.i1)]); };
+        if (VD) va(); else { vxAviso('Cargando las ventas por fecha…'); cargaVD().then(va).catch(vxFalla); } }
+    });
+  } else press($('vx-fe'), vxFeK());
+  const fr = $('vx-fr'), w = S.vx.w, r = vfRango();
+  if (!w || !r) { fr.innerHTML = ''; return; }
+  const dias = `<span class="vx-fd">${nf(r.n)} día${r.n > 1 ? 's' : ''}</span>`;
+  if (!Array.isArray(w)) { fr.innerHTML = `<b>${vdTxt(r.i0, r.i1)}</b>${dias}`; return; }
+  const mn = vdIso(0), mx = vdIso(VD.ND - 1);
+  fr.innerHTML = `<input type="date" class="vx-fi" id="vx-fa" min="${mn}" max="${mx}" value="${vdIso(r.i0)}" aria-label="Desde"><span aria-hidden="true">–</span><input type="date" class="vx-fi" id="vx-fb" min="${mn}" max="${mx}" value="${vdIso(r.i1)}" aria-label="Hasta">${dias}`;
+  const pon = () => { const a = $('vx-fa').value, b = $('vx-fb').value; if (a && b && /^\d{4}-\d\d-\d\d$/.test(a + '') && /^\d{4}-\d\d-\d\d$/.test(b + '')) vxFecha(a <= b ? [a, b] : [b, a]); };
+  fr.querySelectorAll('input').forEach(x => x.onchange = pon);
+}
+const vxFeK = () => { const w = S.vx.w; return !w ? 'p' : Array.isArray(w) ? 'r' : String(w); };
 function vxFiltros() {
-  const el = $('vx-f'), f = S.vx, ch = [], o = a => [...a].sort((x, y) => x - y);
+  vxFechas();
+  const el = $('vx-chs') || $('vx-f'), f = S.vx, ch = [], o = a => [...a].sort((x, y) => x - y);
   // un grupo de días (lunes a viernes, sábado y domingo) va en un solo botón; las horas seguidas, también
   if (['0,1,2,3,4', '5,6', '0,1,2,3,4,5,6'].includes(o(f.d).join())) ch.push(['d*', 0, diasTxt(f.d)]); else o(f.d).forEach(d => ch.push(['d', d, cap(DIAS_L[d])]));
   tramos(f.h).forEach(([a, b]) => ch.push(['h*', a * 32 + b, `${DET.h.horas[a]}:00 – ${DET.h.horas[b]}:59`]));
   o(f.b).forEach(b => ch.push(['b', b, FRJ[b][2]])); o(f.c).forEach(x => ch.push(['c', x, celdaTxt(x)]));
   f.cat.forEach(c => ch.push(['cat', c, DET.cats[c]])); f.prod.forEach(p => ch.push(['prod', p, DET.p.n[p]]));
   el.innerHTML = `${ch.map(([k, v, t]) => `<button type="button" class="vx-ch" data-k="${k}" data-v="${v}" aria-label="Quitar ${esc(t)}">${esc(t)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>`).join('')}
-    ${ch.length > 1 ? '<button type="button" class="vx-cl">Quitar todo</button>' : ''}<span class="vx-av" id="vx-av" role="status"></span>`;
+    ${ch.length + (f.w ? 1 : 0) > 1 ? '<button type="button" class="vx-cl">Quitar todo</button>' : ''}<span class="vx-av" id="vx-av" role="status"></span>`;
   el.querySelectorAll('.vx-ch').forEach(b => b.onclick = () => { const k = b.dataset.k, v = +b.dataset.v;
     if (k === 'd*') { S.vx.d = []; vxVa(); } else if (k === 'h*') { S.vx.h = S.vx.h.filter(j => j < v >> 5 || j > (v & 31)); vxVa(); } else vxSet(k, v); });
   const cl = el.querySelector('.vx-cl'); if (cl) cl.onclick = vxLimpia;
@@ -4022,9 +4152,11 @@ function vxKpi(R) {
   // indicadores de la selección: al pie de la tarjeta derecha, solo con un filtro (sin filtro, las tarjetas de arriba)
   const el = $('vx-k'), f = S.vx; if (!el) return;
   if (!R) { tiraPon(el, null); return; }
-  const dias = diasDe(R.msk), lid = (() => { let b = -1; for (let p = 0; p < R.pV.length; p++) if (R.pV[p] > 0 && (b < 0 || R.pV[p] > R.pV[b])) b = p; return b; })();
+  const dias = R.rango ? R.dias : diasDe(R.msk), lid = (() => { let b = -1; for (let p = 0; p < R.pV.length; p++) if (R.pV[p] > 0 && (b < 0 || R.pV[p] > R.pV[b])) b = p; return b; })();
   const totP = R.pV.reduce((a, b) => a + b, 0), quien = f.prod.length === 1 && !f.cat.length ? 'con el producto' : f.cat.length === 1 && !f.prod.length ? 'con la categoría' : '';
-  tiraPon(el, [{l: 'Ventas', v: usd(R.sV / 100), s: (R.tV ? pct(R.sV / R.tV * 100) + ' de la venta' : '') + ' · sin IVA'},
+  // con un rango: la venta frente a los días anteriores de igual largo; sin otro filtro, la parte de la venta es todo el rango
+  const todo = R.rango && !vxQue(f) && !f.d.length, cmp = R.rango && R.sVp > 0 ? `${R.sV >= R.sVp ? '+' : '−'}${pct(Math.abs(R.sV / R.sVp - 1) * 100)} frente a los ${nf(R.nd)} días previos` : '';
+  tiraPon(el, [{l: 'Ventas', v: usd(R.sV / 100), s: [!todo && R.tV ? pct(R.sV / R.tV * 100) + ' de la venta' : '', cmp || (todo ? nf(dias) + ' días con venta' : ''), 'sin IVA'].filter(Boolean).join(' · ')},
     {l: 'Transacciones', v: nf(R.sN), s: (dias ? nf(R.sN / dias, 1) + ' por día' : '') + (R.aprox ? ' · suma de las facturas de cada elegido' : quien ? ' · facturas ' + quien : '')},
     {l: 'Ticket', v: R.sN && !R.aprox ? usd(R.sV / 100 / R.sN, 2) : '—', s: R.aprox ? 'no se calcula: una factura puede llevar varios de los elegidos' : quien ? 'gasto por factura ' + quien : 'sin IVA'},
     f.prod.length ? {l: 'Margen', v: R.sV ? pct((R.sV - R.sC) / R.sV * 100) : '—', s: f.prod.length > 1 || f.cat.length ? 'de lo elegido en la selección' : 'del producto en la selección'}
@@ -4042,7 +4174,9 @@ function vxHeat(R) {
   const all = M_.flat().filter(v => v != null), max = Math.max(...all, 1e-9), chico = max < 20;
   const fmt = v => md === 'v' ? usd(v, chico ? 2 : 0) : nf(v, 1), num = v => md === 'v' ? nf(v, chico ? 1 : 0) : nf(v, 1);
   const pk = picoMapa(M_), msk = vxMask(f), hs = vxHoras(f), cs = new Set(f.c), key = md + NH;
-  $('vx-t8').textContent = 'Venta promedio por hora y día' + (filt ? ' · ' + vxTxt(true) + ' · sin IVA' : '');
+  // con un rango de fechas: los meses completos del rango, y sin elegir horas
+  el.classList.toggle('sinh', !!S.vx.w && !!VD);
+  $('vx-t8').textContent = 'Venta promedio por hora y día' + vxMesesH() + (filt ? ' · ' + vxTxt(true) + ' · sin IVA' : '');
   if (el.dataset.k !== key) {
     // arriba de los días, los dos grupos de la semana: un toque elige los cinco días o los dos del fin de semana
     let html = '<span></span>' + VXG.map(([l, ds, c], g) => `<button type="button" class="hg" data-g="${g}" style="grid-column:span ${ds.length}" aria-label="Elegir ${l.toLowerCase()}"><span class="hg-l">${l}</span><span class="hg-c" aria-hidden="true">${c}</span></button>`).join('') + '<span></span>';
@@ -4134,7 +4268,7 @@ function vxCat(R) {
   if (!R) { const C = selCat(), t = C.reduce((a, x) => a + x.v, 0); rows = C.map(x => ({id: DET.cats.indexOf(x.cat), n: x.cat, v: x.v, sh: t ? x.v / t * 100 : 0})); }
   else { const t = R.kV.reduce((a, b) => a + b, 0); rows = [...R.kV].map((v, c) => ({id: c, n: DET.cats[c], v: v / 100, sh: t ? v / t * 100 : 0})).filter(x => x.v > 0).sort((a, b) => b.v - a.v); }
   const top = rows.slice(0, 10); f.cat.forEach(c => { if (!top.some(x => x.id === c)) { const x = rows.find(x => x.id === c); if (x) top.push(x); } });
-  $('vx-tc').textContent = 'Categorías' + (R && vxCuando() ? ' · ' + cuandoTxt() : '');
+  $('vx-tc').textContent = 'Categorías' + (R && cuandoTxt() ? ' · ' + cuandoTxt() : '');
   vxLista(el, top, on, 'c', 'Sin ventas con este filtro.', true);
   el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => vxSet('cat', +b.dataset.c));
 }
@@ -4142,13 +4276,14 @@ function vxCat(R) {
 // meses: transacciones (línea con sombra) y ticket (línea); tocar un mes enfoca el periodo
 function vxMes(R) {
   const el = $('vx-m'); if (!el) return;
+  if (R && R.rango) { vxMesD(el, R); return; }
   const k = K(), f = S.vx; let bars, line, need = null;
   if (!R) { const rP = calc(SI()); need = rP.pe ? rP.pe / rP.ticket : null; bars = SER(M.transacciones); line = PER.map(q => calc([ix(q)]).ticket); }
   else { bars = PER.map(q => R.mN[ix(q)] || null); line = PER.map(q => { const m = ix(q); return R.mN[m] && !R.aprox ? R.mV[m] / 100 / R.mN[m] : null; }); }
   $('vx-tm').textContent = R ? (R.aprox ? 'Facturas de cada elegido, sumadas · ' : 'Transacciones y ticket · ') + vxTxt() : 'Transacciones y ticket promedio (I11)';
   const c0 = R ? k.li : k.ol, col = PER.map(q => dimA(c0, ix(q))), hl = need ? {lines: [{v: need, c: k.ac, t: `punto de equilibrio: ${nf(need)} al mes`}]} : null;
   const ch = VXC.m;
-  if (ch && ch.canvas && ch.canvas.isConnected) {
+  if (ch && ch.canvas && ch.canvas.isConnected && !ch._dia) {
     const d = ch.data.datasets; ch.data.labels = LBP(); d[0].data = line; d[1].data = bars; d[1].borderColor = c0; d[1].backgroundColor = sombra(c0, .36); d[1].pointBackgroundColor = col;
     ch.options.plugins.hl = hl; ch.options.scales.y.suggestedMax = need ? need * 1.08 : undefined;
     Object.assign(ch.options.scales.y2, R ? {suggestedMin: undefined, suggestedMax: undefined} : {suggestedMin: 6, suggestedMax: 11});
@@ -4167,6 +4302,7 @@ function vxMes(R) {
 // venta promedio diaria de cada mes en líneas con sombra: lunes a viernes y sábado y domingo (el mapa ya muestra cada día); tocar un mes enfoca el periodo
 function vxDia(R) {
   const el = $('vx-d'); if (!el) return;
+  if (R && R.rango) { vxDiaD(el, R); return; }
   if (!DET || !DET.h || !DET.h.d.some(r => r.some(x => x))) { el.innerHTML = sinHoras(); VXC.d = null; return; }
   const k = K(), f = S.vx, H = DET.h, NH = H.horas.length, filt = !!R && vxQue(f), msk = vxMask(f);
   const tiene = d => !msk || H.horas.some((_, j) => msk[d * NH + j]);
@@ -4179,13 +4315,44 @@ function vxDia(R) {
   const fm = v => usd(v, filt && v < 20 ? 2 : 0), ds = L.map(([l, data, c], i) => ({label: l, data, borderColor: c, backgroundColor: sombra(c, i ? .14 : .4), fill: 'origin', borderWidth: 2.4, tension: 0, spanGaps: false,
     pointRadius: ptR(4), pointBackgroundColor: PER.map(q => dimA(c, ix(q))), pointBorderColor: k.sf, pointBorderWidth: 1.5, fmt: fm}));
   const ch = VXC.d;
-  if (ch && ch.canvas && ch.canvas.isConnected && ch.data.datasets.length === ds.length) {
+  if (ch && ch.canvas && ch.canvas.isConnected && !ch._dia && ch.data.datasets.length === ds.length) {
     ch.data.labels = LBP(); ch.data.datasets.forEach((x, i) => Object.assign(x, ds[i])); ch.update(); return; }
   el.innerHTML = cv(240, id => { VXC.d = mk(id, {type: 'line', data: {labels: LBP(), datasets: ds},
     options: {...opt({legend: ds.length > 1, yf: v => nf(v)}), animation: {duration: 450, easing: 'easeOutQuart'},
       onClick: (e, els) => { if (els.length) mesFoco(PER[els[0].index]); }, onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
       scales: {x: {...axX, ticks: {maxRotation: 0}}, y: {...axY(v => nf(v)), beginAtZero: true}}}}); });
   flush(el);
+}
+
+// con un rango de fechas, la evolución va día a día: los días sin venta (tienda cerrada) o fuera de los días elegidos quedan vacíos
+const vdEtq = R => [...Array(R.nd)].map((_, t) => `${DIAS[vdSem(R.i0 + t)]} ${vdCorto(R.i0 + t)}`);
+const vdPto = (R, r) => R.nd > 45 ? 0 : r;
+function vxGrafD(key, el, alto, cfg, upd) {
+  const ch = VXC[key];
+  if (ch && ch.canvas && ch.canvas.isConnected && ch._dia) { upd(ch); ch.update(); return; }
+  el.innerHTML = cv(alto, id => { VXC[key] = mk(id, cfg()); VXC[key]._dia = true; });
+  flush(el);
+}
+function vxMesD(el, R) {
+  const k = K(), L = vdEtq(R), n = [...R.dN].map((x, t) => R.abre[t] ? x : null), tk = n.map((x, t) => x && !R.aprox ? R.dV[t] / 100 / x : null);
+  $('vx-tm').textContent = (R.aprox ? 'Facturas de cada elegido por día, sumadas · ' : 'Transacciones y ticket por día · ') + vxTxt();
+  vxGrafD('m', el, 300, () => ({type: 'line', data: {labels: L, datasets: [
+      {label: 'Ticket promedio', data: tk, yAxisID: 'y2', borderColor: k.lb, backgroundColor: k.lb, borderWidth: 2.2, pointRadius: vdPto(R, 3), pointHoverRadius: 5, pointBackgroundColor: k.lb, pointBorderColor: k.sf, pointBorderWidth: 1.2, tension: 0, spanGaps: false, fmt: v => usd(v, 2)},
+      {label: 'Transacciones', data: n, borderColor: k.li, backgroundColor: sombra(k.li, .36), fill: 'origin', borderWidth: 2.2, pointRadius: vdPto(R, 3), pointHoverRadius: 5, pointBackgroundColor: k.li, pointBorderColor: k.sf, pointBorderWidth: 1.2, tension: 0, spanGaps: false, fmt: v => nf(v)}]},
+    options: {...opt({}), animation: {duration: 450, easing: 'easeOutQuart'},
+      scales: {x: {...axX, ticks: {maxRotation: 0, autoSkip: true, maxTicksLimit: 8}}, y: {...axY(v => nf(v)), beginAtZero: true, title: {display: true, text: 'transacciones al día', color: k.ol, font: {size: 10, weight: 600}}},
+        y2: {position: 'right', grid: {display: false}, border: {display: false}, title: {display: true, text: 'ticket promedio sin IVA', color: k.lb, font: {size: 10, weight: 600}}, ticks: {color: k.lb, maxTicksLimit: 5, callback: v => usd(v, v < 10 ? 2 : 0)}}}}}),
+    ch => { const d = ch.data.datasets; ch.data.labels = L; d[0].data = tk; d[1].data = n; d.forEach(x => { x.pointRadius = vdPto(R, 3); }); });
+}
+function vxDiaD(el, R) {
+  const k = K(), L = vdEtq(R), v = [...R.dV].map((x, t) => R.abre[t] ? x / 100 : null), pr = R.dias ? R.sV / 100 / R.dias : null;
+  const hl = pr ? {lines: [{v: pr, c: k.dk, dash: [2, 3], t: 'promedio ' + usd(pr, pr < 20 ? 2 : 0) + ' al día', left: true}]} : null, fm = x => usd(x, pr && pr < 20 ? 2 : 0);
+  $('vx-td').textContent = 'Venta por día · ' + vxTxt() + ' · USD sin IVA';
+  vxGrafD('d', el, 240, () => ({type: 'line', data: {labels: L, datasets: [{label: 'Venta del día', data: v, borderColor: k.li, backgroundColor: sombra(k.li, .4), fill: 'origin', borderWidth: 2.2, tension: 0, spanGaps: false,
+      pointRadius: vdPto(R, 3), pointHoverRadius: 5, pointBackgroundColor: k.li, pointBorderColor: k.sf, pointBorderWidth: 1.2, fmt: fm}]},
+    options: {...opt({legend: false, yf: x => nf(x), hl}), animation: {duration: 450, easing: 'easeOutQuart'},
+      scales: {x: {...axX, ticks: {maxRotation: 0, autoSkip: true, maxTicksLimit: 8}}, y: {...axY(x => nf(x)), beginAtZero: true}}}}),
+    ch => { const d = ch.data.datasets[0]; ch.data.labels = L; d.data = v; d.fmt = fm; d.pointRadius = vdPto(R, 3); ch.options.plugins.hl = hl; });
 }
 
 // franjas horarias: tabla; tocar una fila filtra la franja
@@ -4200,7 +4367,7 @@ function vxFranja(R) {
     rows = FRJ.map(([a, b_, l], b) => { let u = 0, o = 0; for (let d = 0; d < 7; d++) for (let j = 0; j < NH; j++) if (H[j] >= a && H[j] < b_) { u += R.cV[d * NH + j]; o += R.cN[d * NH + j]; }
       return {f: l, usd: u / 100, pv: tv ? u / tv * 100 : 0, pt: tn ? o / tn * 100 : 0, tk: o && !R.aprox ? u / 100 / o : null, _b: b}; });
   }
-  $('vx-tb').textContent = 'Ventas por franja horaria' + (filt ? ' · ' + vxTxt(true) + ' · sin IVA' : ' · con IVA');
+  $('vx-tb').textContent = 'Ventas por franja horaria' + vxMesesH() + (filt ? ' · ' + vxTxt(true) + ' · sin IVA' : ' · con IVA');
   el.innerHTML = dt({cols: [{k: 'f', l: 'Franja', b: true}, {k: 'usd', l: filt ? 'Ventas' : 'Ventas con IVA', t: 'usd', bar: true}, {k: 'pv', l: '% ventas', t: 'pct', heat: 1}, {k: 'pt', l: '% trans.', t: 'pct'}, {k: 'tk', l: 'Ticket', t: 'usd', d: 2}],
     rows, search: false, foot: {usd: 'sum', pv: 'sum', pt: 'sum', tk: R_ => { const u = R_.reduce((a, r) => a + (r.usd || 0), 0), n = R_.reduce((a, r) => a + (r.tk ? r.usd / r.tk : 0), 0); return n ? u / n : null; }}, mark: r => f.b.includes(r._b), click: r => vxSet('b', r._b), name: 'franjas'});
   flush(el);
@@ -4223,7 +4390,7 @@ function vxTabla(R) {
     cols = [{k: 'p', l: 'Producto', sub: 'cat'}, {k: 'v', l: 'Ventas', t: 'usd', bar: true}, {k: 'sh', l: '% de la selección', t: 'pct', heat: 1}, {k: 'mg', l: 'Margen USD', t: 'usd'}, {k: 'mgp', l: 'Margen %', t: 'pct'}, tag, {k: 'n', l: 'Facturas', t: 'num'}];
   }
   const tab = S.vw['vx-tb'] || 'v', nNeg = rows.filter(r => r.mg < 0).length, nav = $('vx-tbn');
-  if (nav) menu(nav, [['v', 'Más venta'], ['m', 'Más margen'], ['n', `Margen negativo · ${nf(nNeg)}`]], tab, v => { S.vw['vx-tb'] = v; vxTabla(VXR); });
+  if (nav) menu(nav, [['v', 'Más venta'], ['m', 'Más margen'], ['n', `Margen negativo · ${nf(nNeg)}`]], tab, v => { S.vw['vx-tb'] = v; vxTabla(VXD || VXR); });
   const vista = tab === 'm' ? [...rows].sort((a_, b_) => b_.mg - a_.mg) : tab === 'n' ? rows.filter(r => r.mg < 0).sort((a_, b_) => a_.mg - b_.mg) : rows;
   $('vx-tt').textContent = (tab === 'm' ? 'Productos con más margen' : tab === 'n' ? 'Productos vendidos bajo su costo' : 'Productos con más venta') + (R && vxTC() ? ' · ' + vxTC() : '' + perT());
   el.innerHTML = dt({cols, rows: vista.slice(0, 600), filters: R ? ['nivel', 'cat'] : ['nivel', 'cat', 'c'], top: 15, unit: 'productos', name: tab === 'n' ? 'productos_margen_negativo' : tab === 'm' ? 'productos_margen' : 'productos', mark: r => f.prod.includes(r._p), click: r => vxSet('prod', r._p)});
@@ -4238,7 +4405,7 @@ function vxDisp(R) {
   const P = selProd(), mp = P.mg, disp = P.idx.slice(0, 250).map(p => ({...pRow(P, p), _p: p})).filter(x => x.mgp != null && x.mgp > -40 && x.mgp < 80);
   const xs = disp.map(x => x.v), xmin = Math.max(1, Math.min(...xs) * .8), xmax = Math.max(...xs) * 1.25;
   const TK = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].filter(t => t >= xmin && t <= xmax);
-  const vivo = p => !VXR || (VXR.pV[p] > 0 && (!S.vx.prod.length || S.vx.prod.includes(p)));
+  const vivo = p => { const R_ = VXD || VXR; return !R_ || (R_.pV[p] > 0 && (!S.vx.prod.length || S.vx.prod.includes(p))); };
   el.innerHTML = cv(280, id => { const k = K(), G_ = [['Sobre el margen promedio', d => d.mgp >= mp, k.ol], ['Bajo el margen promedio', d => d.mgp >= 0 && d.mgp < mp, k.lb], ['Vendidos bajo el costo', d => d.mgp < 0, k.al]];
     VXC.s = mk(id, {type: 'scatter', data: {datasets: G_.map(([l, fn, c]) => ({label: l, data: disp.filter(fn).map(d => ({x: d.v, y: d.mgp, n: d.p, p: d._p})),
         backgroundColor: cx => cx.raw && !vivo(cx.raw.p) ? c + '22' : c + 'd9', borderColor: cx => cx.raw && !vivo(cx.raw.p) ? 'transparent' : k.sf, borderWidth: .8,
@@ -4260,7 +4427,7 @@ function vxHC(R) {
     HC = {horas: H, ci: top, cats: top.map(c => DET.cats[c]), pct: top.map(c => [...R.hk[c]].map((x, j) => R.hT[j] > 0 ? x / R.hT[j] * 100 : null))};
   } else { const B = selHoraCat(); if (B) HC = {...B, ci: B.cats.map(c => DET.cats.indexOf(c))}; }
   if (!HC) { el.innerHTML = sinHoras(); return; }
-  $('vx-th').textContent = 'Peso de cada categoría en la venta de cada hora · %' + (R && R.dias ? ' · ' + diasTxt([0, 1, 2, 3, 4, 5, 6].filter(d => R.dias[d])) : '');
+  $('vx-th').textContent = 'Peso de cada categoría en la venta de cada hora · %' + vxMesesH() + (R && R.dias ? ' · ' + diasTxt([0, 1, 2, 3, 4, 5, 6].filter(d => R.dias[d])) : '');
   const mx = Math.max(...HC.pct.flat().filter(v => v != null), 1e-9), kS = new Set(f.cat), hs = vxHoras(f);
   let g = '<span></span>' + HC.horas.map((h, j) => `<button type="button" class="hh${hs.has(j) ? ' on' : ''}" data-j="${j}" aria-pressed="${hs.has(j)}" aria-label="Sumar de ${h}:00 a ${h}:59 a la selección">${h}</button>`).join('');
   HC.cats.forEach((c, i) => {
@@ -4274,6 +4441,7 @@ function vxHC(R) {
   el.querySelectorAll('button').forEach(b => b.onclick = () => {
     const c = b.dataset.c, j = b.dataset.j;
     // una celda suma su categoría y su hora; si ya estaban las dos, las quita
+    if (c != null && j != null && S.vx.w) { vxSet('cat', +c); return; }   // con un rango de fechas, la celda solo elige su categoría
     if (c != null && j != null) { const f_ = S.vx, cOn = f_.cat.includes(+c), hOn = vxHoras().has(+j);
       if (cOn && hOn) { f_.cat = f_.cat.filter(x => x !== +c); vxHora(+j); return; }
       if (!cOn) { f_.cat.push(+c); f_.prod = f_.prod.filter(p => DET.p.c[p] !== +c); } if (!hOn) f_.h.push(+j); vxVa(); }
@@ -4284,6 +4452,13 @@ function vxHC(R) {
 // clientes por mes: con filtro, las facturas, el ticket y la venta de la selección en cada mes
 function vxClientes(R) {
   const el = $('vx-q'); if (!el) return;
+  if (R && R.rango) {
+    const rows = []; for (let t = 0; t < R.nd; t++) { if (!R.abre[t]) continue; const n = R.dN[t], v = R.dV[t] / 100; rows.push({f: `${cap(DIAS_L[vdSem(R.i0 + t)])} ${vdCorto(R.i0 + t)}`, n: n || null, tk: n && !R.aprox ? v / n : null, v: v || null}); }
+    $('vx-tq').textContent = 'Clientes por día · ' + vxTxt();
+    el.innerHTML = dt({cols: [{k: 'f', l: 'Día', b: true}, {k: 'n', l: R.aprox || vxQue() ? 'Facturas' : 'Transacciones', t: 'num', bar: true}, {k: 'tk', l: 'Ticket', t: 'usd', d: 2, heat: 1}, {k: 'v', l: 'Ventas sin IVA', t: 'usd'}],
+      rows, search: false, top: 999, foot: {n: 'sum', v: 'sum', tk: R_ => { const u = R_.reduce((a, r) => a + (r.v || 0), 0), n = R_.reduce((a, r) => a + (r.n || 0), 0); return n && !R.aprox ? u / n : null; }}, footL: 'Rango', name: 'ventas_por_dia'});
+    flush(el); return;
+  }
   const f = S.vx; let rows;
   if (!R) rows = mesRows(i => ({n: M.transacciones[i], tk: calc([i]).ticket, v: M.ventas[i], g: growth(i), dia: M.transacciones[i] / DIAS_MES[i]}));
   else rows = mesRows(i => { const n = R.mN[i] || 0, v = R.mV[i] / 100, dd = diasDe(R.msk, [i]), pv = i > 0 ? R.mV[i - 1] : 0;
@@ -4293,16 +4468,20 @@ function vxClientes(R) {
     rows, search: false, mark: markSel, click: r => mesFoco(D.meses[r._i]), name: 'clientes'});
   flush(el);
 }
-// código del filtro en el enlace de la vista, uno por elemento: c5.5 (celda), d5 (día), h5 (hora), b1 (franja), k12 (categoría), p345 (producto)
-const vxCod = () => { const f = S.vx; return [...f.d.map(d => 'd' + d), ...f.h.map(j => 'h' + j), ...f.b.map(b => 'b' + b), ...f.c.map(x => `c${x >> 5}.${x & 31}`), ...f.cat.map(c => 'k' + c), ...f.prod.map(p => 'p' + p)].join('-'); };
+// código del filtro en el enlace de la vista, uno por elemento: c5.5 (celda), d5 (día), h5 (hora), b1 (franja), k12 (categoría), p345 (producto),
+// w2 (últimas 2 semanas) o r20260901.20260915 (del 1 al 15 de septiembre de 2026)
+const vxCod = () => { const f = S.vx, w = f.w; return [...(!w ? [] : Array.isArray(w) ? ['r' + w.map(x => x.replace(/-/g, '')).join('.')] : ['w' + w]), ...f.d.map(d => 'd' + d), ...f.h.map(j => 'h' + j), ...f.b.map(b => 'b' + b), ...f.c.map(x => `c${x >> 5}.${x & 31}`), ...f.cat.map(c => 'k' + c), ...f.prod.map(p => 'p' + p)].join('-'); };
 function vxDeCod(s) {
   const f = VX0(), NH = DET.h.horas.length, mete = (k, v) => { if (!f[k].includes(v)) f[k].push(v); };
   String(s || '').split('-').forEach(t => {
-    const m = /^([cdhbkp])(\d+)(?:\.(\d+))?$/.exec(t); if (!m) return; const a = +m[2], b = m[3] != null ? +m[3] : null;
+    const r = /^r(\d{4})(\d\d)(\d\d)\.(\d{4})(\d\d)(\d\d)$/.exec(t); if (r) { f.w = [`${r[1]}-${r[2]}-${r[3]}`, `${r[4]}-${r[5]}-${r[6]}`]; return; }
+    const m = /^([cdhbkpw])(\d+)(?:\.(\d+))?$/.exec(t); if (!m) return; const a = +m[2], b = m[3] != null ? +m[3] : null;
+    if (m[1] === 'w') { if (a >= 1 && a <= 4) f.w = a; return; }
     if (m[1] === 'c' && a < 7 && b != null && b < NH) mete('c', a * 32 + b); else if (m[1] === 'd' && a < 7) mete('d', a);
     else if (m[1] === 'h' && a < NH) mete('h', a); else if (m[1] === 'b' && a < FRJ.length) mete('b', a);
     else if (m[1] === 'k' && a < DET.cats.length) mete('cat', a); else if (m[1] === 'p' && a < DET.p.n.length) mete('prod', a);
   });
+  if (f.w) { f.h = []; f.b = []; f.c = []; }   // las horas no se cruzan con fechas
   return f;
 }
 
@@ -5528,12 +5707,12 @@ const vnAlto = () => { vxAlto(); if (!VNR) { VNR = 1; addEventListener('resize',
 
 /* ventas y clientes: cada figura de siempre, por separado */
 const VXF = {
-  m: () => FIG(0, '<span id="vx-tm">Transacciones y ticket promedio (I11)</span>', '<div id="vx-m"></div>', {i: 'Transacciones de cada mes y ticket promedio sin IVA (I11). Toca un mes para enfocar el periodo en él.'}),
-  q: () => FIG(0, '<span id="vx-tq">Clientes por mes</span>', '<div id="vx-q"></div>', {i: 'Transacciones, ticket y crecimiento de cada mes. Toca un mes para enfocar el periodo en él.'}),
-  b: () => FIG(0, '<span id="vx-tb">Ventas por franja horaria</span>', '<div id="vx-b"></div>', {i: 'Participación de cada franja horaria en las ventas y las transacciones, y su ticket. Toca una o varias franjas para sumarlas a la selección.'}),
+  m: () => FIG(0, '<span id="vx-tm">Transacciones y ticket promedio (I11)</span>', '<div id="vx-m"></div>', {i: 'Transacciones de cada mes y ticket promedio sin IVA (I11). Toca un mes para enfocar el periodo en él. Con un rango de fechas, cada día del rango; los días sin venta quedan vacíos.'}),
+  q: () => FIG(0, '<span id="vx-tq">Clientes por mes</span>', '<div id="vx-q"></div>', {i: 'Transacciones, ticket y crecimiento de cada mes. Toca un mes para enfocar el periodo en él. Con un rango de fechas, cada día con venta del rango y su total.'}),
+  b: () => FIG(0, '<span id="vx-tb">Ventas por franja horaria</span>', '<div id="vx-b"></div>', {i: 'Participación de cada franja horaria en las ventas y las transacciones, y su ticket. Toca una o varias franjas para sumarlas a la selección. Con un rango de fechas se ven los meses completos del rango: el registro por fecha no tiene hora.'}),
   hm: () => { const h = selHoras(); return FIG(8, '<span id="vx-t8">Venta promedio por hora y día</span>', '<div class="hm vxh" id="hm" role="group" aria-label="Venta promedio por hora y día"></div><div class="hm-foot"><span class="hm-info" id="hm-info"></span><span class="hm-lg"><em>Menos</em><i></i><em>Más</em></span></div>',
-    {tools: '<nav class="gb hm-mode" id="hm-mode" aria-label="Medida"></nav>', i: `Días de operación regular${h ? ' de ' + mesesL(h.meses) : ''}. Promedio de cada día de la semana en cada hora, con IVA; con una categoría o un producto elegido, ventas sin IVA de las facturas unidas a sus órdenes. Toca días, horas o celdas para sumarlos a la selección y tócalos otra vez para quitarlos; las celdas rayadas son horas en que la tienda está cerrada.`}); },
-  d: () => FIG(0, '<span id="vx-td">Venta promedio diaria por mes</span>', '<div id="vx-d"></div>', {i: 'Venta promedio por día de operación en cada mes, con IVA: de lunes a viernes y de sábado y domingo. Con días, horas o franjas elegidos, solo esa parte de la semana; con categorías o productos, ventas sin IVA. Toca un mes para enfocar el periodo en él.'}),
+    {tools: '<nav class="gb hm-mode" id="hm-mode" aria-label="Medida"></nav>', i: `Días de operación regular${h ? ' de ' + mesesL(h.meses) : ''}. Promedio de cada día de la semana en cada hora, con IVA; con una categoría o un producto elegido, ventas sin IVA de las facturas unidas a sus órdenes. Toca días, horas o celdas para sumarlos a la selección y tócalos otra vez para quitarlos; las celdas rayadas son horas en que la tienda está cerrada. Con un rango de fechas se ven los meses completos del rango y solo se eligen días: el registro por fecha no tiene hora.`}); },
+  d: () => FIG(0, '<span id="vx-td">Venta promedio diaria por mes</span>', '<div id="vx-d"></div>', {i: 'Venta promedio por día de operación en cada mes, con IVA: de lunes a viernes y de sábado y domingo. Con días, horas o franjas elegidos, solo esa parte de la semana; con categorías o productos, ventas sin IVA. Toca un mes para enfocar el periodo en él. Con un rango de fechas, la venta sin IVA de cada día y su promedio diario.'}),
   p7: () => FG.f7(280),
   s: () => FIG(0, 'Venta y margen de los 250 productos con más venta', '<div id="vx-s"></div>', {i: `Eje horizontal en escala logarítmica: venta de cada producto de ${selL()}. Con un filtro, se resaltan los productos que se venden en la selección.`}),
   t: () => FIG(0, '<span id="vx-tt">Productos</span>', '<nav class="gb vw vx-tbn" id="vx-tbn" aria-label="Tabla"></nav><div id="vx-tb2"></div>', {i: `Margen promedio por producto de ${selL()}: ${pct(selProd().mg)}. Toca filas para sumar productos a la selección.`}),
@@ -5620,7 +5799,7 @@ const VN = {
     },
     // totales de lo elegido, al pie de la tarjeta de la derecha (solo con algo elegido)
     tira: () => '<dl class="fz-ind" id="vx-k" hidden></dl>',
-    pinta: () => { const n = $('hm-mode'), q = $('vx-pq'); if (n && !n.querySelector('button')) menu(n, [['v', 'Ventas'], ['t', 'Transacciones']], S.hm || 'v', v => { S.hm = v; vxHeat(VXR); }); if (q) q.oninput = () => { S.vxq = q.value; vxProd(VXR); }; vxPintar(true); },
+    pinta: () => { const n = $('hm-mode'), q = $('vx-pq'); if (n && !n.querySelector('button')) menu(n, [['v', 'Ventas'], ['t', 'Transacciones']], S.hm || 'v', v => { S.hm = v; enMeses(vxHM(), () => vxHeat(VXR)); }); if (q) q.oninput = () => { S.vxq = q.value; vxProd(VXD || VXR); }; vxPintar(true); },
     listo: () => { vnAlto(); if (vxOn() || !VH) cargaVH().then(() => { if (vxOn()) vxPintar(); }).catch(() => { if (vxOn()) vxFalla(); }); }
   },
   inv: {
@@ -6110,7 +6289,7 @@ const VXMAPA = () => FIG(0, '<span id="vx-tmt">Mapa de productos</span>', '<div 
     i: 'Cada cuadro es un producto y su área, su venta en la selección. Sigue el periodo y los filtros del análisis. Primero se ven las categorías: toca una o varias para ver sus productos (y filtrar el análisis por ellas) y toca productos para sumarlos al análisis. El nombre de una categoría, arriba del mapa, la quita.'});
 function vxMapa(R) {
   const el = $('vx-mapa'); if (!el) return;
-  const nav = $('vx-tmm'); if (nav && !nav.dataset.on) { nav.dataset.on = 1; nav.onclick = e => { const b = e.target.closest('button[data-m]'); if (!b) return; TM_MODO = b.dataset.m; nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); vxMapa(VXR); }; }
+  const nav = $('vx-tmm'); if (nav && !nav.dataset.on) { nav.dataset.on = 1; nav.onclick = e => { const b = e.target.closest('button[data-m]'); if (!b) return; TM_MODO = b.dataset.m; nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); vxMapa(VXD || VXR); }; }
   const P = selProd(); if (!P) { tmVacio(el, 'Sin datos de productos.'); return; }
   const f = S.vx, Vv = R ? R.pV : P.V, Cv = R ? R.pC : P.C, Nv = R ? R.pN : P.N, meta = qv('I1', 'me') ?? 17;
   const ids = []; for (let p = 0; p < Vv.length; p++) if (Vv[p] > 0) ids.push(p); ids.sort((a, b) => Vv[b] - Vv[a]);
@@ -6192,7 +6371,7 @@ function abMapa() {
   tmPanel(el, grupos, {lec, det, sel: AB_SEL, leg: `<div class="tmap-cat">${tipos.map(t => `<span><i style="background:${cT(t).c}"></i>${esc(t)}</span>`).join('')}</div>`, toca: (k, v) => { if (k !== 'id') return; AB_SEL = AB_SEL === v ? null : v; abMapa(); }});
 }
 // al cambiar el tamaño de la ventana, los mapas a la vista se vuelven a medir
-let TMR = 0; addEventListener('resize', () => { clearTimeout(TMR); TMR = setTimeout(() => { if ($('vx-mapa')) vxMapa(VXR); if ($('ix-mapa') && IV) ixMapa(ixCalc()); if ($('ab-mapa')) abMapa(); }, 200); });
+let TMR = 0; addEventListener('resize', () => { clearTimeout(TMR); TMR = setTimeout(() => { if ($('vx-mapa')) vxMapa(VXD || VXR); if ($('ix-mapa') && IV) ixMapa(ixCalc()); if ($('ab-mapa')) abMapa(); }, 200); });
 /* ---------- análisis de productos: matriz de rotación (filas) por venta o margen (columnas); cada producto es un cuadro de vidrio
    llenado según su merma. A la derecha, el panel de control; al pie y a la derecha de la matriz, los totales de cada columna y fila ---------- */
 // filas: vueltas al año del inventario (arriba gira más); columnas: venta del periodo o margen (a la izquierda, más)

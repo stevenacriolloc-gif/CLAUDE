@@ -26,6 +26,7 @@ PLANTILLA = os.path.join(BASE, "templates", "index.html")
 VENTAS_HORA = os.path.join(BASE, "datos_publicados", "ventas_hora.json")   # venta por día, hora y producto: se pide aparte
 INVENTARIO = os.path.join(BASE, "datos_publicados", "inventario.json")     # entradas, conteos y merma por producto: se pide aparte
 EXISTENCIA = os.path.join(BASE, "datos_publicados", "existencia.json")   # existencia de cada producto día a día: se pide producto por producto
+VENTAS_DIA = os.path.join(BASE, "datos_publicados", "ventas_dia.json")   # venta por fecha y producto (sin hora): se pide al elegir un rango de fechas
 _existencia = {}
 INICIO, FIN = '<script type="application/json" id="cuma-data">', "</script>"
 # Lo que se recalcula desde los Excel; el resto (inventario, horas, supuestos del informe) viene de la instantánea.
@@ -104,6 +105,12 @@ def api():
 def ventas_hora():
     """Venta por día de la semana, hora y producto. Va aparte para no cargar la página de inicio; pide la misma clave que el tablero."""
     return send_file(VENTAS_HORA, mimetype="application/json", conditional=True, max_age=0)
+
+
+@app.get("/api/ventas-dia")
+def ventas_dia():
+    """Venta por fecha y producto, sin hora (cuma/ventas_dia.py). Va aparte, como la venta por hora, y pide la misma clave que el tablero."""
+    return send_file(VENTAS_DIA, mimetype="application/json", conditional=True, max_age=0)
 
 
 @app.get("/api/inventario")
