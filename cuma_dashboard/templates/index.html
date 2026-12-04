@@ -631,8 +631,8 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .tile:not(.big):not(.hmt):not(.more):hover{border-color:var(--ink-strong);background:var(--card-bg)}
 .tile .t-lab{font-family:var(--font);font-size:14px;font-weight:500;color:var(--ink-strong);line-height:1.3;min-width:0}
 .tile:not(.big) .t-h{align-items:flex-start;gap:10px}
-.st-badge{flex:none;font-family:var(--font);font-size:11.5px;font-weight:600;line-height:1;padding:5px 8px;border:1px solid currentColor;border-radius:2px;white-space:nowrap;background:var(--card-bg);font-variant-numeric:tabular-nums}
-.st-badge.ok{color:var(--ok)}.st-badge.warn{color:var(--warn)}.st-badge.bad{color:var(--bad)}
+.st-badge{--sx:var(--sem-na);flex:none;position:relative;display:inline-flex;align-items:center;gap:6px;font-family:var(--font);font-size:11.5px;font-weight:600;line-height:1;padding:5px 9px 5px 8px;border:0;border-radius:2px;white-space:nowrap;color:var(--ink-strong);background:color-mix(in srgb,var(--sx) 26%,var(--card-bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sx) 62%,transparent);font-variant-numeric:tabular-nums}
+.st-badge i{font-style:normal;display:inline-block;color:var(--sx)}
 .tile:not(.big):not(.hmt):not(.more) .t-v{font-size:clamp(28px,2.4vw,38px);font-weight:300;letter-spacing:-.03em;line-height:1.05;margin-top:2px}
 .tile:not(.big) .t-v.txt{font-size:22px;font-weight:300;color:var(--muted)}
 .t-ft{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:end;gap:10px;margin-top:auto}
@@ -741,7 +741,7 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .dot.warn{--c:var(--sem-warn);--h:color-mix(in srgb,var(--sem-warn) 32%,transparent)}
 .dot.bad{--c:var(--sem-bad);--h:color-mix(in srgb,var(--sem-bad) 28%,transparent)}
 .seg-g{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sem-bad) 70%,transparent)}
-.st-badge.ok{color:color-mix(in srgb,var(--sem-ok) 72%,#000)}.st-badge.warn{color:color-mix(in srgb,var(--sem-warn) 62%,#000)}.st-badge.bad{color:var(--sem-bad)}
+.st-badge.ok{--sx:var(--sem-ok)}.st-badge.warn{--sx:var(--sem-warn)}.st-badge.bad{--sx:var(--sem-bad)}
 .pop.pop--semc{min-width:0;padding:12px}
 .sem-c{display:flex;gap:10px}
 /* bolitas planas como el punto del ícono: color liso, anillo claro y el mismo pulso */
@@ -770,10 +770,10 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- piezas nuevas: franjas del sector, pares, cascada, kits, financiamiento ---------- */
-:root[data-theme="oliva"]{--sem-ok:#6E8B23;--sem-warn:#C29A22;--sem-bad:#5C3D22;--sem-na:#ABABA2}
+:root[data-theme="oliva"]{--sem-ok:#1F8A5B;--sem-warn:#E9A40B;--sem-bad:#E0442B;--sem-na:#ABABA2}
 :root[data-theme="oliva"] .trk{height:8px;border-radius:4px}:root[data-theme="oliva"] .trk i{border-radius:4px}
-:root[data-theme="oliva-noche"]{--sem-ok:#9DBA48;--sem-warn:#D9B443;--sem-bad:#BF8E62;--sem-na:#6F7163}
-:root[data-theme="carmesi"]{--sem-ok:#7FB98A;--sem-warn:#E8B04B;--sem-bad:#FF6B5B;--sem-na:#6E6262}
+:root[data-theme="oliva-noche"]{--sem-ok:#45D19A;--sem-warn:#FFBE3D;--sem-bad:#FF6150;--sem-na:#6F7163}
+:root[data-theme="carmesi"]{--sem-ok:#45D19A;--sem-warn:#FFBE3D;--sem-bad:#FF6150;--sem-na:#6E6262}
 :root[data-theme="carmesi"] .trk{height:8px;border-radius:4px}:root[data-theme="carmesi"] .trk i{border-radius:4px}
 :root[data-theme="oliva-noche"] .trk{height:8px;border-radius:4px}:root[data-theme="oliva-noche"] .trk i{border-radius:4px}
 .strip{display:block;width:100%;height:auto;overflow:visible}
@@ -858,7 +858,8 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .kp-i>span{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kp-i>b{font-size:clamp(19px,1.7vw,24px);font-weight:300;letter-spacing:-.025em;line-height:1.12;color:var(--ink-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kp-i>em{font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kp-i.ok{box-shadow:inset 0 3px 0 var(--sem-ok)}.kp-i.warn{box-shadow:inset 0 3px 0 var(--sem-warn)}.kp-i.bad{box-shadow:inset 0 3px 0 var(--sem-bad)}
+.kp-i.ok{--sx:var(--sem-ok)}.kp-i.warn{--sx:var(--sem-warn)}.kp-i.bad{--sx:var(--sem-bad)}
+.kp-d{display:inline-block;flex:none;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--sx);box-shadow:0 0 7px color-mix(in srgb,var(--sx) 85%,transparent);vertical-align:0}
 .fg .kp{margin-top:12px}.fg .kp:first-child,.vbox>.kp:first-child{margin-top:0}
 
 /* dos figuras lado a lado, de igual ancho */
@@ -1214,9 +1215,17 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .kx-l{min-width:0;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kx-l i{font-style:normal;font-family:var(--font);font-size:10px;font-weight:500;color:var(--muted);margin-left:3px;font-variant-numeric:tabular-nums}
 .kx-h .inf{flex:none}
-.kx-st{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px;color:var(--ink-strong);background:color-mix(in srgb,var(--sx,var(--sem-na)) 16%,transparent);white-space:nowrap}
+.kx-st{flex:none;position:relative;display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px;color:var(--ink-strong);background:color-mix(in srgb,var(--sx,var(--sem-na)) 26%,var(--card-bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sx,var(--sem-na)) 62%,transparent);white-space:nowrap}
 .kx-st.ok{--sx:var(--sem-ok)}.kx-st.warn{--sx:var(--sem-warn)}.kx-st.bad{--sx:var(--sem-bad)}
 .kx-st .dot{margin:0}
+/* semáforo vivo: cada etiqueta respira con un halo de su color; Acción respira más rápido que Vigilar, y Vigilar más que Meta */
+.kx-st,.st-badge,.kp-i{--sp:3.6s}.kx-st.bad,.st-badge.bad,.kp-i.bad{--sp:2.2s}.kx-st.warn,.st-badge.warn,.kp-i.warn{--sp:3s}.kx-st.ok,.st-badge.ok,.kp-i.ok{--sp:4.4s}
+.kx-st::after,.st-badge::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px color-mix(in srgb,var(--sx,var(--sem-na)) 30%,transparent),0 0 16px 2px color-mix(in srgb,var(--sx,var(--sem-na)) 55%,transparent);opacity:.08;pointer-events:none;animation:stVivo var(--sp) ease-in-out infinite}
+.kx-st .dot.sm,.st-badge i,.kp-d{animation:dotVivo var(--sp) ease-in-out infinite}
+.kx-st .dot.sm{width:8px;height:8px;box-shadow:0 0 7px color-mix(in srgb,var(--sx,var(--sem-na)) 85%,transparent)}
+@keyframes stVivo{0%,100%{opacity:.08}50%{opacity:1}}
+@keyframes dotVivo{0%,100%{transform:scale(.8)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.kx-st::after,.st-badge::after{animation:none;opacity:.6}}
 .kx-sb{appearance:none;border:0;margin:0 2px 0 0;font-family:inherit;cursor:pointer;transition:filter .2s}
 .kx-sb:hover{filter:brightness(.96)}
 .kx-v{font-size:clamp(22px,1.9vw,28px);font-weight:300;letter-spacing:-.025em;line-height:1.1;color:var(--ink-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2307,7 +2316,7 @@ function bala(id) {
 function tileHTML(id, big) {
   const i = BY[id], k = V[id], sel = S.mes === 'acum' ? null : PER.indexOf(S.mes), meta = k.mt ? k.mt.L.meta : null;
   const cc = R.causa.length > 1 && R.causa.includes(id);
-  const badge = k.st === 'na' ? '' : `<span class="st-badge ${k.st}">${{ok: '● Meta', warn: '▲ Vigilar', bad: '■ Acción'}[k.st]}</span>`;
+  const badge = k.st === 'na' ? '' : `<span class="st-badge ${k.st}" title="${ST[k.st]}"><i aria-hidden="true">${{ok: '●', warn: '▲', bad: '■'}[k.st]}</i>${STC[k.st]}</span>`;
   const lab = `<span class="t-lab">${big ? i.n : i.c}<span class="t-code">${id}</span>${big && k.w ? `<span class="t-w"> · ${k.w}</span>` : ''}</span>`;
   const un = big ? k.u : k.uc;
   const vr = `<div class="t-vr"><div class="t-v num ${k.txt ? 'txt' : ''}">${k.v}${un ? `<small>${un}</small>` : ''}</div>${dlHTML(k)}</div>`;
@@ -2399,7 +2408,7 @@ S.vw = S.vw || {};
 
 /* ---------- piezas de diseño: nota, indicadores clave, figura ampliable y vistas ---------- */
 const info = t => t ? `<button type="button" class="inf" aria-label="Nota: ${esc(t)}" data-tip="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-5"/><circle cx="12" cy="8" r=".7"/></svg></button>` : '';
-const kp = items => `<div class="kp">${items.filter(Boolean).map(([l, v, s, st]) => `<div class="kp-i${st ? ' ' + st : ''}"><span>${l}</span><b class="num">${v}</b>${s ? `<em>${s}</em>` : ''}</div>`).join('')}</div>`;
+const kp = items => `<div class="kp">${items.filter(Boolean).map(([l, v, s, st]) => `<div class="kp-i${st ? ' ' + st : ''}"><span>${STC[st] ? `<i class="kp-d" aria-hidden="true"></i><span class="sr-only">${ST[st]}: </span>` : ''}${l}</span><b class="num">${v}</b>${s ? `<em>${s}</em>` : ''}</div>`).join('')}</div>`;
 /* ---------- lectura de cada gráfico: una frase con la conclusión (se calcula con los mismos datos) y la fuente al pie ---------- */
 const sinTag = s => String(s).replace(/<[^>]+>/g, '').trim();
 const mesMin = (vals, ks) => { let j = -1; vals.forEach((v, i) => { if (v != null && (j < 0 || v < vals[j])) j = i; }); return j < 0 ? null : {k: ks[j], v: vals[j]}; };
