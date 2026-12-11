@@ -1644,6 +1644,58 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 
 /* análisis de productos: matriz de cuadros de vidrio y panel de control a la derecha */
 .pm{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+/* canales de abastecimiento: tarjetas con anillos de puntos y matriz de puntos tipo × canal */
+.pm-can{display:flex;flex-direction:column;gap:14px;margin-top:14px;container-type:inline-size}
+.cn-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@container (max-width:900px){.cn-grid{grid-template-columns:repeat(auto-fit,minmax(178px,1fr))}}
+.cn-k{appearance:none;font:inherit;color:inherit;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:14px 10px 12px;border:1px solid var(--line);border-radius:var(--r-card,10px);background:var(--card-bg);
+  transition:transform .45s var(--spring),box-shadow .45s var(--spring),border-color .3s,opacity .3s}
+.cn-k:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--ink-strong) 45%,transparent)}
+.cn-k:active{transform:scale(.98)}
+.cn-k.on{border-color:var(--ink-strong);box-shadow:inset 0 0 0 1px var(--ink-strong)}
+.cn-grid.sel .cn-k:not(.on){opacity:.55}
+.cn-h{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:34px}
+.cn-h b{font-size:13px;font-weight:600;color:var(--ink-strong);line-height:1.2}
+.cn-h small{font-size:11px;color:var(--muted)}
+.cn-r{position:relative;width:100%;max-width:150px;aspect-ratio:1}
+.cn-r svg{width:100%;height:100%;display:block}
+.cn-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.cn-c b{font-size:22px;font-weight:300;letter-spacing:-.02em;line-height:1;color:var(--ink-strong)}
+.cn-c small{font-size:10px;color:var(--muted);margin-top:2px}
+.cn-dl{font-size:10.5px;color:var(--muted);line-height:1.3}
+.cn-dl b{color:var(--ink-strong);font-weight:600}
+.cn-dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:142px;min-height:19px}
+.cn-dots i{width:8px;height:8px;border-radius:50%;background:var(--c2);animation:mgIn .5s var(--spring) both;animation-delay:var(--d,0ms)}
+.cn-dots i.p{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c2);opacity:.8}
+.cn-sp{width:100%;height:38px;display:block;overflow:visible}
+.cn-f{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--muted);line-height:1.3}
+.cn-f b{color:var(--ink-strong);font-weight:600}
+.cn-ley{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;padding-top:12px;font-size:11px;color:var(--muted)}
+.cn-ley span{display:inline-flex;align-items:center;gap:6px}
+.cn-ley i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.cn-ley i.p{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c2)}
+.cn-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
+.cn-3 span{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;color:var(--muted);line-height:1.2}
+.cn-3 b{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--ink-strong)}
+.cn-3 i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.cm-gr{display:inline-flex;align-items:center;gap:8px}
+.cm-gr i{width:120px;height:8px;border-radius:4px}
+.cm-w{overflow-x:auto}
+.cm-g{display:grid;grid-template-columns:150px repeat(5,minmax(96px,1fr)) 96px;gap:4px;min-width:820px}
+.cm-hc{padding:8px 6px;font-size:11.5px;font-weight:600;text-align:center;border-radius:7px;background:var(--band,var(--ink-strong));color:var(--on-band,#fff)}
+.cm-hc.t{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink-strong)}
+.cm-hr{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 10px;border-radius:7px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.cm-hr b{font-size:12px;font-weight:600;color:var(--ink-strong);line-height:1.2}
+.cm-hr small{font-size:10.5px;color:var(--muted)}
+.cm-c{appearance:none;font:inherit;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;padding:6px;border-radius:7px;background:color-mix(in srgb,var(--ink) 3%,transparent);transition:background-color .3s}
+.cm-c:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.cm-c.t{cursor:default}
+.cm-c.on{box-shadow:inset 0 0 0 1.5px var(--ink-strong)}
+.cm-b{border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:600;animation:mgIn .55s var(--spring) both;animation-delay:var(--d,0ms);transition:width .5s var(--spring),height .5s var(--spring),background-color .4s}
+.cm-b.z{background:color-mix(in srgb,var(--ink) 12%,transparent)!important}
+.cm-v{font-size:10.5px;color:var(--muted);line-height:1.2;text-align:center}
+.cm-v b{color:var(--ink-strong);font-weight:600}
+@media (prefers-reduced-motion:reduce){.cn-dots i,.cm-b{animation:none}}
 .pm-main{min-width:0}.pm-main>.fg{padding-bottom:12px}
 .pm-w{overflow-x:auto;scrollbar-width:thin;overflow-anchor:none}
 .pm-fant{position:fixed;inset:0;z-index:5;pointer-events:none}
@@ -2515,7 +2567,10 @@ const LEC = [
     const t1 = inv && inv.pinv != null ? `<b>${inv.canal}</b> concentra el <b>${pct(inv.pinv, 0)} del inventario</b>, que tarda ${nf(inv.dias, 0)} días en venderse, con el ${pct(inv.pv, 0)} de la venta y un margen bruto de ${pct(inv.mb)}. ` : '';
     const t2 = `<b>${per.canal}</b>${per === mbA ? ` tiene el margen bruto más alto (${pct(per.mb)}), pero` : ''} pierde ${nf(per.lp, 1)} puntos en los conteos y queda con ${pct(per.mn)} de margen neto${per === mnB ? ', el más bajo de los canales' : ''}. `;
     const t3 = rap && inv && rap !== inv && rap.dias != null && rap.gm != null ? `Lo que menos dura en bodega es lo ${rap.j === 0 ? 'agroecológico' : 'de ' + rap.canal.toLowerCase()}: ${nf(rap.dias, 0)} días y ${nf(rap.gm, 1)} dólares de margen neto al año por cada dólar de inventario, frente a ${nf(inv.gm, 2)} ${['de lo agroecológico', 'de los productores directos', 'del centro de acopio', 'de las empresas', 'de los productos sin entradas'][inv.j]}.` : '';
-    return t1 + t2 + t3; },
+    const e0 = pmExt(X.mV[0]), eg = pmExt(X.ag), e3 = pmExt(X.mN[3]);
+    const t4 = (e0 ? ` La venta agroecológica pasó de ${usd(X.mV[0][e0[0]] / 100)} a ${usd(X.mV[0][e0[1]] / 100)} al mes${eg ? ` y los productores agroecológicos que entregan, de ${nf(X.ag[eg[0]])} a ${nf(X.ag[eg[1]])}` : ''}.` : '')
+      + (e3 ? ` Los productos de empresas con venta ${X.mN[3][e3[1]] >= X.mN[3][e3[0]] ? 'subieron' : 'bajaron'} de ${nf(X.mN[3][e3[0]])} a ${nf(X.mN[3][e3[1]])}, con una venta que cambió ${sgn((X.mV[3][e3[1]] / X.mV[3][e3[0]] - 1) * 100)}.` : '');
+    return t1 + t2 + t3 + t4; },
     'Líneas de venta del periodo con su costo, conteos físicos (faltantes y sobrantes) y existencia contada el 30 de abril y el 30 de septiembre; canal según las facturas de compra y las transferencias de cada producto.'],
   ['Venta mensual por canal', () => { const X = pmCanCalc(), N = ['agroecológica', 'de productores directos', 'del centro de acopio', 'de empresas', 'sin entradas'], parte = j => { const e = pmExt(X.mV[j]); return e ? `${N[j]} pasó de ${usd(X.mV[j][e[0]] / 100)} en ${lblL(D.meses[e[0]])} a ${usd(X.mV[j][e[1]] / 100)} en ${lblL(D.meses[e[1]])}` : null; };
     const e = pmExt(X.ag); const a = parte(0), em = parte(3);
@@ -6945,32 +7000,78 @@ function pmCanCalc() {
         pinv: IV && It ? x.inv / It * 100 : null, inv: x.inv / 100, dias: IV && x.inv > 0 && cv5 > 0 ? x.inv / cv5 * 365 : null, gm: IV && x.inv > 0 ? (x.V5 - x.C5 - x.L5) * 12 / 5 / x.inv : null}; };
     return {ch: ch.map((x, j) => ({canal: CAN_N()[j], j, ...fila(x)})), ty: ty.map((x, b) => ({tipo: DET.tipos[b], b, ...fila(x)})),
       tc: tc.map((x, q) => ({tipo: DET.tipos[Math.floor(q / nCh)], canal: CAN_N()[q % nCh], ...fila(x), pt: ty[Math.floor(q / nCh)].V ? x.V / ty[Math.floor(q / nCh)].V * 100 : null})).filter(r => r.v > 0),
-      tot: fila(ch.reduce((a, x) => { Object.keys(a).forEach(k => { a[k] += x[k]; }); return a; }, z())), mV, mN, ag, filtrado: cats.size > 0};
+      tot: fila(ch.reduce((a, x) => { Object.keys(a).forEach(k => { a[k] += x[k]; }); return a; }, z())), mV, mN, ag, filtrado: cats.size > 0, np: (() => { const P = selProd(), n = new Array(nCh).fill(0); if (P) P.idx.forEach(p => { if (okC(pc[p])) n[g[p]]++; }); return n; })()};
   });
 }
 // primer y último mes completo del periodo que tienen dato
 const pmExt = a => { const k = PER.map(ix).filter(i => DIAS_MES[i] >= 20 && a[i] > 0); return k.length > 1 ? [k[0], k[k.length - 1]] : null; };
 const CAN_COL = k => [k.ol, k.li, k.lb, k.dk, k.al];
+// anillos de puntos (estilo Actividad): venta, inventario y margen neto de cada canal como parte del total
+const cnAnillos = fs => { const W = 10, G = 3.2, rd = 2.5; let q = 0;
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">${fs.map(([f, c], j) => { const r = 54 - j * (W + G), n = Math.max(10, Math.round(2 * Math.PI * r / (rd * 3.2))), on = f > 0 ? Math.max(1, Math.round(Math.min(1, f) * n)) : 0;
+    let p = ''; for (let i = 0; i < n; i++) { const t = (-90 + i * 360 / n) * Math.PI / 180, l = i < on; p += `<circle class="an-d${l ? ' on' : ''}" cx="${(60 + r * Math.cos(t)).toFixed(1)}" cy="${(60 + r * Math.sin(t)).toFixed(1)}" r="${(l ? rd : rd * .55).toFixed(2)}"${l ? ` style="--d:${(q++) * 9}ms"` : ''}/>`; }
+    return `<g style="--c:${c}">${p}</g>`; }).join('')}</svg>`; };
+// línea mensual con sombra (área bajo la línea en degradado)
+const cnSpark = (a, c, id) => { const k = PER.map(ix).filter(i => DIAS_MES[i] >= 20), ys = k.map(i => a[i]); if (ys.length < 2) return '';
+  const mx = Math.max(...ys), mn = Math.min(...ys, 0), W = 160, H = 38, x = j => j / (ys.length - 1) * W, y = v => H - 3 - (v - mn) / ((mx - mn) || 1) * (H - 8);
+  const pt = ys.map((v, j) => `${x(j).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return `<svg class="cn-sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="0,${H} ${pt} ${W},${H}" fill="url(#${id})"/><polyline points="${pt}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`; };
+const CN_RING = ['var(--c1)', 'var(--c3)', 'var(--c2)'];
+function cnTarjetas(X) {
+  const st = pmSt(), one = st.tp.length === 1 ? st.tp[0] : null;
+  const ks = X.ch.filter(r => r.j < 5 && (r.v > 0 || r.pinv));
+  return `<div class="cn-grid${one ? ' sel' : ''}">${ks.map(r => { const e = pmExt(X.mV[r.j]), en = pmExt(X.mN[r.j]);
+    const net = Math.max(0, Math.round(r.mn || 0)), los = Math.max(0, Math.round(r.lp || 0)), dots = [...Array(Math.min(26, net + los)).keys()].map(i => `<i${i >= net ? ' class="p"' : ''} style="--d:${i * 18}ms"></i>`).join('');
+    const dv = e ? (X.mV[r.j][e[1]] / X.mV[r.j][e[0]] - 1) * 100 : null;
+    return `<button type="button" class="cn-k${one === r.canal ? ' on' : ''}" data-cn="${esc(r.canal)}" aria-pressed="${one === r.canal}" title="Ver sus productos en la matriz">
+      <div class="cn-h"><b>${r.canal}</b><small>${nf(X.np[r.j])} productos con venta</small></div>
+      <div class="cn-r">${cnAnillos([[(r.pv || 0) / 100, CN_RING[0]], [(r.pinv || 0) / 100, CN_RING[1]], [(r.pmn || 0) / 100, CN_RING[2]]])}
+        <div class="cn-c"><b>${r.dias == null ? '—' : nf(r.dias, 0)}</b><small>días en bodega</small></div></div>
+      <div class="cn-3"><span><b><i style="--c:${CN_RING[0]}"></i>${pct(r.pv, 0)}</b>venta</span><span><b><i style="--c:${CN_RING[1]}"></i>${r.pinv == null ? '—' : pct(r.pinv, 0)}</b>inventario</span><span><b><i style="--c:${CN_RING[2]}"></i>${pct(r.pmn, 0)}</b>margen neto</span></div>
+      <div class="cn-dots" aria-hidden="true">${dots}</div>
+      <div class="cn-dl">Margen bruto <b>${pct(r.mb)}</b> → neto <b>${pct(r.mn)}</b></div>
+      ${cnSpark(Array.from(X.mV[r.j]), CN_RING[0], 'cnsp' + r.j)}
+      <div class="cn-f"><span>Venta ${e ? `${lbl(D.meses[e[0]])}–${lbl(D.meses[e[1]])}` : ''} <b>${dv == null ? '—' : sgn(dv, 0)}</b>${en ? ` · productos <b>${nf(X.mN[r.j][en[0]])} → ${nf(X.mN[r.j][en[1]])}</b>` : ''}</span>
+        <span><b>${r.gm == null ? '—' : usd(r.gm, 2)}</b> de margen neto al año por dólar en bodega</span></div></button>`; }).join('')}</div>
+    <div class="cn-ley"><span><i style="--c:${CN_RING[0]}"></i>Anillo exterior: parte de la venta</span><span><i style="--c:${CN_RING[1]}"></i>Medio: parte del inventario</span><span><i style="--c:${CN_RING[2]}"></i>Interior: parte del margen neto</span>
+      <span><i style="--c:var(--c2)"></i>Puntos llenos: margen neto</span><span><i class="p"></i>Vacíos: pérdida en conteos · cada punto, 1 % de la venta</span></div>`;
+}
+// matriz de puntos: tipo de producto × canal; el tamaño es la venta y el tono, el margen neto
+const cmTono = mn => pmMez(.07 + .78 * Math.max(0, Math.min(1, ((mn ?? 0) - 5) / 15)));
+function cnMatriz(X) {
+  const st = pmSt(), N = CAN_N(), T = X.ty.filter(r => r.v > 0).sort((a, b) => b.v - a.v), mxV = Math.max(...X.tc.map(r => r.v), 1), mxT = Math.max(...T.map(r => r.v), 1);
+  const cel = (r, tot, d) => { if (!r || !(r.v > 0)) return `<div class="cm-c t"><span class="cm-b z" style="width:8px;height:8px"></span></div>`;
+    const dm = Math.round(12 + 50 * Math.sqrt(r.v / (tot ? mxT : mxV))), k = cmTono(r.mn), on = !tot && st.tp.length === 1 && st.tp[0] === r.canal && st.cat.length && DET.cats.every((_, c) => st.cat.includes(c) === (DET.ct[c] === DET.tipos.indexOf(r.tipo)));
+    return `<button type="button" class="cm-c${tot ? ' t' : ''}${on ? ' on' : ''}"${tot ? ' tabindex="-1"' : ` data-tp="${esc(r.canal)}" data-ty="${DET.tipos.indexOf(r.tipo)}"`} title="${esc(r.tipo)} · ${esc(r.canal)}: venta ${usd(r.v)} (${pct(r.pt)} del tipo) · margen bruto ${pct(r.mb)} · pérdida ${nf(r.lp, 1)} puntos · margen neto ${pct(r.mn)}">
+      <span class="cm-b" style="width:${dm}px;height:${dm}px;background:${k.c};color:${k.tx};--d:${d * 22}ms">${dm >= 36 ? pct(r.mn, 0) : ''}</span><span class="cm-v">${dm >= 36 ? usd(r.v) : `<b>${pct(r.mn, 0)}</b> · ${usd(r.v)}`}</span></button>`; };
+  let d = 0;
+  return `<div class="cm-w"><div class="cm-g"><div></div>${N.map(n => `<div class="cm-hc">${n}</div>`).join('')}<div class="cm-hc t">Todo el tipo</div>
+    ${T.map(t => `<div class="cm-hr"><b>${t.tipo}</b><small>bruto ${pct(t.mb)} · pérdida ${nf(t.lp, 1)} · neto ${pct(t.mn)}</small></div>${N.map(n => cel(X.tc.find(r => r.tipo === t.tipo && r.canal === n), false, d++)).join('')}${cel({...t, canal: 'Todos los canales', pt: 100}, true, d++)}`).join('')}</div></div>
+    <div class="cn-ley"><span>Tamaño del círculo: venta</span><span>Tono: margen neto</span><span class="cm-gr">5 % o menos<i style="background:linear-gradient(90deg,${cmTono(5).c},${cmTono(20).c})"></i>20 % o más</span><span>Toca un círculo para ver esos productos en la matriz</span></div>`;
+}
 function pmCanales() {
   const el = $('pm-can'); if (!el || !DET.p.g) return;
   const X = pmCanCalc(), tot = X.ch.reduce((a, r) => a + r.v, 0); if (!tot) { el.innerHTML = '<div class="empty-st">Sin ventas en los meses elegidos.</div>'; return; }
   const cols = [{k: 'canal', l: 'Canal', b: true}, {k: 'pv', l: '% de la venta', t: 'pct', bar: true}, {k: 'mb', l: 'Margen bruto', t: 'pct'}, {k: 'lp', l: 'Pérdida en conteos (puntos)', t: 'num', d: 1},
     {k: 'mn', l: 'Margen neto', t: 'pct', heat: 1}, {k: 'pinv', l: '% del inventario', t: 'pct'}, {k: 'dias', l: 'Días de inventario', t: 'num'}, {k: 'gm', l: 'Margen neto por dólar de inventario', t: 'num', d: 2}];
-  const k0 = K(), cc = CAN_COL(k0), L = LBP();
-  const linea = (j, a, f) => ({label: CAN_N()[j], data: SER(Array.from(a)), borderColor: cc[j], backgroundColor: cc[j] + '0d', fill: 'origin', tension: 0, borderWidth: j === 3 ? 2.6 : 2, pointRadius: ptR(3), pointBackgroundColor: cc[j], pointBorderColor: k0.sf, pointBorderWidth: 1.3, fmt: f});
   const tiposF = X.ty.filter(r => r.v > 0).sort((a, b) => b.v - a.v).map(r => ({...r, canal: 'Todos los canales', pt: 100}));
   const filasTC = tiposF.flatMap(t => [t, ...X.tc.filter(r => r.tipo === t.tipo).sort((a, b) => b.v - a.v)]);
-  el.innerHTML = FIG(0, 'Canales de abastecimiento: margen, pérdida e inventario' + perT(), dt({cols, rows: X.ch.filter(r => r.v > 0), search: false, csv: true, name: 'canales',
-      foot: {pv: () => 100, mb: () => X.tot.mb, lp: () => X.tot.lp, mn: () => X.tot.mn, pinv: () => X.tot.pinv, dias: () => X.tot.dias, gm: () => X.tot.gm}, footL: 'Total'}),
-      {i: 'Cada producto se asigna al canal que más valor le entregó de diciembre a septiembre; es agroecológico si alguna de sus entradas lo es. Margen bruto con el costo de cada venta; pérdida en conteos: faltantes menos sobrantes reales, en puntos de las ventas; margen neto = margen bruto − pérdida. Inventario: promedio de los conteos del 30 de abril y el 30 de septiembre; días de inventario y margen neto por dólar de inventario con las ventas y el costo de mayo a septiembre, anualizados.'})
-    + grid2(FIG(0, 'Venta mensual por canal · USD', cv(250, id => mk(id, {type: 'line', data: {labels: L, datasets: X.mV.map((a, j) => linea(j, a.map(v => v / 100), v => usd(v)))}, options: opt({yf: v => nf(v)})})),
-        {i: 'Venta sin IVA de los productos de cada canal, por mes.'}),
-      FIG(0, 'Productos con venta por canal', cv(250, id => mk(id, {type: 'line', data: {labels: L, datasets: X.mN.map((a, j) => linea(j, a, v => nf(v)))}, options: opt({yf: v => nf(v)})})),
-        {i: 'Número de productos distintos de cada canal con al menos una venta en el mes.'}))
-    + FIG(0, 'Tipo de producto y canal: margen neto' + perT(), dt({cols: [{k: 'tipo', l: 'Tipo de producto', b: true}, {k: 'canal', l: 'Canal'}, {k: 'pt', l: '% de la venta del tipo', t: 'pct', bar: true}, {k: 'v', l: 'Venta', t: 'usd'},
-        {k: 'mb', l: 'Margen bruto', t: 'pct'}, {k: 'lp', l: 'Pérdida en conteos (puntos)', t: 'num', d: 1}, {k: 'mn', l: 'Margen neto', t: 'pct', heat: 1}], rows: filasTC, filters: ['tipo', 'canal'], search: false, name: 'tipo_canal', mark: r => r.canal === 'Todos los canales'}),
-      {i: 'Cada tipo de producto en total (Todos los canales) y abierto por el canal de abastecimiento de sus productos. Margen neto = margen bruto − (faltantes − sobrantes reales) / ventas.'});
+  const v1 = views('pm-can-a', [['v', 'Visual'], ['t', 'Tabla']], v => v === 'v' ? cnTarjetas(X) : dt({cols, rows: X.ch.filter(r => r.v > 0), search: false, name: 'canales',
+    foot: {pv: () => 100, mb: () => X.tot.mb, lp: () => X.tot.lp, mn: () => X.tot.mn, pinv: () => X.tot.pinv, dias: () => X.tot.dias, gm: () => X.tot.gm}, footL: 'Total'}));
+  const v2 = views('pm-can-b', [['v', 'Visual'], ['t', 'Tabla']], v => v === 'v' ? cnMatriz(X) : dt({cols: [{k: 'tipo', l: 'Tipo de producto', b: true}, {k: 'canal', l: 'Canal'}, {k: 'pt', l: '% de la venta del tipo', t: 'pct', bar: true}, {k: 'v', l: 'Venta', t: 'usd'},
+    {k: 'mb', l: 'Margen bruto', t: 'pct'}, {k: 'lp', l: 'Pérdida en conteos (puntos)', t: 'num', d: 1}, {k: 'mn', l: 'Margen neto', t: 'pct', heat: 1}], rows: filasTC, filters: ['tipo', 'canal'], search: false, name: 'tipo_canal', mark: r => r.canal === 'Todos los canales'}));
+  el.innerHTML = FIG(0, 'Canales de abastecimiento: margen, pérdida e inventario' + perT(), v1.box, {tools: v1.nav,
+      i: 'Cada producto se asigna al canal que más valor le entregó de diciembre a septiembre; es agroecológico si alguna de sus entradas lo es. Anillos: parte de cada canal en la venta del periodo, en el inventario (promedio de los conteos del 30 de abril y el 30 de septiembre) y en el margen neto. Centro: días de inventario con el costo de mayo a septiembre. Puntos: margen bruto en puntos de la venta; los llenos son el margen neto y los vacíos, la pérdida en conteos (faltantes menos sobrantes reales). Línea: venta mensual del canal. Toca una tarjeta para ver solo sus productos en la matriz.'})
+    + FIG(0, 'Tipo de producto y canal: margen neto' + perT(), v2.box, {tools: v2.nav,
+      i: 'Cada círculo es un tipo de producto dentro de un canal: el tamaño es su venta del periodo y el tono, su margen neto (margen bruto − faltantes y sobrantes reales de los conteos, sobre la venta). La última columna es el tipo completo. Toca un círculo para ver esos productos en la matriz.'});
   flush(el);
+  el.onclick = e => { const k = e.target.closest('.cn-k'), c = e.target.closest('.cm-c[data-tp]'), st = pmSt(); if (!k && !c) return;
+    if (k) { const n = k.dataset.cn; st.tp = st.tp.length === 1 && st.tp[0] === n ? [] : [n]; }
+    else { const n = c.dataset.tp, ty = +c.dataset.ty, cs = DET.cats.map((_, i) => i).filter(i => DET.ct[i] === ty), mismo = st.tp.length === 1 && st.tp[0] === n && st.cat.length === cs.length && cs.every(i => st.cat.includes(i));
+      if (mismo) { st.tp = []; st.cat = []; } else { st.tp = [n]; st.cat = cs; } }
+    st.abre = null; pmPanel(); pmMatriz(true); pmCanales();
+    const m = $('pm-m'); if (m) m.closest('.fg').scrollIntoView({behavior: reduce() ? 'auto' : 'smooth', block: 'start'}); };
 }
 const SECB = {prod: secProductos, res: secResumen, fin: secFinanzas, ven: secVentas, inv: secInventario, abs: secAbastecimientoVN, sec: secSector, mc: secMC, mapa: secMapa};
 // filtros de las secciones enlazadas que viajan en el enlace de la vista
