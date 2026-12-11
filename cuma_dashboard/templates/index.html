@@ -1681,6 +1681,21 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .cm-gr{display:inline-flex;align-items:center;gap:8px}
 .cm-gr i{width:120px;height:8px;border-radius:4px}
 .cm-w{overflow-x:auto}
+.cb-w{position:relative;overflow-x:auto}
+.cb-s{display:block;width:100%;min-width:720px;height:auto;font-family:inherit}
+.cb-ax{font-size:10.5px;fill:var(--muted)}
+.cb-t{font-size:10.5px;font-weight:600;fill:var(--ink-strong)}
+.cb-ref{paint-order:stroke;stroke:var(--card-bg);stroke-width:3px}
+.cb-d{font-size:10.5px;font-weight:600}
+.cb-c{cursor:pointer;outline:none;transition:opacity .35s var(--ease)}
+.cb-c .cb-n{transition:filter .25s}
+.cb-c:hover .cb-n,.cb-c:focus-visible .cb-n{filter:brightness(1.12)}
+.cb-c.dim{opacity:.16}
+.cb-tip{position:absolute;z-index:3;display:flex;flex-direction:column;gap:2px;padding:9px 11px;font-size:11.5px;line-height:1.35;color:var(--ink);background:var(--card-bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 26px -12px color-mix(in srgb,var(--ink-strong) 40%,transparent);pointer-events:none;white-space:nowrap}
+.cb-tip b{color:var(--ink-strong)}
+.cbq{border-radius:2px!important}
+.cbq.p{background:radial-gradient(circle,var(--c) 1.1px,transparent 1.3px) 0 0/4px 4px!important}
+.cb-ty{margin-bottom:6px}
 .cm-g{display:grid;grid-template-columns:150px repeat(5,minmax(96px,1fr)) 96px;gap:4px;min-width:820px}
 .cm-hc{padding:8px 6px;font-size:11.5px;font-weight:600;text-align:center;border-radius:7px;background:var(--band,var(--ink-strong));color:var(--on-band,#fff)}
 .cm-hc.t{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink-strong)}
@@ -7041,6 +7056,58 @@ function cnMatriz(X) {
 }
 // una sola gráfica: cada burbuja es un tipo de producto dentro de un canal de abastecimiento.
 // x: días en bodega (rotación); y: margen neto; tamaño: venta; color: canal; la línea sube hasta el margen bruto: su largo es la merma
+// columnas de ancho variable: el ancho es la venta; el relleno, el margen neto; los puntos encima, la merma hasta el margen bruto;
+// de izquierda a derecha, de lo que menos dura en bodega a lo que más; la franja de abajo da los días en bodega
+function cbColumnas(X, P) {
+  const k = K(), cc = CAN_COL(k), W = 1000, H = 430, L = 46, Rr = 14, T = 30, B = 78, pw = W - L - Rr, ph = H - T - B, gap = 2;
+  const Q = [...P].sort((a, b) => a.dias - b.dias), Vt = Q.reduce((a, r) => a + r.v, 0), n = Q.length;
+  if (!n) return `<div class="empty-st">${IV ? 'Sin existencia contada para los productos elegidos.' : 'Cargando el inventario de cada producto…'}</div>`;
+  const ymin = Math.min(0, Math.floor(Math.min(...Q.map(r => Math.min(r.mn, r.mb))) / 5) * 5), ymax = Math.ceil(Math.max(...Q.map(r => Math.max(r.mb, r.mn))) / 5) * 5 + 2;
+  const Y = v => T + (ymax - v) / (ymax - ymin) * ph, esc_ = (pw - gap * (n - 1)) / Vt;
+  let x = L, h = `<defs>${cc.map((c, j) => `<pattern id="cbp${j}" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="${c}" fill-opacity=".14"/><circle cx="2.5" cy="2.5" r="1.15" fill="${c}"/></pattern>`).join('')}</defs>`;
+  // rejilla y ejes
+  for (let v = ymin; v <= ymax; v += 5) h += `<line x1="${L}" x2="${W - Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${css('--line-soft')}" stroke-width="${v === 0 ? 1.2 : .8}"/><text x="${L - 8}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end" class="cb-ax">${v} %</text>`;
+  const cols = [], dmed = X.tot.dias;
+  Q.forEach((r, i) => { const w = Math.max(1.5, r.v * esc_), y0 = Y(0), yn = Y(r.mn), yb = Y(r.mb), c = cc[r.cj];
+    let g = `<rect class="cb-n" x="${x.toFixed(1)}" y="${Math.min(y0, yn).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.abs(yn - y0).toFixed(1)}" rx="${Math.min(3, w / 3).toFixed(1)}" fill="${c}"/>`;
+    if (r.lp > 0) g += `<rect x="${x.toFixed(1)}" y="${yb.toFixed(1)}" width="${w.toFixed(1)}" height="${(yn - yb).toFixed(1)}" fill="url(#cbp${r.cj})" stroke="${c}" stroke-width=".8" stroke-dasharray="2 2"/>`;
+    else g += `<line x1="${x.toFixed(1)}" x2="${(x + w).toFixed(1)}" y1="${yb.toFixed(1)}" y2="${yb.toFixed(1)}" stroke="${c}" stroke-width="1.4" stroke-dasharray="2 2"/>`;
+    // franja de días en bodega: el tono crece con los días
+    const f = Math.max(0, Math.min(1, Math.log(r.dias / 3) / Math.log(200 / 3))), tn = pmMez(.08 + .8 * f);
+    g += `<rect x="${x.toFixed(1)}" y="${(H - B + 14).toFixed(1)}" width="${w.toFixed(1)}" height="20" rx="${Math.min(3, w / 3).toFixed(1)}" fill="${tn.c}"/>`;
+    if (w >= 26) g += `<text x="${(x + w / 2).toFixed(1)}" y="${(H - B + 28).toFixed(1)}" text-anchor="middle" class="cb-d" fill="${tn.tx}">${nf(r.dias, 0)}</text>`;
+    const sel = +S.pmTy, rot_ = sel >= 0 ? r.ti === sel : true;
+    if (w >= 46 && rot_) { const nm = sel >= 0 ? r.canal : TIPO_C[r.ti], lin = w >= 92 || !nm.includes(' y ') ? [nm] : nm.split(' y '); lin.forEach((t, q) => { const tw = (t.length + 2) * 5.8 / 2, cx = Math.max(L + tw, Math.min(W - Rr - tw, x + w / 2)); g += `<text x="${cx.toFixed(1)}" y="${(Math.min(yb, yn) - 6 - (lin.length - 1 - q) * 11).toFixed(1)}" text-anchor="middle" class="cb-t">${t}${lin.length > 1 && q === 0 ? ' y' : ''}</text>`; }); }
+    cols.push(`<g class="cb-c${+S.pmTy >= 0 && r.ti !== +S.pmTy ? ' dim' : ''}" data-i="${i}" data-ti="${r.ti}" data-cn="${esc(r.canal)}" tabindex="0" role="button" aria-label="${esc(r.tipo)} · ${esc(r.canal)}">${g}<rect class="cb-hit" x="${x.toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${(H - B + 34 - T).toFixed(1)}" fill="transparent"/></g>`);
+    x += w + gap; });
+  h += cols.join('');
+  // referencias de la tienda: margen neto y días en bodega
+  h += `<line x1="${L}" x2="${W - Rr}" y1="${Y(X.tot.mn).toFixed(1)}" y2="${Y(X.tot.mn).toFixed(1)}" stroke="${k.mu}" stroke-width="1" stroke-dasharray="5 4"/><text x="${L + 4}" y="${(Y(X.tot.mn) - 5).toFixed(1)}" class="cb-ax cb-ref">margen neto de la tienda ${pct(X.tot.mn)}</text>`;
+  if (dmed) { let acc = L; for (const r of Q) { if (r.dias > dmed) break; acc += r.v * esc_ + gap; }
+    h += `<line x1="${acc.toFixed(1)}" x2="${acc.toFixed(1)}" y1="${T - 6}" y2="${H - B + 34}" stroke="${k.mu}" stroke-width="1" stroke-dasharray="5 4"/><text x="${(acc + 5).toFixed(1)}" y="${T - 10}" class="cb-ax">más de ${nf(dmed, 0)} días en bodega (promedio de la tienda) →</text>`; }
+  h += `<text x="${L}" y="${H - 12}" class="cb-ax">← rota más rápido · días en bodega (franja inferior) · rota más lento →</text><text x="${W - Rr}" y="${H - 12}" text-anchor="end" class="cb-ax">ancho de cada columna: su venta</text>`;
+  const ley = `<div class="cn-ley">${CAN_N().map((n, j) => `<span><i style="--c:${cc[j]}"></i>${n}</span>`).join('')}<span><i class="cbq" style="--c:${k.dk}"></i>Relleno: margen neto</span><span><i class="cbq p" style="--c:${k.dk}"></i>Puntos: merma, hasta el margen bruto</span></div>`;
+  CB.Q = Q;
+  return `<div class="cb-w"><svg class="cb-s" viewBox="0 0 ${W} ${H}" role="img" aria-label="Margen, venta, rotación y merma por tipo de producto y canal">${h}</svg><div class="cb-tip" hidden></div></div>${ley}`;
+}
+const CB = {Q: []};
+// al montar la vista de gráfica: selector de tipo, resaltado y ficha flotante
+const cbMonta = () => { const el = $('pm-can'), nav = $('cb-ty'); if (!el || !nav) return;
+  menu(nav, [['-1', 'Todos los tipos'], ...TIPO_C.map((t, i) => [String(i), t])], S.pmTy, v => { S.pmTy = v; pmCanales(); }); cbEventos(el); };
+// resalta el tipo de producto elegido y atenúa el resto
+const cbResalta = () => { const sel = +S.pmTy; document.querySelectorAll('.cb-c').forEach(g => g.classList.toggle('dim', sel >= 0 && +g.dataset.ti !== sel)); };
+// ficha flotante al pasar el cursor y filtro de la matriz al tocar
+function cbEventos(el) { const w = el.querySelector('.cb-w'); if (!w) return; const tip = w.querySelector('.cb-tip');
+  const muestra = (g, ev) => { const r = CB.Q[+g.dataset.i]; if (!r) return;
+    tip.innerHTML = `<b>${esc(r.tipo)} · ${esc(r.canal)}</b><span>Venta ${usd(r.v)} · ${pct(r.pvt)} de la tienda</span><span>Margen bruto ${pct(r.mb)} − merma ${nf(r.lp, 1)} = <b>${pct(r.mn)}</b> neto</span><span>${nf(r.dias, 0)} días en bodega · ${nf(365 / r.dias, 1)} vueltas al año</span>`;
+    tip.hidden = false; const b = w.getBoundingClientRect(), gx = g.getBoundingClientRect(), tw = tip.offsetWidth, cx = (ev && ev.clientX ? ev.clientX : gx.left + gx.width / 2) - b.left;
+    tip.style.left = Math.max(4, Math.min(b.width - tw - 4, cx - tw / 2)) + 'px'; tip.style.top = Math.max(0, gx.top - b.top - tip.offsetHeight + 24) + 'px'; };
+  w.onpointermove = e => { const g = e.target.closest('.cb-c'); if (g) muestra(g, e); else tip.hidden = true; };
+  w.onpointerleave = () => { tip.hidden = true; };
+  w.onfocusin = e => { const g = e.target.closest('.cb-c'); if (g) muestra(g); };
+  w.onclick = e => { const g = e.target.closest('.cb-c'); if (!g) return; const r = CB.Q[+g.dataset.i]; pmCanFiltra(r.canal, r.ti); };
+  w.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest('.cb-c'); if (g) { e.preventDefault(); const r = CB.Q[+g.dataset.i]; pmCanFiltra(r.canal, r.ti); } } };
+}
 const TIPO_C = ['Frutas y hortalizas', 'Carnes y huevos', 'Lácteos', 'Abarrotes', 'Confitería y bebidas', 'Limpieza y aseo'];
 S.pmTy = S.pmTy ?? '-1';
 function pmCanales() {
@@ -7052,41 +7119,10 @@ function pmCanales() {
   const vw = views('pm-can-u', [['v', 'Gráfica'], ['t', 'Tabla']], v => v === 't'
     ? dt({cols: [{k: 'tipo', l: 'Tipo de producto', b: true}, {k: 'canal', l: 'Canal'}, {k: 'v', l: 'Venta', t: 'usd'}, {k: 'pvt', l: '% de la venta', t: 'pct', bar: true}, {k: 'mb', l: 'Margen bruto', t: 'pct'},
         {k: 'lp', l: 'Merma (puntos)', t: 'num', d: 1}, {k: 'mn', l: 'Margen neto', t: 'pct', heat: 1}, {k: 'dias', l: 'Días en bodega', t: 'num'}], rows: filas, filters: ['tipo', 'canal'], search: false, name: 'tipo_canal', mark: r => r.canal === 'Todos los canales'})
-    : `<nav class="gb vw cb-ty" id="cb-ty" aria-label="Tipo de producto"></nav>` + cv(470, id => { const k = K(), cc = CAN_COL(k), sel = +S.pmTy, rr = r => 4 + 24 * Math.sqrt(r.v / vmax);
-      const al = r => sel < 0 || r.ti === sel ? 'cc' : '26';
-      // la línea de la merma (del margen bruto al neto) y el nombre del tipo junto a las burbujas grandes o del tipo elegido
-      const mer = {id: 'cbm', beforeDatasetsDraw(ch) { const x = ch.ctx, ys = ch.scales.y; x.save();
-          ch.data.datasets.forEach((ds, d) => { if (!ch.isDatasetVisible(d)) return; ch.getDatasetMeta(d).data.forEach((e, j) => { const r = ds.data[j].r_; if (r.lp == null || r.mb == null) return;
-            const y0 = ys.getPixelForValue(r.mb), on = sel < 0 || r.ti === sel; x.globalAlpha = on ? .9 : .15; x.strokeStyle = cc[r.cj]; x.lineWidth = 1.4; x.setLineDash([]);
-            x.beginPath(); x.moveTo(e.x, y0); x.lineTo(e.x, e.y); x.stroke(); x.beginPath(); x.arc(e.x, y0, 2.6, 0, 2 * Math.PI); x.fillStyle = k.sf; x.fill(); x.stroke(); }); });
-          x.restore(); },
-        afterDatasetsDraw(ch) { const x = ch.ctx, puestos = [], L = []; x.save(); x.font = `500 10px ${FONT()}`; x.textBaseline = 'middle'; x.fillStyle = css('--ink');
-          ch.data.datasets.forEach((ds, d) => { if (!ch.isDatasetVisible(d)) return; ch.getDatasetMeta(d).data.forEach((e, j) => { const r = ds.data[j].r_; if (sel >= 0 ? r.ti === sel : r.pvt >= 2) L.push([e, r]); }); });
-          // de la burbuja más grande a la más pequeña; un nombre que choca con otro ya puesto se intenta al otro lado y, si no cabe, se omite (queda en el detalle al pasar el cursor)
-          const bur = []; ch.data.datasets.forEach((ds, d) => { if (ch.isDatasetVisible(d)) ch.getDatasetMeta(d).data.forEach(e => { const q = (e.options.radius || 6) * .85; bur.push([e.x - q, e.y - q, e.x + q, e.y + q, e]); }); });
-          L.sort((a, b) => b[1].v - a[1].v).forEach(([e, r]) => { const t = sel >= 0 ? r.canal : TIPO_C[r.ti], w = x.measureText(t).width, rad = e.options.radius || 6, h = 12;
-            const lados = e.x + rad + 5 + w > ch.chartArea.right ? [-1] : [1, -1];
-            for (const sg of lados) { const x0 = sg > 0 ? e.x + rad + 4 : e.x - rad - 4 - w, b = [x0, e.y - h / 2, x0 + w, e.y + h / 2];
-              const cho = q => !(b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]);
-              if (b[0] < ch.chartArea.left || puestos.some(cho) || bur.some(q => q[4] !== e && cho(q))) continue;
-              puestos.push(b); x.textAlign = 'left'; x.fillText(t, x0, e.y); break; } });
-          x.restore(); }};
-      const xs = conD.map(r => r.dias), mnX = Math.max(1, Math.min(...xs) * .7), mxX = Math.max(...xs) * 1.4, ys = conD.flatMap(r => [r.mn, r.mb]);
-      mk(id, {type: 'bubble', data: {datasets: N.map((n, j) => ({label: n, data: conD.filter(r => r.cj === j).map(r => ({x: r.dias, y: r.mn, r: rr(r), r_: r})),
-          backgroundColor: conD.filter(r => r.cj === j).map(r => cc[j] + al(r)), legC: cc[j], borderColor: k.sf, borderWidth: 1.2, hoverBorderColor: k.dk, hoverBorderWidth: 2})).filter(ds => ds.data.length)},
-        options: {...opt({mode: 'nearest'}), interaction: {mode: 'nearest', intersect: true}, layout: {padding: {top: 14, right: 12, left: 2}},
-          plugins: {...opt().plugins, legend: {...opt().plugins.legend, labels: {...opt().plugins.legend.labels, generateLabels: ch => ch.data.datasets.map((ds, i) => ({text: ds.label, fillStyle: ds.legC, strokeStyle: ds.legC, lineWidth: 0, pointStyle: 'circle', hidden: !ch.isDatasetVisible(i), datasetIndex: i}))}},
-            hl: {lines: [{v: X.tot.mn, c: k.mu, t: `margen neto de la tienda ${pct(X.tot.mn)}`}, ...(X.tot.dias ? [{v: X.tot.dias, axis: 'x', c: k.mu, t: `${nf(X.tot.dias, 0)} días: toda la tienda`}] : [])]},
-            tooltip: {callbacks: {title: it => { const r = it[0].raw.r_; return `${r.tipo} · ${r.canal}`; },
-              label: c => { const r = c.raw.r_; return [` Venta ${usd(r.v)} (${pct(r.pvt)} de la tienda · ${pct(r.pt)} del tipo)`, ` Margen bruto ${pct(r.mb)} − merma ${nf(r.lp, 1)} puntos = margen neto ${pct(r.mn)}`, ` ${nf(r.dias, 0)} días en bodega · ${nf(365 / r.dias, 1)} vueltas al año`]; }}}},
-          onClick: (e, els) => { if (!els.length) return; const ds = e.chart.data.datasets[els[0].datasetIndex], r = ds.data[els[0].index].r_; pmCanFiltra(r.canal, r.ti); },
-          scales: {x: {type: 'logarithmic', min: mnX, max: mxX, grid: {color: css('--line-soft')}, border: {display: false}, title: {display: true, text: 'días en bodega · más a la izquierda, rota más rápido (escala logarítmica)', font: {size: 10}},
-              ticks: {maxRotation: 0, autoSkip: false, callback: v => [2, 5, 10, 20, 50, 100, 200, 500].includes(v) ? nf(v) : ''}},
-            y: {...axY(v => v + ' %'), min: Math.floor(Math.min(0, ...ys) / 5) * 5, max: Math.ceil(Math.max(...ys) / 5) * 5 + 2, title: {display: true, text: 'margen neto (burbuja) y bruto (punto hueco)', font: {size: 10}}}}}, plugins: [mer]});
-      const nav = $('cb-ty'); if (nav) menu(nav, [['-1', 'Todos los tipos'], ...TIPO_C.map((t, i) => [String(i), t])], S.pmTy, v => { S.pmTy = v; pmCanales(); }); }));
+    : (PEND.push(cbMonta), `<nav class="gb vw cb-ty" id="cb-ty" aria-label="Tipo de producto"></nav>` + cbColumnas(X, conD)));
   el.innerHTML = FIG(0, 'Margen, venta, rotación y merma por tipo de producto y canal' + perT(), vw.box, {tools: vw.nav,
-    leg: `<div class="cn-ley"><span>Burbuja: un tipo de producto en un canal</span><span>Tamaño: venta</span><span>Altura: margen neto</span><span>Línea hasta el punto hueco: merma (el punto hueco es el margen bruto)</span><span>Izquierda: rota más rápido</span>${sinD ? `<span>${nf(sinD)} sin existencia contada no se ubican</span>` : ''}</div>`,
-    i: 'Cada burbuja es un tipo de producto abastecido por un canal. Canal de cada producto: el que más valor le entregó de diciembre a septiembre (agroecológico si alguna entrada lo es). Margen bruto con el costo de cada venta; merma: faltantes menos sobrantes reales de los conteos, en puntos de la venta; margen neto = margen bruto − merma. Días en bodega: inventario promedio de los conteos del 30 de abril y el 30 de septiembre sobre el costo de mayo a septiembre. Toca una burbuja para ver esos productos en la matriz.'});
+    leg: sinD ? `<div class="cn-ley"><span>${nf(sinD)} combinaciones sin existencia contada no se muestran: no tienen días en bodega</span></div>` : '',
+    i: 'Cada columna es un tipo de producto abastecido por un canal: su ancho es la venta, el relleno el margen neto y los puntos encima la merma, hasta el margen bruto. Las columnas van de la que menos dura en bodega a la que más; la franja de abajo da los días en bodega. Canal de cada producto: el que más valor le entregó de diciembre a septiembre (agroecológico si alguna entrada lo es). Margen bruto con el costo de cada venta; merma: faltantes menos sobrantes reales de los conteos, en puntos de la venta; margen neto = margen bruto − merma. Días en bodega: inventario promedio de los conteos del 30 de abril y el 30 de septiembre sobre el costo de mayo a septiembre. Toca una columna para ver esos productos en la matriz.'});
   flush(el);
 }
 // filtra la matriz de productos por canal y tipo de producto (tocar de nuevo lo quita)
