@@ -1682,6 +1682,16 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .cm-gr i{width:120px;height:8px;border-radius:4px}
 .cm-w{overflow-x:auto}
 .cb-w{position:relative;overflow-x:auto}
+.f3s{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line-soft);container-type:inline-size}
+.f3s>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0 10px;border-left:1px solid var(--line-soft)}
+.f3s>div:first-child{border-left:0;padding-left:0}
+.f3s dt{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--ink-strong);line-height:1.2}
+.f3s dd{margin:0;display:flex;flex-direction:column;gap:1px;font-size:10.5px;color:var(--muted)}
+.f3s dd b{font-weight:600;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+.f3s i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.f3s i.dl{background:transparent;box-shadow:inset 0 0 0 1.6px var(--c)}
+@media (max-width:640px){.f3s{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}.f3s>div{padding:0 8px}.f3s>div:nth-child(odd){border-left:0;padding-left:0}
+  .fz-col>.fg:has(.f3s):not(.xl){height:auto}.fz-col>.fg:has(.f3s):not(.xl)>.fgb{flex:none;overflow:visible}.fz-col>.fg:has(.f3s):not(.xl)>.fgb>.chart,.fz-col>.fg:has(.f3s):not(.xl)>.fgb>.cw{flex:none;height:260px!important}}
 .cb-s{display:block;width:100%;min-width:720px;height:auto;font-family:inherit}
 .cb-ax{font-size:10.5px;fill:var(--muted)}
 .cb-t{font-size:10.5px;font-weight:600;fill:var(--ink-strong)}
@@ -3322,13 +3332,20 @@ const FG = {
     const pReg = i => { const v = pInv(i); return v == null || F.f3_mc[i] == null || F.f3_me[i] == null ? null : F.f3_mc[i] - F.f3_me[i] - v; };
     const sel = ii.filter(i => pInv(i) != null), Vs = sel.reduce((a, i) => a + M.ventas[i], 0);
     const tInv = Vs ? -sel.reduce((a, i) => a + PU.inv[i], 0) / Vs * 100 : null;
+    // margen por producto con la pérdida de inventario sumada (la pérdida es negativa: lo baja)
+    const mP = i => pInv(i) == null || F.f3_me[i] == null ? null : F.f3_me[i] + pInv(i);
+    // mediana y desviación estándar (muestral, n − 1) de los valores mensuales de cada serie en los meses con conteo
+    const SR = [['Por producto', i => F.f3_me[i], 'ol'], ['Con pérdida de inventario', mP, 'ol', 1], ['Contable', i => F.f3_mc[i], 'dk'], ['Pérdida de inventario', pInv, 'lb'], ['Registro y valoración', pReg, 'gr']];
+    const est = f => { const xs = sel.map(f).filter(v => v != null && isFinite(v)); return xs.length ? {me: qtl([...xs].sort((a, b) => a - b), .5), sd: xs.length > 1 ? sdv(xs) : null, n: xs.length} : null; };
+    const k0 = K(), tabE = sel.length ? `<dl class="f3s" aria-label="Mediana y desviación estándar de los meses con conteo">${SR.map(([n, f, c, d]) => { const e = est(f); return e ? `<div><dt><i class="${d ? 'dl' : ''}" style="--c:${k0[c]}"></i>${n}</dt><dd><span>Mediana <b>${pct(e.me)}</b></span><span>Desv. estándar <b>${e.sd == null ? '—' : nf(e.sd, 1) + ' pp'}</b></span></dd></div>` : ''; }).join('')}</dl>` : '';
     return FIG(3, 'Margen bruto mensual y qué explica la diferencia', cv(h, id => { const k = K(); mk(id, {data: {labels: L, datasets: [
         {type: 'line', label: 'Margen por producto', data: SER(F.f3_me), borderColor: k.ol, backgroundColor: k.ol, borderWidth: 2.8, pointRadius: ptR(4.5), pointBackgroundColor: k.ol, pointBorderColor: k.sf, pointBorderWidth: 1.5, tension: 0, order: 0, fmt: v => pct(v)},
+        {type: 'line', label: 'Margen por producto con pérdida de inventario', data: PER.map(q => mP(ix(q))), borderColor: k.ol, backgroundColor: k.ol, borderDash: [6, 4], borderWidth: 2, pointRadius: ptR(3.5), pointBackgroundColor: k.sf, pointBorderColor: k.ol, pointBorderWidth: 1.6, tension: 0, order: 0, fmt: v => pct(v)},
         {type: 'line', label: 'Margen contable', data: SER(F.f3_mc), borderColor: k.dk, backgroundColor: k.dk, borderWidth: 2, pointStyle: 'rect', pointRadius: ptR(4), pointBackgroundColor: k.dk, pointBorderColor: k.sf, pointBorderWidth: 1.3, tension: 0, order: 0, fmt: v => pct(v)},
         {type: 'bar', label: 'Pérdida de inventario', data: PER.map(q => pInv(ix(q))), backgroundColor: PER.map(q => dimA(k.lb, ix(q))), borderRadius: 4, borderSkipped: false, maxBarThickness: 22, order: 1, fmt: v => ppT(v)},
         {type: 'bar', label: 'Registro y valoración', data: PER.map(q => pReg(ix(q))), backgroundColor: PER.map(q => dimA(k.gr, ix(q))), borderRadius: 4, borderSkipped: false, maxBarThickness: 22, order: 1, fmt: v => ppT(v)}]},
-      options: opt({yf: v => v + '\u00a0%', hl: {lines: [{v: 0, c: css('--line'), dash: [1, 0], w: 1}]}})}); }),
-      {i: `Líneas: margen por producto (costo de cada venta) y margen contable (con inventario inicial y final). Barras, en puntos de las ventas: la pérdida de inventario son los faltantes de los conteos menos los sobrantes; registro y valoración reúne errores de conteo, ventas registradas antes que su entrada, salidas que el sistema descuenta y los archivos no muestran y diferencias de valoración del costo. Margen por producto + pérdida + registro = margen contable. En ${selL()}: ${pct(mw)} por producto y ${pct(cw)} contable${tInv == null ? '' : `; la pérdida de inventario resta ${nf(-tInv, 1)} puntos y el registro y la valoración, ${nf(mw + tInv - cw, 1)}`}.`});
+      options: opt({yf: v => v + '\u00a0%', hl: {lines: [{v: 0, c: css('--line'), dash: [1, 0], w: 1}]}})}); }) + tabE,
+      {i: `Líneas: margen por producto (costo de cada venta), margen por producto con la pérdida de inventario sumada (línea discontinua) y margen contable (con inventario inicial y final). Bajo la gráfica, de los meses con conteo físico: la mediana es el valor del mes del medio y la desviación estándar (en puntos porcentuales) mide cuánto se alejan los meses de su promedio; mientras mayor, más volátil. Barras, en puntos de las ventas: la pérdida de inventario son los faltantes de los conteos menos los sobrantes; registro y valoración reúne errores de conteo, ventas registradas antes que su entrada, salidas que el sistema descuenta y los archivos no muestran y diferencias de valoración del costo. Margen por producto + pérdida + registro = margen contable. En ${selL()}: ${pct(mw)} por producto y ${pct(cw)} contable${tInv == null ? '' : `; la pérdida de inventario resta ${nf(-tInv, 1)} puntos y el registro y la valoración, ${nf(mw + tInv - cw, 1)}`}.`});
   },
   // Fig. 4 · estado de resultados del periodo
   f4(h = 300) {
