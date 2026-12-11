@@ -6205,7 +6205,7 @@ const VN = {
     det: k => { const r = calc(SI()), h = selHoras(), P = selProd(), w = h && h.semana;
       if (k === 'cli') { const tk = tkEq(r);
         return [xi('I11', {l: 'Transacciones', v: nf(r.N), u: '', s: `${nf(r.trans)} al mes · ${V.I11.tn || ''}`.replace(/ · $/, '')}), xi('I5', {s: V.I5.nt || ''}),
-          {l: 'Ticket para el equilibrio', v: tk ? usd(tk.t, 2) : '—', s: !tk ? 'margen de contribución negativo: no hay equilibrio' : tk.d > 0 ? `+${usd(tk.d, 2)} por compra (${sgn(tk.p, 0)}) con las mismas transacciones` : 'el ticket actual ya cubre el equilibrio',
+          {l: 'Ticket de equilibrio', v: tk ? usd(tk.t, 2) : '—', s: !tk ? 'margen de contribución negativo: no hay equilibrio' : tk.d > 0 ? `+${usd(tk.d, 2)} por compra (${sgn(tk.p, 0)})` : 'el ticket actual ya cubre el equilibrio',
             i: tk ? `Ticket de equilibrio = punto de equilibrio / transacciones al mes = ${usd(r.pe)} / ${nf(r.trans)} = ${usd(tk.t, 2)}. Supone que el número de compras y el margen de contribución se mantienen: la venta que falta llega solo con compras más grandes.` : ''},
           xi('I11', {l: 'Ticket promedio', v: usd(r.ticket, 2), u: '', st: null, s: 'sin IVA · gasto medio por compra'})]; }
       if (k === 'hor') { const pk = h ? picoMapa(h.mapa.v) : null;
