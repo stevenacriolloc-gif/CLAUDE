@@ -1682,6 +1682,10 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 .cm-gr i{width:120px;height:8px;border-radius:4px}
 .cm-w{overflow-x:auto}
 .cb-w{position:relative;overflow-x:auto}
+.ab-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card-bg) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+.ab-fl{font-size:12px;font-weight:600;color:var(--ink-strong)}
+.ab-fe{flex:none}
+.ab-fn{flex:1 1 260px;min-width:0;font-size:11.5px;line-height:1.4;color:var(--muted);text-align:center}
 .f3s{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line-soft);container-type:inline-size}
 .f3s>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0 10px;border-left:1px solid var(--line-soft)}
 .f3s>div:first-child{border-left:0;padding-left:0}
@@ -2621,10 +2625,14 @@ const LEC = [
   ['Diferencias de conteo por mes', () => { const m = selMerma(), r = calc(SI()), perd = -m.neto;
     return `La merma neta del periodo es <b>${usd(perd)}</b>, el ${pct(perd / r.V * 100)} de las ventas: faltan ${usd(m.faltantes)} en los conteos y sobran ${usd(m.sobrantes)}. En frutas y hortalizas, faltantes menos sobrantes reales equivalen al ${V.I15.v} de sus ventas; en el conjunto de perecibles, al ${pct(m.perec_pct)}.`; },
     'Conteos físicos frente a la existencia del sistema, al costo. Merma neta = faltantes − sobrantes.'],
-  ['Concentración de compras', () => { const ii = SI(), h = ii.map(i => D.hhi_mes[i]), s = h.filter(v => v != null), on = s.filter(v => v > 1500).length, mx = mesMax(h, ii.map(i => D.meses[i]));
-    return s.length ? `En <b>${on} de ${s.length} meses</b> el índice supera 1.500 (concentración moderada)${mx ? `; el máximo fue en ${lblL(mx.k)} (${nf(mx.v)})` : ''}. Depender de pocos proveedores eleva el riesgo de desabastecimiento.` : null; },
+  ['Concentración de compras', () => { const ii = SI(), ac = S.abAc !== false, cnt = a => { const h = ii.map(i => a[i]), s = h.filter(v => v != null); return {h, s, on: s.filter(v => v > 1500).length}; };
+    const A = cnt(ac ? D.hhi_mes : D.hhi_mes_ext), B = cnt(ac ? D.hhi_mes_ext : D.hhi_mes), mx = mesMax(A.h, ii.map(i => D.meses[i]));
+    if (!A.s.length) return null;
+    const t = `${ac ? 'Con' : 'Sin'} el centro de acopio, en <b>${A.on} de ${A.s.length} meses</b> el índice supera 1.500 (concentración moderada)${mx ? `; el máximo fue en ${lblL(mx.k)} (${nf(mx.v)})` : ''}`;
+    return ac ? `${t}. Sin él, ${B.on ? `${B.on} de ${B.s.length}` : 'ningún mes'}${B.on ? ' meses lo superan' : ' lo supera'}: la concentración viene de depender de la red de tiendas más que de tener pocos proveedores.`
+      : `${t}; con él, ${A.on === B.on ? 'los mismos' : `${B.on} de ${B.s.length}`}. Los proveedores externos están ${A.on ? 'concentrados en algunos meses' : 'poco concentrados'}.`; },
     'Compras netas y transferencias. HHI (índice Herfindahl-Hirschman) = suma de los cuadrados de la participación de cada proveedor; sobre 1.500 hay concentración moderada y sobre 2.500, alta.'],
-  ['Entradas por tipo de proveedor', () => { const t = [...selProv().tipo].sort((a, b) => b.pct - a.pct);
+  ['Entradas por tipo de proveedor', () => { const t = [...selPA().tipo].sort((a, b) => b.pct - a.pct);
     return `${t[0].t} aporta <b>${pct(t[0].pct)}</b> de las entradas${t[1] ? `, seguido de ${t[1].t.toLowerCase()} (${pct(t[1].pct)})` : ''}${t[2] ? ` y ${t[2].t.toLowerCase()} (${pct(t[2].pct)})` : ''}.`; },
     'Compras netas y transferencias, al costo.'],
   ['Entradas por mes y proveedor', () => { const P = selProv(), r = P.rows[0]; return r ? `<b>${r.p}</b> es el principal proveedor, con ${pct(r.pct)} de las entradas; los cinco primeros suman ${pct(P.top5)}.` : null; },
@@ -3192,10 +3200,10 @@ function selMerma() { return memo('merma', () => {
 const fechasSel = () => { const s = new Set(SI().map(i => D.meses[i])), per = new Set(PER); return D.merma_fechas.filter(f => per.has(f.d.slice(0, 7))).map(f => ({...f, on: s.has(f.d.slice(0, 7))})); };
 
 // ---- proveedores: entradas del periodo, concentración y tipo
-function selProv() { return memo('prov', () => {
+function selProv(ac = true) { return memo(ac ? 'prov' : 'prov|sin', () => {
   if (!DET) return null;
   const sel = dSel(), msk = dMask(), R = DET.pr, nR = R.n.length, X = new Float64Array(nR), F = new Float64Array(nR), mon = new Int32Array(nR), np_ = new Int32Array(nR), any = new Uint8Array(nR);
-  for (let i = 0; i < DET.pe.length; i += 4) { const r = DET.pe[i], m = DET.pe[i + 1]; if (!sel.has(m)) continue; X[r] += DET.pe[i + 2]; F[r] += DET.pe[i + 3]; mon[r] |= 1 << m; any[r] = 1; }
+  for (let i = 0; i < DET.pe.length; i += 4) { const r = DET.pe[i], m = DET.pe[i + 1]; if (!sel.has(m) || (!ac && r === 0)) continue; X[r] += DET.pe[i + 2]; F[r] += DET.pe[i + 3]; mon[r] |= 1 << m; any[r] = 1; }
   for (let i = 0; i < DET.pp.length; i += 3) if (DET.pp[i + 2] & msk) np_[DET.pp[i]]++;
   const bits = x => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
   let tot = 0, totC = 0; for (let r = 0; r < nR; r++) if (any[r]) { tot += X[r]; if (r) totC += X[r]; }
@@ -3216,12 +3224,21 @@ function selProv() { return memo('prov', () => {
   return {rows, tot: tot / 100, n: rows.length, hhi, hhi_sin_acopio: hhiS, top1: sh[0] || 0, top5: sumTop(5), top10: sumTop(10), top20: sumTop(20), tipo,
     agro: {usd: agUsd, pct: tot ? agUsd / (tot / 100) * 100 : 0, lista: agro.map(x => ({p: x.p, usd: x.usd, meses: x.meses, prod: x.prod}))},
     pn, rec: !rec.length ? null : recA ? recAB / recA * 100 : rec.reduce((a, b) => a + b, 0) / rec.length, desint_min: tot ? agUsd / (tot / 100) * 100 : 0, desint_max: tPN ? tPN.pct : 0,
-    acopio: rows.find(x => x.r === 0) || {pct: 0, usd: 0}};
+    acopio: rows.find(x => x.r === 0) || {pct: 0, usd: 0}, ac};
 }); }
+// abastecimiento: botón para incluir o excluir el centro de acopio (la tienda abastecida por la red de tiendas frente a sus proveedores externos)
+S.abAc = S.abAc ?? true;
+const selPA = () => selProv(S.abAc !== false);
+const abAcBar = () => `<div class="ab-f" role="group" aria-label="Centro de acopio"><span class="ab-fl">Centro de acopio</span><nav class="gb ab-fe" id="ab-ac" aria-label="Incluir o excluir el centro de acopio"></nav><span class="ab-fn" id="ab-fn">${abAcNota()}</span></div>`;
+const abAcNota = () => { const C = selProv(true), Sn = selProv(false);
+  return S.abAc !== false ? `Incluido: el centro de acopio entrega el ${pct(C.acopio.pct)} de las entradas y el índice es ${nf(C.hhi)}; sin él baja a ${nf(Sn.hhi)}.`
+    : `Excluido: solo proveedores externos; el índice baja de ${nf(C.hhi)} a ${nf(Sn.hhi)}. La concentración viene de depender de la red de tiendas, no de tener pocos proveedores.`; };
+function abAcMonta() { const nav = $('ab-ac'); if (!nav) return;
+  menu(nav, [['1', 'Incluido'], ['0', 'Excluido']], S.abAc !== false ? '1' : '0', v => { S.abAc = v === '1'; swap($('secp'), renderSeccion); }); }
 // entradas de cada proveedor por mes (para la serie del periodo)
-function provMes(top) {
+function provMes(top, ac = true) {
   const out = top.map(() => D.meses.map(() => 0)), rest = D.meses.map(() => 0), pos = new Map(top.map((r, k) => [r, k]));
-  for (let i = 0; i < DET.pe.length; i += 4) { const r = DET.pe[i], m = D.meses.indexOf(DET.meses[DET.pe[i + 1]]); if (m < 0) continue; const v = DET.pe[i + 2] / 100; if (pos.has(r)) out[pos.get(r)][m] += v; else rest[m] += v; }
+  for (let i = 0; i < DET.pe.length; i += 4) { const r = DET.pe[i]; if (!ac && r === 0) continue; const m = D.meses.indexOf(DET.meses[DET.pe[i + 1]]); if (m < 0) continue; const v = DET.pe[i + 2] / 100; if (pos.has(r)) out[pos.get(r)][m] += v; else rest[m] += v; }
   return {out, rest};
 }
 
@@ -5484,7 +5501,7 @@ function kx(items) {
   }).join('')}</div>`;
 }
 // semáforo de un indicador dentro del encabezado de una figura: también abre su ficha
-const semB = id => !STC[V[id].st] ? '' : `<button type="button" class="kx-st kx-sb ${V[id].st}" data-id="${id}" title="${ST[V[id].st]}" aria-label="${id} ${BY[id].c}: ${ST[V[id].st]}. Abrir la ficha"><i class="dot sm ${V[id].st}"></i>${id} · ${STC[V[id].st]}</button>`;
+const semB = (id, st = V[id].st) => !STC[st] ? '' : `<button type="button" class="kx-st kx-sb ${st}" data-id="${id}" title="${ST[st]}" aria-label="${id} ${BY[id].c}: ${ST[st]}. Abrir la ficha"><i class="dot sm ${st}"></i>${id} · ${STC[st]}</button>`;
 
 // pestañas que solo muestran u ocultan: todas quedan en la página (las gráficas enlazadas las actualizan aunque no se vean)
 function panes(key, items) {
@@ -6141,19 +6158,21 @@ const IXF = {
 };
 /* abastecimiento y proveedores */
 const ABF = {
-  h: () => FIG(0, 'Concentración de compras por mes (HHI)', cv(260, id => { const k = K(); mk(id, {type: 'line', data: {labels: LBP(), datasets: [{label: 'Terceros (sin el centro de acopio)', data: SER(D.hhi_mes_ext), borderColor: k.ac, backgroundColor: k.ac + '1f', fill: true, tension: 0, borderWidth: 2.2, pointRadius: ptR(3.5), pointBackgroundColor: k.sf, pointBorderWidth: 1.8, fmt: v => nf(v)}, {label: 'Nodos (con el centro de acopio)', data: SER(D.hhi_mes), borderColor: k.al, backgroundColor: k.al, borderDash: [6, 4], fill: false, tension: 0, borderWidth: 1.8, pointRadius: ptR(3), pointBackgroundColor: k.sf, pointBorderWidth: 1.5, fmt: v => nf(v)}]},
-      options: opt({legend: false, yf: v => nf(v), hl: {lines: [{v: 1500, c: k.mu, t: '1.500 · moderada', left: true, under: true}, {v: 2500, c: k.dk, dash: [2, 3], t: '2.500 · alta', left: true}]}})}); }), {tools: semB('I20'), i: 'Diciembre no tiene transferencias registradas.'}),
-  pm: () => { const P = selProv(), tc = P.rows.filter(x => x.r).slice(0, 5).map(x => x.r), pm = provMes([0, ...tc]), nm = [P.rows.find(x => x.r === 0) ? 'Centro de acopio' : null, ...tc.map(r_ => DET.pr.n[r_])];
+  h: () => FIG(0, 'Concentración de compras por mes (HHI)', cv(260, id => { const k = K(), on = S.abAc !== false, A = {label: 'Con el centro de acopio', data: SER(D.hhi_mes)}, B = {label: 'Sin el centro de acopio', data: SER(D.hhi_mes_ext)}, a = on ? A : B, b = on ? B : A;
+      mk(id, {type: 'line', data: {labels: LBP(), datasets: [{...a, borderColor: k.ac, backgroundColor: k.ac + '1f', fill: true, tension: 0, borderWidth: 2.4, pointRadius: ptR(3.5), pointBackgroundColor: k.sf, pointBorderWidth: 1.8, fmt: v => nf(v)},
+        {...b, borderColor: k.al, backgroundColor: k.al, borderDash: [6, 4], fill: false, tension: 0, borderWidth: 1.6, pointRadius: ptR(2.5), pointBackgroundColor: k.sf, pointBorderWidth: 1.3, fmt: v => nf(v)}]},
+      options: opt({legend: true, yf: v => nf(v), hl: {lines: [{v: 1500, c: k.mu, t: '1.500 · moderada', left: true, under: true}, {v: 2500, c: k.dk, dash: [2, 3], t: '2.500 · alta', left: true}]}})}); }), {tools: semB('I20', U.I20.f(Math.round(selPA().hhi))), i: 'Línea llena: la vista elegida con el botón del centro de acopio; discontinua: la otra. Diciembre no tiene transferencias registradas.'}),
+  pm: () => { const P = selPA(), tc = P.rows.filter(x => x.r).slice(0, 5).map(x => x.r), pm = provMes([0, ...tc], P.ac), nm = [P.ac && P.rows.find(x => x.r === 0) ? 'Centro de acopio' : null, ...tc.map(r_ => DET.pr.n[r_])];
     return FIG(0, 'Entradas por mes y proveedor · USD', cv(300, id => { const col = PALS(), k = K(), ser = [...nm.map((n, i) => n ? [n, SER(pm.out[i]).map(v => Math.max(0, v || 0)), col[i]] : null).filter(Boolean), ['Resto', SER(pm.rest).map(v => Math.max(0, v || 0)), css('--chart-2')]];
       mk(id, {type: 'line', data: {labels: LBP(), datasets: ser.map(([n, data, c], i) => ({label: n, data, borderColor: c, backgroundColor: hexA(c, .3), fill: i ? '-1' : 'origin', stack: 's', borderWidth: 2, tension: 0,
           pointRadius: ptR(2.5), pointBackgroundColor: PER.map(q => dimA(c, ix(q))), pointBorderColor: k.sf, pointBorderWidth: 1.2, fmt: v => usd(v)}))},
         options: {...opt({yf: v => nf(v)}), scales: {x: {...axX, ticks: {maxRotation: 0}}, y: {...axY(v => nf(v)), stacked: true, beginAtZero: true}}}}); }), {i: 'Cada banda es un proveedor; la línea de arriba son las entradas totales del mes.'}); },
-  t: () => { const P = selProv(); return FIG(0, 'Proveedores' + perT(), dt({cols: [{k: 'p', l: 'Proveedor', b: true}, {k: 'tipo', l: 'Tipo', t: 'tag', tc: v => v === 'Centro de acopio' ? 'full' : v === 'Agroecológico' ? 'agro' : ''}, {k: 'usd', l: 'USD', t: 'usd', bar: true}, {k: 'pct', l: '% entradas', t: 'pct', d: 2}, {k: 'fact', l: 'Facturas', t: 'num'}, {k: 'prod', l: 'Productos', t: 'num'}, {k: 'meses', l: 'Meses', t: 'num', heat: 1}],
-    rows: P.rows.filter(x => Math.abs(x.usd) > .5), filters: ['tipo'], top: 999, unit: 'proveedores', foot: {usd: 'sum', pct: 'sum', fact: 'sum'}, name: 'proveedores'}), {i: `Entradas al costo de ${selL()}: compras netas y transferencias del centro de acopio como un solo proveedor.`}); },
-  a: () => { const P = selProv(); return FIG(0, 'Productores agroecológicos' + perT(), P.agro.lista.length ? dt({cols: [{k: 'p', l: 'Productora o productor', b: true}, {k: 'usd', l: 'USD', t: 'usd', bar: true}, {k: 'pct', l: '% entradas', t: 'pct', d: 2}, {k: 'meses', l: 'Meses', t: 'num', heat: 1}, {k: 'prod', l: 'Productos', t: 'num'}],
+  t: () => { const P = selPA(); return FIG(0, 'Proveedores' + perT(), dt({cols: [{k: 'p', l: 'Proveedor', b: true}, {k: 'tipo', l: 'Tipo', t: 'tag', tc: v => v === 'Centro de acopio' ? 'full' : v === 'Agroecológico' ? 'agro' : ''}, {k: 'usd', l: 'USD', t: 'usd', bar: true}, {k: 'pct', l: '% entradas', t: 'pct', d: 2}, {k: 'fact', l: 'Facturas', t: 'num'}, {k: 'prod', l: 'Productos', t: 'num'}, {k: 'meses', l: 'Meses', t: 'num', heat: 1}],
+    rows: P.rows.filter(x => Math.abs(x.usd) > .5), filters: ['tipo'], top: 999, unit: 'proveedores', foot: {usd: 'sum', pct: 'sum', fact: 'sum'}, name: 'proveedores'}), {i: `Entradas al costo de ${selL()}: compras netas${S.abAc !== false ? ' y transferencias del centro de acopio como un solo proveedor' : '; el centro de acopio está excluido con el botón de arriba'}.`}); },
+  a: () => { const P = selPA(); return FIG(0, 'Productores agroecológicos' + perT(), P.agro.lista.length ? dt({cols: [{k: 'p', l: 'Productora o productor', b: true}, {k: 'usd', l: 'USD', t: 'usd', bar: true}, {k: 'pct', l: '% entradas', t: 'pct', d: 2}, {k: 'meses', l: 'Meses', t: 'num', heat: 1}, {k: 'prod', l: 'Productos', t: 'num'}],
     rows: P.agro.lista.map(x => ({...x, pct: P.tot ? x.usd / P.tot * 100 : 0})), search: false, top: 999, foot: {usd: 'sum', pct: 'sum'}, name: 'productores_agroecologicos'}) : '<div class="empty-st">Sin entregas de productores agroecológicos en los meses elegidos.</div>',
-    {i: `Entradas al costo de ${selL()}: compras netas y transferencias del centro de acopio como un solo proveedor.`}); },
-  tipo: () => { const P = selProv(), cols = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+    {i: `Entradas al costo de ${selL()}: compras netas${S.abAc !== false ? ' y transferencias del centro de acopio como un solo proveedor' : '; el centro de acopio está excluido con el botón de arriba'}.`}); },
+  tipo: () => { const P = selPA(), cols = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
     return FIG(0, 'Entradas por tipo de proveedor' + perT(), anillos(P.tipo.map((t, k) => ({n: t.t, f: t.pct / 100, t: pct(t.pct), d: usd(t.usd), c: cols[k % cols.length]})), [usd(P.tot), 'de entradas' + perT()])
     + `<div class="fgs">Productoras y productores agroecológicos: ${pct(P.agro.pct)} de las entradas · ${nf(P.agro.lista.length)} en la lista</div>`, {cls: 'mid', tools: semB('I18'), i: 'Compras netas y transferencias del centro de acopio, al costo; cada anillo completo son las entradas totales.'}); },
   o: () => FG.f10b(270),
@@ -6223,12 +6242,13 @@ const VN = {
     listo: () => { vnAlto(); if (!IV) { ixAviso('Cargando el detalle de inventario…'); cargaIV().then(() => ixPintar()).catch(ixFalla); } }
   },
   abs: {
-    menu: () => { const P = selProv(), O = selOrigen(), sinE = O[3] || {pct: 0, n: 0, usd: 0}, K_ = selPropio();
-      return [xi('I20', {fz: 'prov', l: 'Concentración (HHI)', s: `terceros · con el centro de acopio: ${nf(P.hhi)}`}),
+    arriba: abAcBar,
+    menu: () => { const P = selPA(), O = selOrigen(), sinE = O[3] || {pct: 0, n: 0, usd: 0}, K_ = selPropio(), h = Math.round(P.hhi);
+      return [xi('I20', {fz: 'prov', l: 'Concentración (HHI)', v: nf(h), st: U.I20.f(h), s: P.ac ? `con el centro de acopio · sin él: ${nf(selProv(false).hhi)}` : `sin el centro de acopio · con él: ${nf(selProv(true).hhi)}`}),
         {fz: 'orig', l: 'Venta sin entrada', v: pct(sinE.pct), s: `${nf(sinE.n)} productos · ${usd(sinE.usd)} sin IVA`},
         {fz: 'fin', l: 'Capital propio en inventario', v: usd(K_.cap), s: `${nf(K_.df, 0)} días de inventario que financia la tienda`}]; },
-    det: k => { const P = selProv(), O = selOrigen(), sinE = O[3] || {pct: 0, n: 0, usd: 0}, F = D.financiamiento, dS = qv0('I13d', 'me');
-      if (k === 'prov') return [xi('I18', {s: `agroecológicos ${pct(P.desint_min)} · personas naturales ${pct(P.desint_max)}`}), xi('I21', {l: 'Recurrencia de proveedores'}), {l: 'Cinco principales proveedores', v: pct(P.top5), s: `de las entradas · ${nf(P.n)} proveedores`}];
+    det: k => { const P = selPA(), Pc = selProv(true), O = selOrigen(), sinE = O[3] || {pct: 0, n: 0, usd: 0}, F = D.financiamiento, dS = qv0('I13d', 'me');
+      if (k === 'prov') return [xi('I18', {s: `agroecológicos ${pct(Pc.desint_min)} · personas naturales ${pct(Pc.desint_max)}`}), xi('I21', {l: 'Recurrencia de proveedores'}), {l: 'Cinco principales proveedores', v: pct(P.top5), s: `de las entradas${P.ac ? '' : ' externas'} · ${nf(P.n)} proveedores`}];
       if (k === 'orig') return [{l: 'Productos sin entrada', v: nf(sinE.n), s: 'se venden sin compra ni transferencia registrada'}, {l: 'Monto sin entrada', v: usd(sinE.usd), s: 'sin IVA' + perT()},
         {l: 'Venta sin entrada', v: pct(sinE.pct), s: `${nf(sinE.n)} productos · ${usd(sinE.usd)} sin IVA`, i: 'Productos que se venden sin compra ni transferencia registrada: sobre todo granel que se fracciona con otro código. Es una alerta del registro, no un indicador.'}];
       const K_ = selPropio();
@@ -6239,7 +6259,8 @@ const VN = {
       orig: {i: [['e', 'Evolución', ABF.o]], d: [['o', 'Origen', ABF.oa]]},
       fin: {i: [['e', 'Evolución', ABF.fe], ['t', 'Tabla', ABF.ft]], d: [['q', 'Quién financia', ABF.fq]]}
     },
-    pinta: () => abMapa()
+    pinta: () => abMapa(),
+    listo: () => abAcMonta()
   }
 };
 const secVentas = el => vnSec('ven', el), secInventario = el => vnSec('inv', el), secAbastecimientoVN = el => vnSec('abs', el);
@@ -6750,7 +6771,7 @@ const ABMAPA = () => FIG(0, 'Mapa de proveedores por entradas', '<div class="tmw
   {lec: false, i: 'Cada cuadro es un proveedor y su área, sus entradas al costo en el periodo (compras netas y transferencias del centro de acopio como un solo proveedor). Toca un proveedor para ver su evolución mensual y los productos que entrega.'});
 function abMapa() {
   const el = $('ab-mapa'); if (!el) return;
-  const P = selProv(); if (!P || !P.rows.length) { tmVacio(el, 'Sin entradas en el periodo.'); return; }
+  const P = selPA(); if (!P || !P.rows.length) { tmVacio(el, 'Sin entradas en el periodo.'); return; }
   const tipos = [...new Set(P.rows.map(r => r.tipo || 'Sin determinar'))], pal = ['#3d5a2a', '#7a8f2e', '#b9c27a', '#c0583a', '#8e8e93', '#d9a441'];
   const cT = t => { const j = tipos.indexOf(t); return {c: pal[j % pal.length], dk: j < 2 || j === 3}; };
   const pos = P.rows.filter(r => r.usd > 0);
