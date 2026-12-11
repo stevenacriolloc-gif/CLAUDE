@@ -2064,6 +2064,8 @@ function calc(ii) {
   }
   return o;
 }
+// ticket promedio que alcanza el punto de equilibrio con las mismas transacciones: t ticket necesario, d incremento en dólares, p incremento en %
+const tkEq = r => r.pe && r.trans ? {t: r.pe / r.trans, d: r.pe / r.trans - r.ticket, p: (r.pe / r.trans / r.ticket - 1) * 100} : null;
 const PE_ALFA = .4;   // fracción de la pérdida de los conteos que varía con las ventas (rango publicado: 0,3 a 0,5)
 const DIAS_MES = M.dias || D.meses.map(k => new Date(+k.slice(0, 4), +k.slice(5), 0).getDate());
 // I5: variación de las ventas del mes frente a las del mes anterior; un mes parcial (diciembre) no entra en la variación
@@ -2612,8 +2614,9 @@ const LEC = [
   ['De dónde sale el costo', () => 'Cuanto mayor es la parte de líneas con costo de entradas reales del producto, más confiable es el margen por producto; las de costo del catálogo son una estimación.',
     'Líneas de venta cruzadas con compras y transferencias.'],
   ['Transacciones y ticket', () => { const r = calc(SI()), need = r.pe ? r.pe / r.ticket : null;
-    return need ? `Se registran <b>${nf(r.trans)} transacciones al mes</b> con un ticket de ${usd(r.ticket, 2)}; el punto de equilibrio exigiría ${nf(need)} al mes, ${nf((need / r.trans - 1) * 100, 0)} % más con el mismo ticket.` : `Se registran ${nf(r.trans)} transacciones al mes con un ticket de ${usd(r.ticket, 2)}.`; },
-    'Facturas del punto de venta. Ticket = ventas sin IVA / transacciones.'],
+    const tk = tkEq(r);
+    return need ? `Se registran <b>${nf(r.trans)} transacciones al mes</b> con un ticket de ${usd(r.ticket, 2)}; el punto de equilibrio exigiría ${nf(need)} al mes, ${nf((need / r.trans - 1) * 100, 0)} % más con el mismo ticket.${tk.d > 0 ? ` Con las mismas transacciones, el ticket tendría que subir a <b>${usd(tk.t, 2)}</b>: ${usd(tk.d, 2)} más por compra (${sgn(tk.p, 0)}).` : ''}` : `Se registran ${nf(r.trans)} transacciones al mes con un ticket de ${usd(r.ticket, 2)}.`; },
+    'Facturas del punto de venta. Ticket = ventas sin IVA / transacciones. Ticket de equilibrio = punto de equilibrio / transacciones al mes.'],
   ['Ventas por franja horaria', () => { const h = selHoras(); if (!h) return null; const f = [...h.franjas].sort((a, b) => b.pv - a.pv)[0];
     return `La franja de <b>${f.f}</b> concentra ${pct(f.pv)} de la venta con ${pct(f.pt)} de las transacciones: es la de mayor movimiento y conviene reforzar allí personal y reposición.`; },
     'Ventas por hora con IVA (las demás cifras del tablero van sin IVA).'],
@@ -6200,7 +6203,11 @@ const VN = {
         xi('I12', {fz: 'pro', l: 'Pareto ABC', u: 'de la venta', s: `el 20 % de ${nf(P.nP)} productos · A ${nf(P.abc[0])} · B ${nf(P.abc[1])} · C ${nf(P.abc[2])}`}),
         {fz: 'cat', l: 'Categoría líder', v: C[0] && t ? pct(C[0].v / t * 100) : '—', s: C[0] ? `${esc(C[0].cat)} · ${usd(C[0].v)} sin IVA` : ''}]; },
     det: k => { const r = calc(SI()), h = selHoras(), P = selProd(), w = h && h.semana;
-      if (k === 'cli') return [xi('I11', {l: 'Transacciones', v: nf(r.N), u: '', s: `${nf(r.trans)} al mes · ${V.I11.tn || ''}`.replace(/ · $/, '')}), xi('I5', {s: V.I5.nt || ''}), xi('I11', {l: 'Ticket promedio', v: usd(r.ticket, 2), u: '', st: null, s: 'sin IVA · gasto medio por compra'})];
+      if (k === 'cli') { const tk = tkEq(r);
+        return [xi('I11', {l: 'Transacciones', v: nf(r.N), u: '', s: `${nf(r.trans)} al mes · ${V.I11.tn || ''}`.replace(/ · $/, '')}), xi('I5', {s: V.I5.nt || ''}),
+          {l: 'Ticket para el equilibrio', v: tk ? usd(tk.t, 2) : '—', s: !tk ? 'margen de contribución negativo: no hay equilibrio' : tk.d > 0 ? `+${usd(tk.d, 2)} por compra (${sgn(tk.p, 0)}) con las mismas transacciones` : 'el ticket actual ya cubre el equilibrio',
+            i: tk ? `Ticket de equilibrio = punto de equilibrio / transacciones al mes = ${usd(r.pe)} / ${nf(r.trans)} = ${usd(tk.t, 2)}. Supone que el número de compras y el margen de contribución se mantienen: la venta que falta llega solo con compras más grandes.` : ''},
+          xi('I11', {l: 'Ticket promedio', v: usd(r.ticket, 2), u: '', st: null, s: 'sin IVA · gasto medio por compra'})]; }
       if (k === 'hor') { const pk = h ? picoMapa(h.mapa.v) : null;
         return [{l: 'Lunes a viernes', v: w && w.sem_dia ? usd(w.sem_dia) : '—', s: 'venta promedio por día · con IVA'}, {l: 'Sábado y domingo', v: w && w.fin_dia ? usd(w.fin_dia) : '—', s: 'venta promedio por día · con IVA'},
           {l: 'Hora de más venta', v: pk ? `${DIAS[pk[0]]} ${h.mapa.horas[pk[1]]}:00` : '—', s: pk ? `${usd(h.mapa.v[pk[0]][pk[1]])} en promedio · con IVA` : 'sin ventas por hora en los meses elegidos'}]; }
