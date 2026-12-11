@@ -7081,8 +7081,7 @@ function cbColumnas(X, P) {
     cols.push(`<g class="cb-c${+S.pmTy >= 0 && r.ti !== +S.pmTy ? ' dim' : ''}" data-i="${i}" data-ti="${r.ti}" data-cn="${esc(r.canal)}" tabindex="0" role="button" aria-label="${esc(r.tipo)} · ${esc(r.canal)}">${g}<rect class="cb-hit" x="${x.toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${(H - B + 34 - T).toFixed(1)}" fill="transparent"/></g>`);
     x += w + gap; });
   h += cols.join('');
-  // referencias de la tienda: margen neto y días en bodega
-  h += `<line x1="${L}" x2="${W - Rr}" y1="${Y(X.tot.mn).toFixed(1)}" y2="${Y(X.tot.mn).toFixed(1)}" stroke="${k.mu}" stroke-width="1" stroke-dasharray="5 4"/><text x="${L + 4}" y="${(Y(X.tot.mn) - 5).toFixed(1)}" class="cb-ax cb-ref">margen neto de la tienda ${pct(X.tot.mn)}</text>`;
+  // referencia de la tienda: días en bodega
   if (dmed) { let acc = L; for (const r of Q) { if (r.dias > dmed) break; acc += r.v * esc_ + gap; }
     h += `<line x1="${acc.toFixed(1)}" x2="${acc.toFixed(1)}" y1="${T - 6}" y2="${H - B + 34}" stroke="${k.mu}" stroke-width="1" stroke-dasharray="5 4"/><text x="${(acc + 5).toFixed(1)}" y="${T - 10}" class="cb-ax">más de ${nf(dmed, 0)} días en bodega (promedio de la tienda) →</text>`; }
   h += `<text x="${L}" y="${H - 12}" class="cb-ax">← rota más rápido · días en bodega (franja inferior) · rota más lento →</text><text x="${W - Rr}" y="${H - 12}" text-anchor="end" class="cb-ax">ancho de cada columna: su venta</text>`;
