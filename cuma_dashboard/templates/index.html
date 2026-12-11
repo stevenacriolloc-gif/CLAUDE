@@ -2561,7 +2561,7 @@ const sinTag = s => String(s).replace(/<[^>]+>/g, '').trim();
 const mesMin = (vals, ks) => { let j = -1; vals.forEach((v, i) => { if (v != null && (j < 0 || v < vals[j])) j = i; }); return j < 0 ? null : {k: ks[j], v: vals[j]}; };
 const mesMax = (vals, ks) => { let j = -1; vals.forEach((v, i) => { if (v != null && (j < 0 || v > vals[j])) j = i; }); return j < 0 ? null : {k: ks[j], v: vals[j]}; };
 const LEC = [
-  ['Canales de abastecimiento: margen', () => { const X = pmCanCalc(), C = X.ch.filter(r => r.v > 0 && r.j < 4 && r.mn != null); if (C.length < 2) return null;
+  ['Margen, venta, rotación y merma', () => { const X = pmCanCalc(), C = X.ch.filter(r => r.v > 0 && r.j < 4 && r.mn != null); if (C.length < 2) return null;
     const top = (f, s = 1) => C.filter(r => f(r) != null).sort((a, b) => s * (f(b) - f(a)))[0];
     const inv = top(r => r.pinv), per = top(r => r.lp), rap = top(r => r.dias, -1), mnB = top(r => r.mn, -1), mbA = top(r => r.mb);
     const t1 = inv && inv.pinv != null ? `<b>${inv.canal}</b> concentra el <b>${pct(inv.pinv, 0)} del inventario</b>, que tarda ${nf(inv.dias, 0)} días en venderse, con el ${pct(inv.pv, 0)} de la venta y un margen bruto de ${pct(inv.mb)}. ` : '';
@@ -2570,21 +2570,10 @@ const LEC = [
     const e0 = pmExt(X.mV[0]), eg = pmExt(X.ag), e3 = pmExt(X.mN[3]);
     const t4 = (e0 ? ` La venta agroecológica pasó de ${usd(X.mV[0][e0[0]] / 100)} a ${usd(X.mV[0][e0[1]] / 100)} al mes${eg ? ` y los productores agroecológicos que entregan, de ${nf(X.ag[eg[0]])} a ${nf(X.ag[eg[1]])}` : ''}.` : '')
       + (e3 ? ` Los productos de empresas con venta ${X.mN[3][e3[1]] >= X.mN[3][e3[0]] ? 'subieron' : 'bajaron'} de ${nf(X.mN[3][e3[0]])} a ${nf(X.mN[3][e3[1]])}, con una venta que cambió ${sgn((X.mV[3][e3[1]] / X.mV[3][e3[0]] - 1) * 100)}.` : '');
-    return t1 + t2 + t3 + t4; },
+    const T = X.ty.filter(r => r.v > 0 && r.mn != null), pt = [...T].sort((a, b) => b.lp - a.lp)[0], bt = [...T].sort((a, b) => b.mn - a.mn)[0];
+    const t5 = pt && bt ? ` Por tipo, ${pt.tipo.toLowerCase()} es el que más pierde (${nf(pt.lp, 1)} puntos de merma) y ${bt.tipo.toLowerCase()} el de mejor margen neto (${pct(bt.mn)}).` : '';
+    return t1 + t2 + t3 + t5; },
     'Líneas de venta del periodo con su costo, conteos físicos (faltantes y sobrantes) y existencia contada el 30 de abril y el 30 de septiembre; canal según las facturas de compra y las transferencias de cada producto.'],
-  ['Venta mensual por canal', () => { const X = pmCanCalc(), N = ['agroecológica', 'de productores directos', 'del centro de acopio', 'de empresas', 'sin entradas'], parte = j => { const e = pmExt(X.mV[j]); return e ? `${N[j]} pasó de ${usd(X.mV[j][e[0]] / 100)} en ${lblL(D.meses[e[0]])} a ${usd(X.mV[j][e[1]] / 100)} en ${lblL(D.meses[e[1]])}` : null; };
-    const e = pmExt(X.ag); const a = parte(0), em = parte(3);
-    return a || em ? `La venta ${[a, em].filter(Boolean).join('; la ')}.${e ? ` Los productores agroecológicos que entregan pasaron de ${nf(X.ag[e[0]])} a ${nf(X.ag[e[1]])}.` : ''}` : null; },
-    'Líneas de venta sin IVA por mes, agrupadas por el canal de abastecimiento de cada producto; productores agroecológicos según las facturas de compra.'],
-  ['Productos con venta por canal', () => { const X = pmCanCalc(), N = ['agroecológicos', 'de productores directos', 'del centro de acopio', 'de empresas', 'sin entradas'], f = j => { const e = pmExt(X.mN[j]); return e ? `${N[j]} ${X.mN[j][e[1]] >= X.mN[j][e[0]] ? 'subieron' : 'bajaron'} de ${nf(X.mN[j][e[0]])} a ${nf(X.mN[j][e[1]])}` : null; };
-    const em = f(3), ag = f(0), e3 = pmExt(X.mN[3]), dv = e3 ? (X.mV[3][e3[1]] / X.mV[3][e3[0]] - 1) * 100 : null;
-    const crece = e3 && X.mN[3][e3[1]] > X.mN[3][e3[0]] * 1.05 && dv != null && dv < 5;
-    return em ? `Los productos ${em}${dv == null ? '' : `, mientras su venta cambió ${sgn(dv)}`}${ag ? `; los ${ag}` : ''}${crece ? ': la variedad de productos de empresas crece sin que crezca su venta' : ''}.` : null; },
-    'Productos distintos con al menos una venta en el mes, según su canal de abastecimiento.'],
-  ['Tipo de producto y canal: margen neto', () => { const T = pmCanCalc().ty.filter(r => r.v > 0 && r.mn != null); if (T.length < 2) return null;
-    const s = [...T].sort((a, b) => b.mn - a.mn), per = [...T].sort((a, b) => b.lp - a.lp)[0];
-    return `${per.tipo} pierde ${nf(per.lp, 1)} puntos en los conteos: con margen bruto de ${pct(per.mb)} deja ${pct(per.mn)} de margen neto. El mejor margen neto es el de ${s[0].tipo.toLowerCase()} (${pct(s[0].mn)}) y el menor, el de ${s[s.length - 1].tipo.toLowerCase()} (${pct(s[s.length - 1].mn)}).`; },
-    'Líneas de venta con su costo y faltantes y sobrantes reales de los conteos, por tipo de producto y canal de abastecimiento.'],
   ['Ventas y su variación', () => { const ii = SI(), g = ii.map(growth), n = g.filter(v => v != null), ng = n.filter(v => v < 0).length, mx = mesMax(g, ii.map(i => D.meses[i]));
     return n.length < 2 ? null : `Las ventas bajaron frente al mes anterior en <b>${ng} de ${n.length} meses</b>${mx ? `; el mejor fue ${lblL(mx.k)} (${sgn(mx.v)})` : ''}. La tendencia del periodo, por regresión con todos los meses, es ${V.I5 ? V.I5.v : '—'} al mes${V.I5 && V.I5.st === 'na' ? ' y no es significativa' : ''}.`; },
     'Ventas sin IVA del sistema de facturación. Crecimiento = variación frente al mes anterior.'],
@@ -7050,29 +7039,60 @@ function cnMatriz(X) {
     ${T.map(t => `<div class="cm-hr"><b>${t.tipo}</b><small>bruto ${pct(t.mb)} · pérdida ${nf(t.lp, 1)} · neto ${pct(t.mn)}</small></div>${N.map(n => cel(X.tc.find(r => r.tipo === t.tipo && r.canal === n), false, d++)).join('')}${cel({...t, canal: 'Todos los canales', pt: 100}, true, d++)}`).join('')}</div></div>
     <div class="cn-ley"><span>Tamaño del círculo: venta</span><span>Tono: margen neto</span><span class="cm-gr">5 % o menos<i style="background:linear-gradient(90deg,${cmTono(5).c},${cmTono(20).c})"></i>20 % o más</span><span>Toca un círculo para ver esos productos en la matriz</span></div>`;
 }
+// una sola gráfica: cada burbuja es un tipo de producto dentro de un canal de abastecimiento.
+// x: días en bodega (rotación); y: margen neto; tamaño: venta; color: canal; la línea sube hasta el margen bruto: su largo es la merma
+const TIPO_C = ['Frutas y hortalizas', 'Carnes y huevos', 'Lácteos', 'Abarrotes', 'Confitería y bebidas', 'Limpieza y aseo'];
+S.pmTy = S.pmTy ?? '-1';
 function pmCanales() {
   const el = $('pm-can'); if (!el || !DET.p.g) return;
-  const X = pmCanCalc(), tot = X.ch.reduce((a, r) => a + r.v, 0); if (!tot) { el.innerHTML = '<div class="empty-st">Sin ventas en los meses elegidos.</div>'; return; }
-  const cols = [{k: 'canal', l: 'Canal', b: true}, {k: 'pv', l: '% de la venta', t: 'pct', bar: true}, {k: 'mb', l: 'Margen bruto', t: 'pct'}, {k: 'lp', l: 'Pérdida en conteos (puntos)', t: 'num', d: 1},
-    {k: 'mn', l: 'Margen neto', t: 'pct', heat: 1}, {k: 'pinv', l: '% del inventario', t: 'pct'}, {k: 'dias', l: 'Días de inventario', t: 'num'}, {k: 'gm', l: 'Margen neto por dólar de inventario', t: 'num', d: 2}];
-  const tiposF = X.ty.filter(r => r.v > 0).sort((a, b) => b.v - a.v).map(r => ({...r, canal: 'Todos los canales', pt: 100}));
-  const filasTC = tiposF.flatMap(t => [t, ...X.tc.filter(r => r.tipo === t.tipo).sort((a, b) => b.v - a.v)]);
-  const v1 = views('pm-can-a', [['v', 'Visual'], ['t', 'Tabla']], v => v === 'v' ? cnTarjetas(X) : dt({cols, rows: X.ch.filter(r => r.v > 0), search: false, name: 'canales',
-    foot: {pv: () => 100, mb: () => X.tot.mb, lp: () => X.tot.lp, mn: () => X.tot.mn, pinv: () => X.tot.pinv, dias: () => X.tot.dias, gm: () => X.tot.gm}, footL: 'Total'}));
-  const v2 = views('pm-can-b', [['v', 'Visual'], ['t', 'Tabla']], v => v === 'v' ? cnMatriz(X) : dt({cols: [{k: 'tipo', l: 'Tipo de producto', b: true}, {k: 'canal', l: 'Canal'}, {k: 'pt', l: '% de la venta del tipo', t: 'pct', bar: true}, {k: 'v', l: 'Venta', t: 'usd'},
-    {k: 'mb', l: 'Margen bruto', t: 'pct'}, {k: 'lp', l: 'Pérdida en conteos (puntos)', t: 'num', d: 1}, {k: 'mn', l: 'Margen neto', t: 'pct', heat: 1}], rows: filasTC, filters: ['tipo', 'canal'], search: false, name: 'tipo_canal', mark: r => r.canal === 'Todos los canales'}));
-  el.innerHTML = FIG(0, 'Canales de abastecimiento: margen, pérdida e inventario' + perT(), v1.box, {tools: v1.nav,
-      i: 'Cada producto se asigna al canal que más valor le entregó de diciembre a septiembre; es agroecológico si alguna de sus entradas lo es. Anillos: parte de cada canal en la venta del periodo, en el inventario (promedio de los conteos del 30 de abril y el 30 de septiembre) y en el margen neto. Centro: días de inventario con el costo de mayo a septiembre. Puntos: margen bruto en puntos de la venta; los llenos son el margen neto y los vacíos, la pérdida en conteos (faltantes menos sobrantes reales). Línea: venta mensual del canal. Toca una tarjeta para ver solo sus productos en la matriz.'})
-    + FIG(0, 'Tipo de producto y canal: margen neto' + perT(), v2.box, {tools: v2.nav,
-      i: 'Cada círculo es un tipo de producto dentro de un canal: el tamaño es su venta del periodo y el tono, su margen neto (margen bruto − faltantes y sobrantes reales de los conteos, sobre la venta). La última columna es el tipo completo. Toca un círculo para ver esos productos en la matriz.'});
+  const X = pmCanCalc(), N = CAN_N(), tot = X.ch.reduce((a, r) => a + r.v, 0); if (!tot) { el.innerHTML = '<div class="empty-st">Sin ventas en los meses elegidos.</div>'; return; }
+  const P = X.tc.filter(r => r.v > 0).map(r => ({...r, ti: DET.tipos.indexOf(r.tipo), cj: N.indexOf(r.canal), pvt: r.v / tot * 100}));
+  const conD = P.filter(r => r.dias != null && r.dias > 0), sinD = P.length - conD.length, vmax = Math.max(...P.map(r => r.v));
+  const filas = [...X.ty.filter(r => r.v > 0).sort((a, b) => b.v - a.v).flatMap(t => [{...t, canal: 'Todos los canales', pvt: t.v / tot * 100}, ...P.filter(r => r.tipo === t.tipo).sort((a, b) => b.v - a.v)])];
+  const vw = views('pm-can-u', [['v', 'Gráfica'], ['t', 'Tabla']], v => v === 't'
+    ? dt({cols: [{k: 'tipo', l: 'Tipo de producto', b: true}, {k: 'canal', l: 'Canal'}, {k: 'v', l: 'Venta', t: 'usd'}, {k: 'pvt', l: '% de la venta', t: 'pct', bar: true}, {k: 'mb', l: 'Margen bruto', t: 'pct'},
+        {k: 'lp', l: 'Merma (puntos)', t: 'num', d: 1}, {k: 'mn', l: 'Margen neto', t: 'pct', heat: 1}, {k: 'dias', l: 'Días en bodega', t: 'num'}], rows: filas, filters: ['tipo', 'canal'], search: false, name: 'tipo_canal', mark: r => r.canal === 'Todos los canales'})
+    : `<nav class="gb vw cb-ty" id="cb-ty" aria-label="Tipo de producto"></nav>` + cv(470, id => { const k = K(), cc = CAN_COL(k), sel = +S.pmTy, rr = r => 4 + 24 * Math.sqrt(r.v / vmax);
+      const al = r => sel < 0 || r.ti === sel ? 'cc' : '26';
+      // la línea de la merma (del margen bruto al neto) y el nombre del tipo junto a las burbujas grandes o del tipo elegido
+      const mer = {id: 'cbm', beforeDatasetsDraw(ch) { const x = ch.ctx, ys = ch.scales.y; x.save();
+          ch.data.datasets.forEach((ds, d) => { if (!ch.isDatasetVisible(d)) return; ch.getDatasetMeta(d).data.forEach((e, j) => { const r = ds.data[j].r_; if (r.lp == null || r.mb == null) return;
+            const y0 = ys.getPixelForValue(r.mb), on = sel < 0 || r.ti === sel; x.globalAlpha = on ? .9 : .15; x.strokeStyle = cc[r.cj]; x.lineWidth = 1.4; x.setLineDash([]);
+            x.beginPath(); x.moveTo(e.x, y0); x.lineTo(e.x, e.y); x.stroke(); x.beginPath(); x.arc(e.x, y0, 2.6, 0, 2 * Math.PI); x.fillStyle = k.sf; x.fill(); x.stroke(); }); });
+          x.restore(); },
+        afterDatasetsDraw(ch) { const x = ch.ctx, puestos = [], L = []; x.save(); x.font = `500 10px ${FONT()}`; x.textBaseline = 'middle'; x.fillStyle = css('--ink');
+          ch.data.datasets.forEach((ds, d) => { if (!ch.isDatasetVisible(d)) return; ch.getDatasetMeta(d).data.forEach((e, j) => { const r = ds.data[j].r_; if (sel >= 0 ? r.ti === sel : r.pvt >= 2) L.push([e, r]); }); });
+          // de la burbuja más grande a la más pequeña; un nombre que choca con otro ya puesto se intenta al otro lado y, si no cabe, se omite (queda en el detalle al pasar el cursor)
+          const bur = []; ch.data.datasets.forEach((ds, d) => { if (ch.isDatasetVisible(d)) ch.getDatasetMeta(d).data.forEach(e => { const q = (e.options.radius || 6) * .85; bur.push([e.x - q, e.y - q, e.x + q, e.y + q, e]); }); });
+          L.sort((a, b) => b[1].v - a[1].v).forEach(([e, r]) => { const t = sel >= 0 ? r.canal : TIPO_C[r.ti], w = x.measureText(t).width, rad = e.options.radius || 6, h = 12;
+            const lados = e.x + rad + 5 + w > ch.chartArea.right ? [-1] : [1, -1];
+            for (const sg of lados) { const x0 = sg > 0 ? e.x + rad + 4 : e.x - rad - 4 - w, b = [x0, e.y - h / 2, x0 + w, e.y + h / 2];
+              const cho = q => !(b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]);
+              if (b[0] < ch.chartArea.left || puestos.some(cho) || bur.some(q => q[4] !== e && cho(q))) continue;
+              puestos.push(b); x.textAlign = 'left'; x.fillText(t, x0, e.y); break; } });
+          x.restore(); }};
+      const xs = conD.map(r => r.dias), mnX = Math.max(1, Math.min(...xs) * .7), mxX = Math.max(...xs) * 1.4, ys = conD.flatMap(r => [r.mn, r.mb]);
+      mk(id, {type: 'bubble', data: {datasets: N.map((n, j) => ({label: n, data: conD.filter(r => r.cj === j).map(r => ({x: r.dias, y: r.mn, r: rr(r), r_: r})),
+          backgroundColor: conD.filter(r => r.cj === j).map(r => cc[j] + al(r)), legC: cc[j], borderColor: k.sf, borderWidth: 1.2, hoverBorderColor: k.dk, hoverBorderWidth: 2})).filter(ds => ds.data.length)},
+        options: {...opt({mode: 'nearest'}), interaction: {mode: 'nearest', intersect: true}, layout: {padding: {top: 14, right: 12, left: 2}},
+          plugins: {...opt().plugins, legend: {...opt().plugins.legend, labels: {...opt().plugins.legend.labels, generateLabels: ch => ch.data.datasets.map((ds, i) => ({text: ds.label, fillStyle: ds.legC, strokeStyle: ds.legC, lineWidth: 0, pointStyle: 'circle', hidden: !ch.isDatasetVisible(i), datasetIndex: i}))}},
+            hl: {lines: [{v: X.tot.mn, c: k.mu, t: `margen neto de la tienda ${pct(X.tot.mn)}`}, ...(X.tot.dias ? [{v: X.tot.dias, axis: 'x', c: k.mu, t: `${nf(X.tot.dias, 0)} días: toda la tienda`}] : [])]},
+            tooltip: {callbacks: {title: it => { const r = it[0].raw.r_; return `${r.tipo} · ${r.canal}`; },
+              label: c => { const r = c.raw.r_; return [` Venta ${usd(r.v)} (${pct(r.pvt)} de la tienda · ${pct(r.pt)} del tipo)`, ` Margen bruto ${pct(r.mb)} − merma ${nf(r.lp, 1)} puntos = margen neto ${pct(r.mn)}`, ` ${nf(r.dias, 0)} días en bodega · ${nf(365 / r.dias, 1)} vueltas al año`]; }}}},
+          onClick: (e, els) => { if (!els.length) return; const ds = e.chart.data.datasets[els[0].datasetIndex], r = ds.data[els[0].index].r_; pmCanFiltra(r.canal, r.ti); },
+          scales: {x: {type: 'logarithmic', min: mnX, max: mxX, grid: {color: css('--line-soft')}, border: {display: false}, title: {display: true, text: 'días en bodega · más a la izquierda, rota más rápido (escala logarítmica)', font: {size: 10}},
+              ticks: {maxRotation: 0, autoSkip: false, callback: v => [2, 5, 10, 20, 50, 100, 200, 500].includes(v) ? nf(v) : ''}},
+            y: {...axY(v => v + ' %'), min: Math.floor(Math.min(0, ...ys) / 5) * 5, max: Math.ceil(Math.max(...ys) / 5) * 5 + 2, title: {display: true, text: 'margen neto (burbuja) y bruto (punto hueco)', font: {size: 10}}}}}, plugins: [mer]});
+      const nav = $('cb-ty'); if (nav) menu(nav, [['-1', 'Todos los tipos'], ...TIPO_C.map((t, i) => [String(i), t])], S.pmTy, v => { S.pmTy = v; pmCanales(); }); }));
+  el.innerHTML = FIG(0, 'Margen, venta, rotación y merma por tipo de producto y canal' + perT(), vw.box, {tools: vw.nav,
+    leg: `<div class="cn-ley"><span>Burbuja: un tipo de producto en un canal</span><span>Tamaño: venta</span><span>Altura: margen neto</span><span>Línea hasta el punto hueco: merma (el punto hueco es el margen bruto)</span><span>Izquierda: rota más rápido</span>${sinD ? `<span>${nf(sinD)} sin existencia contada no se ubican</span>` : ''}</div>`,
+    i: 'Cada burbuja es un tipo de producto abastecido por un canal. Canal de cada producto: el que más valor le entregó de diciembre a septiembre (agroecológico si alguna entrada lo es). Margen bruto con el costo de cada venta; merma: faltantes menos sobrantes reales de los conteos, en puntos de la venta; margen neto = margen bruto − merma. Días en bodega: inventario promedio de los conteos del 30 de abril y el 30 de septiembre sobre el costo de mayo a septiembre. Toca una burbuja para ver esos productos en la matriz.'});
   flush(el);
-  el.onclick = e => { const k = e.target.closest('.cn-k'), c = e.target.closest('.cm-c[data-tp]'), st = pmSt(); if (!k && !c) return;
-    if (k) { const n = k.dataset.cn; st.tp = st.tp.length === 1 && st.tp[0] === n ? [] : [n]; }
-    else { const n = c.dataset.tp, ty = +c.dataset.ty, cs = DET.cats.map((_, i) => i).filter(i => DET.ct[i] === ty), mismo = st.tp.length === 1 && st.tp[0] === n && st.cat.length === cs.length && cs.every(i => st.cat.includes(i));
-      if (mismo) { st.tp = []; st.cat = []; } else { st.tp = [n]; st.cat = cs; } }
-    st.abre = null; pmPanel(); pmMatriz(true); pmCanales();
-    const m = $('pm-m'); if (m) m.closest('.fg').scrollIntoView({behavior: reduce() ? 'auto' : 'smooth', block: 'start'}); };
 }
+// filtra la matriz de productos por canal y tipo de producto (tocar de nuevo lo quita)
+function pmCanFiltra(canal, ti) { const st = pmSt(), cs = DET.cats.map((_, i) => i).filter(i => DET.ct[i] === ti), mismo = st.tp.length === 1 && st.tp[0] === canal && st.cat.length === cs.length && cs.every(i => st.cat.includes(i));
+  if (mismo) { st.tp = []; st.cat = []; } else { st.tp = [canal]; st.cat = cs; }
+  st.abre = null; pmPanel(); pmMatriz(true); pmCanales(); const m = $('pm-m'); if (m) m.closest('.fg').scrollIntoView({behavior: reduce() ? 'auto' : 'smooth', block: 'start'}); }
 const SECB = {prod: secProductos, res: secResumen, fin: secFinanzas, ven: secVentas, inv: secInventario, abs: secAbastecimientoVN, sec: secSector, mc: secMC, mapa: secMapa};
 // filtros de las secciones enlazadas que viajan en el enlace de la vista
 const FXS = {ven: {on: () => vxOn(), cod: () => vxCod(), de: x => { S.vx = vxDeCod(x); }}, inv: {on: () => ixOn(), cod: () => ixCod(), de: x => { S.ix = ixDeCod(x); }}};
