@@ -797,6 +797,28 @@ tr.done td.w{color:var(--muted);text-decoration:line-through}
 .srow{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) 78px;gap:10px;align-items:center;padding:2px 0;border-bottom:1px solid var(--line-soft)}
 .srow .sl{font-size:12px;font-weight:600;color:var(--ink-strong);line-height:1.25}.srow .sl small{display:block;font-weight:500;color:var(--muted);font-size:10.5px}
 .srow .sv{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}.srow .sv b{font-size:14px;color:var(--accent)}.srow .sv em{font-style:normal;font-size:11px;color:var(--muted)}
+/* margen por dólar de inventario y días de inventario frente al sector: franja de las compañías, una línea por compañía, mediana discontinua y un punto por tipo de producto */
+.sgx{display:block;width:100%;height:auto;overflow:visible;font-family:var(--font);font-variant-numeric:tabular-nums}
+.sgx .g-band{fill:color-mix(in srgb,var(--ink) 8%,transparent)}
+.sgx .g-trk{stroke:var(--line-soft);stroke-width:1}
+.sgx .g-div{stroke:var(--line);stroke-width:1}
+.sgx .g-co{stroke:color-mix(in srgb,var(--ink) 40%,transparent);stroke-width:1.2}
+.sgx .sgx-h{stroke:transparent;stroke-width:12;pointer-events:stroke}
+.sgx .g-me{stroke:var(--ink-strong);stroke-width:1.6;stroke-dasharray:5 4}
+.sgx .g-mt{font-size:10.5px;fill:var(--muted)}
+.sgx .g-pt{font-size:12px;font-weight:600;fill:var(--ink-strong)}
+.sgx .g-ps{font-size:10.5px;fill:var(--muted)}
+.sgx .g-lab{font-size:12px;font-weight:600;fill:var(--ink-strong)}
+.sgx .g-v{font-size:11.5px;font-weight:700;fill:var(--ink-strong);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.sgx .g-tk{font-size:10.5px;fill:var(--muted)}
+.sgx .g-pd{stroke:var(--surface);stroke-width:2}
+.sgx .g-halo{opacity:.18}
+.sleg i.sgx-band{border-radius:2px;width:12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.sleg i.sgx-co{width:1.5px;height:10px;border-radius:0;background:color-mix(in srgb,var(--ink) 40%,transparent);vertical-align:-1px}
+.sleg i.sgx-me{width:0;height:10px;border-radius:0;border-left:1.6px dashed var(--ink-strong);vertical-align:-1px}
+.fg-lec.sgx-txt{margin:12px 0 0}
+.sgx-sub{margin:-4px 0 12px;font-size:12px;line-height:1.4;color:var(--muted)}
+.sgx-nota{margin:8px 0 0;font-size:10.5px;line-height:1.4;color:var(--muted)}
 .pp{display:grid;grid-template-columns:minmax(110px,150px) 1fr 1fr;gap:10px;align-items:center;margin-top:8px;font-size:11.5px}
 .pp-b{display:flex;align-items:center;gap:8px}.pp-b .trk{flex:1}.pp-b b{width:46px;text-align:right;font-variant-numeric:tabular-nums;color:var(--accent)}.pp-b b.m{color:var(--muted);font-weight:600}
 .casc2{display:block;width:100%;height:auto;overflow:visible}
@@ -2653,6 +2675,7 @@ const LEC = [
     'Superintendencia de Compañías, ventas y gastos de 2025. Ventas de ProDesarrollo llevadas a doce meses.'],
   ['Margen bruto frente al gasto', () => { const p = pdTam(); return p.g > p.mb ? `ProDesarrollo está en la <b>zona de pérdida</b>: su gasto (${pct(p.g * 100)} de las ventas) supera su margen bruto (${pct(p.mb * 100)}) por ${nf((p.g - p.mb) * 100, 1)} puntos.` : `El margen bruto de ProDesarrollo (${pct(p.mb * 100)}) cubre su gasto (${pct(p.g * 100)}).`; },
     'Superintendencia de Compañías, estados de 2025.'],
+  ['Margen por dólar de inventario y días de inventario', () => null, 'Superintendencia de Compañías, Valores y Seguros, base corregida y conteos físicos.'],
 ];
 function lecDe(t) {
   const s = sinTag(t), e = LEC.find(([k]) => s.startsWith(k)); if (!e) return {l: null, s: null};
@@ -2782,6 +2805,10 @@ const FGF = [
   ['Del margen operativo de una compañía local típica al de ProDesarrollo', {d: 'Parte del margen operativo de una compañía local típica (medianas de las compañías locales del Azuay) y suma o resta las diferencias de ProDesarrollo en margen bruto, gasto de personal, gasto de ocupación y otros gastos hasta llegar a su margen operativo.', fx: 'MO<sub>PD</sub> = MO<sub>típica</sub> + ΔMB − ΔPersonal − ΔOcupación − ΔOtros gastos<br>Δ = Valor de ProDesarrollo − Mediana de las compañías locales', u: 'Puntos porcentuales de las ventas', p: FGF_P.sec, s: 'vas', ind: 'I3', q: 'Al pasar el cursor se ve el monto en USD al año, con las ventas del periodo llevadas a doce meses.'}],
   ['Tamaño frente al gasto de administración y ventas', {d: 'Cada punto es una compañía: su tamaño (ventas del año) frente a su gasto de administración y ventas sobre las ventas. Sirve para ver si las compañías más grandes gastan, en proporción, menos.', fx: `ρ de Spearman: correlación de los rangos de las ventas y del gasto sobre ventas<br>${fgAnual}`, u: 'USD al año y % de las ventas', p: FGF_P.sec, s: 'vas', ind: 'I2'}],
   ['Margen bruto frente al gasto', {d: 'Cada punto es una compañía: su margen bruto frente a su gasto sobre las ventas. Sobre la diagonal el gasto supera al margen y la operación pierde.', fx: `Zona de pérdida: ${fr('GO', 'V')} > ${fr('V − CV', 'V')}`, u: '% de las ventas', p: FGF_P.sec, s: 'vas', ind: 'I1 I2'}],
+  ['Margen por dólar de inventario y días de inventario', {d: 'Compara cada tipo de producto de ProDesarrollo, y su canal agroecológico, con las compañías del sector que publican balance: a la izquierda, el margen que deja al año cada dólar de inventario; a la derecha, los días que el inventario tarda en venderse. La franja gris va de la compañía más baja a la más alta; cada línea fina es una compañía y la discontinua, la mediana.',
+    fx: `GMROI<sub>t</sub> = ${fr('(V<sub>t</sub> − C<sub>t</sub> − Pérdida<sub>t</sub>) × 12 / meses', 'Inventario promedio<sub>t</sub>')} &nbsp; DI<sub>t</sub> = ${fr('Inventario promedio<sub>t</sub>', 'C<sub>t</sub> × 12 / meses / 365')}<br>Compañías: GMROI = ${fr('MB × Rotación', '1 − MB')} &nbsp; DI = ${fr('365', 'Rotación')}`,
+    u: 'USD de margen al año por dólar de inventario y días', p: 'Mayo a septiembre, entre los conteos completos de abril y septiembre; compañías: último ejercicio del informe', s: 'vjks', ind: 'I13 I14',
+    q: 'V: venta; C: costo de cada venta; Pérdida: faltantes menos sobrantes, sin restar los sobrantes que solo corrigen existencias negativas. El inventario promedio de cada producto viene del detalle de inventario, que el tablero carga aparte.'}],
   ['Compañías de referencia', {d: 'Compañías del sector usadas como referencia, con su grupo y sus ventas del ejercicio, junto a ProDesarrollo.', fx: fgAnual, u: 'USD al año', p: FGF_P.sec, s: 'vs', q: 'Actividad G4711, Superintendencia de Compañías, Valores y Seguros.'}],
   ['Tamaño, margen y gasto', {d: 'Compañías del sector con sus ventas, margen bruto y gasto sobre ventas, junto a ProDesarrollo.', fx: fgAnual, u: 'USD y %', p: FGF_P.sec, s: 'vas', ind: 'I1 I2'}],
   ['Resultado mensual en cada escenario', {d: 'Resultado mensual de ProDesarrollo con sus ventas actuales si tuviera el margen bruto y el gasto de cada escenario del sector.', fx: 'Resultado<sub>e</sub> = V<sub>mes</sub> × (MB<sub>e</sub> − PGO<sub>e</sub>)', u: 'USD al mes', p: FGF_P.sel, s: 'vas', ind: 'I3', q: 'El gasto del sector incluye depreciación y administración.'}],
@@ -3532,6 +3559,23 @@ const FG = {
           c.font = `600 10.5px ${FONT()}`; c.fillText('Zona de pérdida', x0, y0); c.font = `400 10px ${FONT()}`; c.fillText('el gasto supera al margen', x0, y0 + 14); c.restore(); }}]}); }),
       {i: 'Todas las compañías quedan bajo la línea en que el gasto iguala al margen; ProDesarrollo queda sobre ella.'});
   },
+  // Fig. 14c · margen por dólar de inventario y días de inventario de cada tipo de producto frente al sector
+  f14c() {
+    const R = sgxCalc();
+    if (!R) {
+      cargaIV().then(() => { const b = $('sgx-box'); if (b && !b.querySelector('.fg-ph')) { b.innerHTML = FG.f14c(); bindFig(b); } })
+        .catch(() => { const b = $('sgx-box'), g = b && b.querySelector('.fgb'); if (g) g.innerHTML = '<div class="empty-st">No se pudo cargar el inventario de cada producto.</div>'; });
+      return FIG(14, SGX_T, '<div class="empty-st">Cargando el inventario de cada producto…</div>');
+    }
+    SGX_W = sgxW();
+    const an = Math.max(...((D.sector.base || {}).anios || [])), cn = D.inventario.conteos || [], m0 = R.ms[0], m1 = R.ms[R.ms.length - 1];
+    const sub = `<p class="sgx-sub">Margen de ${lblL(m0)} a ${lblL(m1)} de ${m1.slice(0, 4)} e inventario promedio de los conteos del ${sgxFecha(cn[1])} y del ${sgxFecha(cn[2])}. No cambia con el selector de período.</p>`;
+    const lg = `<div class="sleg"><span><i style="background:var(--sem-bad)"></i>Productos convencionales</span><span><i style="background:var(--sem-ok)"></i>Frescos y canal agroecológico</span><span><i style="background:var(--sem-na)"></i>Lácteos</span>`
+      + `<span><i class="sgx-band"></i>De la compañía más baja a la más alta</span><span><i class="sgx-co"></i>Una compañía (pasa el cursor)</span><span><i class="sgx-me"></i>Mediana del sector</span></div>`;
+    const nota = `<p class="sgx-nota">No se asignan a ningún tipo el inventario contado sin código de producto (${usd(R.invSin, 2)} en promedio de los dos conteos) ni la pérdida de los conteos sin producto de ${lblL(m0)} a ${lblL(m1)} (${usd(R.perdSin, 2)}).</p>`;
+    return FIG(14, SGX_T, sub + sgxSVG(R) + lg + nota, {leg: `<p class="fg-lec sgx-txt">${sgxTexto(R)}</p>`,
+      i: `Compañías: ejercicio ${isFinite(an) ? an : ''}, las ${nf(R.emp.length)} que publican balance. ProDesarrollo: margen por producto menos la pérdida de los conteos, llevado a doce meses, sobre el inventario promedio de los dos conteos; los días comparan ese inventario con el costo vendido diario, que es el costo de esos meses llevado a doce meses y repartido entre los días del año. Filas de los productos convencionales a los frescos; al final, separado por una línea, el canal agroecológico.`});
+  },
   // Fig. 1 · cobertura de las fuentes de datos en el tiempo
   f1() {
     const F = D.fuentes || [], ini = new Date('2025-12-01T00:00'), fin = new Date('2026-11-01T00:00'), x = d => (new Date(d + 'T00:00') - ini) / (fin - ini) * 100;
@@ -3631,6 +3675,96 @@ function gmroiVals() {
   return vals;
 }
 function gmroiStrip(bare) { const s = SEC.I14; return s ? stripSVG({vals: gmroiVals(), pd: s.pd, q1: s.q1, me: s.me, q3: s.q3, s: 1, fmt: v => nf(v, 2), lab: 'Margen sobre inventario', bare}) : ''; }
+// margen por dólar de inventario y días de inventario de cada tipo de producto y del canal agroecológico frente a las compañías del sector
+const SGX_T = 'Margen por dólar de inventario y días de inventario de cada parte de la tienda frente a las compañías del sector';
+const SGX_ROJO = ['Granos y abarrotes', 'Confitería, snacks y bebidas', 'Limpieza, aseo y otros'], SGX_VERDE = ['Frutas y hortalizas', 'Pollos, carnes, pescados y huevos'];
+const sgxCol = r => r.ag || SGX_VERDE.includes(r.n) ? 'var(--sem-ok)' : SGX_ROJO.includes(r.n) ? 'var(--sem-bad)' : 'var(--sem-na)';
+// filas de arriba hacia abajo; un tipo que no esté en la lista va al final, antes del canal agroecológico
+const SGX_ORDEN = ['Limpieza, aseo y otros', 'Granos y abarrotes', 'Confitería, snacks y bebidas', 'Lácteos', 'Pollos, carnes, pescados y huevos', 'Frutas y hortalizas'];
+const sgxPos = n => { const i = SGX_ORDEN.indexOf(n); return i < 0 ? SGX_ORDEN.length : i; };
+// «30 abr» → «30 de abril»
+const sgxFecha = t => { const [d, m] = String(t).split(' '), i = MES.findIndex(x => x.toLowerCase() === String(m || '').toLowerCase()); return i < 0 ? String(t) : `${d} de ${MES_L[i]}`; };
+function sgxCalc() {
+  if (!IV || !DET || !D.sector) return null;
+  return memo('sgx', () => {
+    // compañías: el ejercicio del informe (sector.prof), solo las que publican balance, es decir, las que tienen rotación de inventario
+    const sp = Object.fromEntries(D.sector.prof.map(p => [p.lab, p.vals])), mb = sp['Margen bruto'] || {}, ro = sp['Rotación de inventario'] || {};
+    const emp = Object.keys(ro).filter(c => ro[c] > 0 && mb[c] != null).map(c => ({c, gm: mb[c] * ro[c] / (1 - mb[c]), di: 365 / ro[c]}));
+    const est = k => estad(Object.fromEntries(emp.map(e => [e.c, e[k]])));
+    // ProDesarrollo: de mayo a septiembre, entre los conteos completos del 30 de abril y del 30 de septiembre
+    const ms = ['2026-05', '2026-06', '2026-07', '2026-08', '2026-09'].filter(k => DET.meses.includes(k)), s5 = new Set(ms.map(k => DET.meses.indexOf(k)));
+    const g = DET.p.g, pc = DET.p.c, ct = DET.ct, ia = DET.canales.indexOf('Agroecológico'), z = () => ({V: 0, C: 0, L: 0, inv: 0});
+    const ty = DET.tipos.map(z), ag = z(), add = (p, k, x) => { ty[ct[pc[p]]][k] += x; if (g[p] === ia) ag[k] += x; };
+    for (let i = 0, pv = DET.pv; i < pv.length; i += 6) if (s5.has(pv[i + 1])) { add(pv[i], 'V', pv[i + 2]); add(pv[i], 'C', pv[i + 3]); }
+    // pérdida de los conteos: faltantes menos sobrantes reales (los sobrantes que solo corrigen existencias negativas no se restan)
+    let Lsin = 0; for (let i = 0, pm = DET.pm; i < pm.length; i += 7) if (s5.has(pm[i + 2])) { const l = pm[i + 3] - pm[i + 4] + pm[i + 5]; if (pm[i] >= 0) add(pm[i], 'L', l); else Lsin += l; }
+    let Ksin = 0; for (let i = 0, kz = IV.kz || []; i < kz.length; i += 5) Ksin += (kz[i + 3] + kz[i + 4]) / 2;
+    for (let p = 0; p < IV.NP; p++) { const k = (IV.K[p * 3 + 1] + IV.K[p * 3 + 2]) / 2; if (k) add(p, 'inv', k); }
+    const It = ty.reduce((a, x) => a + x.inv, 0), an = 12 / ms.length;
+    const fila = (n, x, esAg) => ({n, ag: esAg, inv: x.inv / 100, pinv: It ? x.inv / It * 100 : null, gm: x.inv > 0 ? (x.V - x.C - x.L) * an / x.inv : null, di: x.C > 0 ? x.inv / (x.C * an / 365) : null});
+    const suma = ns => fila(null, ty.filter((_, b) => ns.includes(DET.tipos[b])).reduce((a, x) => { Object.keys(a).forEach(k => { a[k] += x[k]; }); return a; }, z()));
+    const T = DET.tipos.map((n, b) => fila(n, ty[b])).filter(r => r.gm != null).sort((a, b) => sgxPos(a.n) - sgxPos(b.n));
+    return {emp, gmE: est('gm'), diE: est('di'), T, ag: fila('Canal agroecológico', ag, true), conv: suma(SGX_ROJO), fres: suma(SGX_VERDE), ms, invSin: Ksin / 100, perdSin: Lsin / 100};
+  });
+}
+const sgxAncho = () => innerWidth >= 760, sgxW = () => sgxAncho() ? Math.round(clamp(innerWidth - 64, 760, 1500)) : 380;   // ancho del dibujo: casi el de la pantalla, para que el texto no se agrande ni se achique
+function sgxSVG(R) {
+  const wide = sgxAncho(), rows = [...R.T, R.ag], nR = rows.length, RH = wide ? 34 : 40, DG = 12;
+  const W = sgxW(), LW = wide ? 250 : 134, GAP = 44, PR = 12, PW = wide ? (W - LW - GAP - PR) / 2 : W - LW - PR;
+  const TOP = 62, RHt = nR * RH + DG, AXH = 30, PH = TOP + RHt + AXH, SEP = 30;
+  const yC = j => (j === nR - 1 ? DG : 0) + j * RH + RH / 2;
+  const corta = (t, n) => { const w = t.split(' '), L = ['']; w.forEach(x => { const c = L[L.length - 1]; if (c && (c + ' ' + x).length > n) L.push(x); else L[L.length - 1] = c ? c + ' ' + x : x; }); return L; };
+  const etq = oy => rows.map((r, j) => { const L = corta(r.n, wide ? 40 : 17), y = oy + TOP + yC(j) - (L.length - 1) * 7.5;
+    return `<text class="g-lab" x="0" y="${(y + 4).toFixed(1)}">${L.map((l, q) => `<tspan x="0" dy="${q ? 15 : 0}">${esc(l)}</tspan>`).join('')}</text>`; }).join('')
+    + `<line class="g-div" x1="0" x2="${W - PR}" y1="${(oy + TOP + (nR - 1) * RH + DG / 2).toFixed(1)}" y2="${(oy + TOP + (nR - 1) * RH + DG / 2).toFixed(1)}"/>`;
+  const logT = (a, b) => { const t = []; for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(b)); e++) [1, 2, 5].forEach(m => { const v = m * 10 ** e; if (v >= a && v <= b) t.push(v); }); return t; };
+  const linT = (a, b) => { const raw = (b - a) / 5, q = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map(m => m * q).find(x => x >= raw), t = [];
+    for (let v = Math.ceil(a / st) * st; v <= b; v += st) t.push(v); return t; };
+  const panel = (k, ox, oy) => {
+    const E = R.emp, es = k === 'gm' ? R.gmE : R.diE, lg = k === 'gm', pad = 12;
+    const vs = [...E.map(e => e[k]), ...rows.map(r => r[k])].filter(v => v != null && v > 0);
+    const a = lg ? Math.min(...vs) / 1.35 : 0, b = lg ? Math.max(...vs) * 1.3 : Math.max(...vs) * 1.08;
+    const X = v => ox + pad + (lg ? Math.log(v / a) / Math.log(b / a) : (v - a) / (b - a)) * (PW - 2 * pad);
+    const y0 = oy + TOP, y1 = y0 + RHt, fv = v => lg ? nf(v, 2) : nf(v, 1);
+    const tit = lg ? ['Margen por dólar de inventario', 'USD de margen al año · escala logarítmica'] : ['Días de inventario', 'inventario promedio sobre el costo vendido diario'];
+    const xt = wide ? ox + pad : 0;
+    let h = `<text class="g-pt" x="${xt}" y="${oy + 14}">${tit[0]}</text><text class="g-ps" x="${xt}" y="${oy + 30}">${tit[1]}</text>`;
+    h += `<rect class="g-band" x="${X(es.min).toFixed(1)}" y="${y0 - 6}" width="${Math.max(2, X(es.max) - X(es.min)).toFixed(1)}" height="${RHt + 12}" rx="8"/>`;
+    h += rows.map((r, j) => `<line class="g-trk" x1="${ox + pad}" x2="${ox + PW - pad}" y1="${(y0 + yC(j)).toFixed(1)}" y2="${(y0 + yC(j)).toFixed(1)}"/>`).join('');
+    h += E.map(e => { const x = X(e[k]).toFixed(1), t = `${e.c}: ${fv(e[k])} ${lg ? 'dólares de margen al año por dólar de inventario' : 'días de inventario'}`;
+      return `<line class="g-co" x1="${x}" x2="${x}" y1="${y0 - 6}" y2="${y1 + 6}"/><line class="sgx-h" x1="${x}" x2="${x}" y1="${y0 - 6}" y2="${y1 + 6}" data-tip="${esc(t)}" aria-label="${esc(t)}"/>`; }).join('');
+    const xm = X(es.me);
+    h += `<line class="g-me" x1="${xm.toFixed(1)}" x2="${xm.toFixed(1)}" y1="${y0 - 12}" y2="${y1 + 8}"/><text class="g-mt" x="${clamp(xm, ox + 50, ox + PW - 50).toFixed(1)}" y="${y0 - 17}" text-anchor="middle">mediana ${fv(es.me)}</text>`;
+    h += rows.map((r, j) => { if (r[k] == null) return ''; const x = X(r[k]), y = y0 + yC(j), c = sgxCol(r), der = x < ox + PW - 52;
+      return `<circle class="g-halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" style="fill:${c}"/><circle class="g-pd" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" style="fill:${c}"/>`
+        + `<text class="g-v" x="${(der ? x + 12 : x - 12).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${der ? 'start' : 'end'}">${fv(r[k])}</text>`; }).join('');
+    h += (lg ? logT(a, b) : linT(a, b)).map(t => `<text class="g-tk" x="${X(t).toFixed(1)}" y="${y1 + 24}" text-anchor="middle">${lg && t < 1 ? nf(t, 1) : nf(t)}</text>`).join('');
+    return h;
+  };
+  const body = wide ? etq(0) + panel('gm', LW, 0) + panel('di', LW + PW + GAP, 0) : etq(0) + panel('gm', LW, 0) + etq(PH + SEP) + panel('di', LW, PH + SEP);
+  const H = wide ? PH : 2 * PH + SEP;
+  return `<svg class="sgx" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(SGX_T)}">${body}</svg>`;
+}
+const sgxLista = ns => { const l = ns.map(x => x.toLowerCase()); return l.length > 1 ? l.slice(0, -1).join('; ') + '; y ' + l[l.length - 1] : l[0]; };
+const sgxComp = (v, r) => v < r ? 'menos que' : v > r ? 'más que' : 'lo mismo que';
+function sgxTexto(R) {
+  const lo = R.emp.reduce((a, e) => e.gm < a.gm ? e : a), hi = R.emp.reduce((a, e) => e.gm > a.gm ? e : a), c = R.conv, f = R.fres;
+  return `Los productos convencionales (${sgxLista(SGX_ROJO)}) ocupan el <b>${pct(c.pinv)} del inventario</b> y generan <b>${nf(c.gm, 2)} dólares</b> de margen al año por cada dólar de inventario, ${sgxComp(c.gm, lo.gm)} la compañía del sector con el menor margen por dólar (${nf(lo.gm, 2)}). `
+    + `Los frescos (${sgxLista(SGX_VERDE)}) ocupan el <b>${pct(f.pinv)} del inventario</b> y generan <b>${nf(f.gm, 2)} dólares</b> por cada dólar, ${sgxComp(f.gm, hi.gm)} la compañía con el mayor (${nf(hi.gm, 2)}).`;
+}
+// ayuda emergente de cada línea de compañía: sigue al cursor (la misma caja de las notas)
+function sgxTip(el, x, y) {
+  const host = el.closest('dialog') || document.body; if (TIP.parentNode !== host) host.append(TIP);
+  tipOn = el; TIP.textContent = el.dataset.tip; TIP.classList.add('on'); TIP.removeAttribute('aria-hidden');
+  const w = TIP.offsetWidth, h = TIP.offsetHeight;
+  TIP.style.left = Math.max(10, Math.min(x - w / 2, innerWidth - w - 10)) + 'px'; TIP.style.top = (y + 16 + h > innerHeight - 10 ? Math.max(10, y - h - 12) : y + 16) + 'px';
+}
+document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('.sgx-h'); if (el) sgxTip(el, e.clientX, e.clientY); });
+document.addEventListener('mousemove', e => { const el = e.target.closest && e.target.closest('.sgx-h'); if (el && el === tipOn) sgxTip(el, e.clientX, e.clientY); });
+document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('.sgx-h'); if (el) sgxTip(el, e.clientX, e.clientY); });
+// al cambiar entre pantalla ancha y angosta, los dos paneles pasan de estar lado a lado a uno sobre otro
+let SGX_W = null, SGX_R = 0;
+addEventListener('resize', () => { clearTimeout(SGX_R); SGX_R = setTimeout(() => { const b = $('sgx-box'); if (!b || !IV || b.querySelector('.fg-ph') || Math.abs(sgxW() - SGX_W) < 24) return; b.innerHTML = FG.f14c(); bindFig(b); }, 150); });
 // varias filas de posición frente al sector, apiladas (para tarjetas de media anchura)
 function secRows(ids, i) {
   const row = id => {
@@ -6298,6 +6432,7 @@ function secSector(el) {
     {l: 'Tamaño frente al gasto', v: nf(T.rho, 2), s: 'correlación de Spearman entre ventas y gasto', i: 'Las compañías más grandes gastan proporcionalmente menos: el tamaño explica parte de la ventaja de costos del sector.'}])
     + grid2(FG.f12(), FG.f13(310))
     + grid2(FG.f14a(300), FG.f14b(300))
+    + `<div id="sgx-box">${FG.f14c()}</div>`
     + FIG(0, 'Umbrales y comparaciones', tb.box, {tools: tb.nav + '<button type="button" class="mini-b" id="sem-base">Base del semáforo</button>', i: semNota() + ' Toca una fila de los umbrales para abrir la ficha.'});
   PEND.push(() => { const b = $('sem-base'); if (b) b.onclick = () => openSemaforo(b); });
 }
