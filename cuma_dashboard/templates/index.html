@@ -2805,7 +2805,7 @@ const FGF = [
   ['Del margen operativo de una compañía local típica al de ProDesarrollo', {d: 'Parte del margen operativo de una compañía local típica (medianas de las compañías locales del Azuay) y suma o resta las diferencias de ProDesarrollo en margen bruto, gasto de personal, gasto de ocupación y otros gastos hasta llegar a su margen operativo.', fx: 'MO<sub>PD</sub> = MO<sub>típica</sub> + ΔMB − ΔPersonal − ΔOcupación − ΔOtros gastos<br>Δ = Valor de ProDesarrollo − Mediana de las compañías locales', u: 'Puntos porcentuales de las ventas', p: FGF_P.sec, s: 'vas', ind: 'I3', q: 'Al pasar el cursor se ve el monto en USD al año, con las ventas del periodo llevadas a doce meses.'}],
   ['Tamaño frente al gasto de administración y ventas', {d: 'Cada punto es una compañía: su tamaño (ventas del año) frente a su gasto de administración y ventas sobre las ventas. Sirve para ver si las compañías más grandes gastan, en proporción, menos.', fx: `ρ de Spearman: correlación de los rangos de las ventas y del gasto sobre ventas<br>${fgAnual}`, u: 'USD al año y % de las ventas', p: FGF_P.sec, s: 'vas', ind: 'I2'}],
   ['Margen bruto frente al gasto', {d: 'Cada punto es una compañía: su margen bruto frente a su gasto sobre las ventas. Sobre la diagonal el gasto supera al margen y la operación pierde.', fx: `Zona de pérdida: ${fr('GO', 'V')} > ${fr('V − CV', 'V')}`, u: '% de las ventas', p: FGF_P.sec, s: 'vas', ind: 'I1 I2'}],
-  ['Margen por dólar de inventario y días de inventario', {d: 'Compara cada tipo de producto de ProDesarrollo, y su canal agroecológico, con las compañías del sector que publican balance: a la izquierda, el margen que deja al año cada dólar de inventario; a la derecha, los días que el inventario tarda en venderse. La franja gris va de la compañía más baja a la más alta; cada línea fina es una compañía y la discontinua, la mediana.',
+  ['Margen por dólar de inventario y días de inventario', {d: 'Compara cada tipo de producto de ProDesarrollo con las compañías del sector que publican balance: a la izquierda, el margen que deja al año cada dólar de inventario; a la derecha, los días que el inventario tarda en venderse. La franja gris va de la compañía más baja a la más alta; cada línea fina es una compañía y la discontinua, la mediana.',
     fx: `GMROI<sub>t</sub> = ${fr('(V<sub>t</sub> − C<sub>t</sub> − Pérdida<sub>t</sub>) × 12 / meses', 'Inventario promedio<sub>t</sub>')} &nbsp; DI<sub>t</sub> = ${fr('Inventario promedio<sub>t</sub>', 'C<sub>t</sub> × 12 / meses / 365')}<br>Compañías: GMROI = ${fr('MB × Rotación', '1 − MB')} &nbsp; DI = ${fr('365', 'Rotación')}`,
     u: 'USD de margen al año por dólar de inventario y días', p: 'Mayo a septiembre, entre los conteos completos de abril y septiembre; compañías: último ejercicio del informe', s: 'vjks', ind: 'I13 I14',
     q: 'V: venta; C: costo de cada venta; Pérdida: faltantes menos sobrantes, sin restar los sobrantes que solo corrigen existencias negativas. El inventario promedio de cada producto viene del detalle de inventario, que el tablero carga aparte.'}],
@@ -3570,11 +3570,11 @@ const FG = {
     SGX_W = sgxW();
     const an = Math.max(...((D.sector.base || {}).anios || [])), cn = D.inventario.conteos || [], m0 = R.ms[0], m1 = R.ms[R.ms.length - 1];
     const sub = `<p class="sgx-sub">Margen de ${lblL(m0)} a ${lblL(m1)} de ${m1.slice(0, 4)} e inventario promedio de los conteos del ${sgxFecha(cn[1])} y del ${sgxFecha(cn[2])}. No cambia con el selector de período.</p>`;
-    const lg = `<div class="sleg"><span><i style="background:var(--sem-bad)"></i>Productos convencionales</span><span><i style="background:var(--sem-ok)"></i>Frescos y canal agroecológico</span><span><i style="background:var(--sem-na)"></i>Lácteos</span>`
+    const lg = `<div class="sleg"><span><i style="background:var(--sem-bad)"></i>Productos convencionales</span><span><i style="background:var(--sem-ok)"></i>Frescos</span><span><i style="background:var(--sem-na)"></i>Lácteos</span>`
       + `<span><i class="sgx-band"></i>De la compañía más baja a la más alta</span><span><i class="sgx-co"></i>Una compañía (pasa el cursor)</span><span><i class="sgx-me"></i>Mediana del sector</span></div>`;
     const nota = `<p class="sgx-nota">No se asignan a ningún tipo el inventario contado sin código de producto (${usd(R.invSin, 2)} en promedio de los dos conteos) ni la pérdida de los conteos sin producto de ${lblL(m0)} a ${lblL(m1)} (${usd(R.perdSin, 2)}).</p>`;
     return FIG(14, SGX_T, sub + sgxSVG(R) + lg + nota, {leg: `<p class="fg-lec sgx-txt">${sgxTexto(R)}</p>`,
-      i: `Compañías: ejercicio ${isFinite(an) ? an : ''}, las ${nf(R.emp.length)} que publican balance. ProDesarrollo: margen por producto menos la pérdida de los conteos, llevado a doce meses, sobre el inventario promedio de los dos conteos; los días comparan ese inventario con el costo vendido diario, que es el costo de esos meses llevado a doce meses y repartido entre los días del año. Filas de los productos convencionales a los frescos; al final, separado por una línea, el canal agroecológico.`});
+      i: `Compañías: ejercicio ${isFinite(an) ? an : ''}, las ${nf(R.emp.length)} que publican balance. ProDesarrollo: margen por producto menos la pérdida de los conteos, llevado a doce meses, sobre el inventario promedio de los dos conteos; los días comparan ese inventario con el costo vendido diario, que es el costo de esos meses llevado a doce meses y repartido entre los días del año. Filas de los productos convencionales a los frescos. Cada producto está en un solo tipo, así que las filas suman todo el inventario asignado.`});
   },
   // Fig. 1 · cobertura de las fuentes de datos en el tiempo
   f1() {
@@ -3675,11 +3675,11 @@ function gmroiVals() {
   return vals;
 }
 function gmroiStrip(bare) { const s = SEC.I14; return s ? stripSVG({vals: gmroiVals(), pd: s.pd, q1: s.q1, me: s.me, q3: s.q3, s: 1, fmt: v => nf(v, 2), lab: 'Margen sobre inventario', bare}) : ''; }
-// margen por dólar de inventario y días de inventario de cada tipo de producto y del canal agroecológico frente a las compañías del sector
+// margen por dólar de inventario y días de inventario de cada tipo de producto frente a las compañías del sector
 const SGX_T = 'Margen por dólar de inventario y días de inventario de cada parte de la tienda frente a las compañías del sector';
 const SGX_ROJO = ['Granos y abarrotes', 'Confitería, snacks y bebidas', 'Limpieza, aseo y otros'], SGX_VERDE = ['Frutas y hortalizas', 'Pollos, carnes, pescados y huevos'];
-const sgxCol = r => r.ag || SGX_VERDE.includes(r.n) ? 'var(--sem-ok)' : SGX_ROJO.includes(r.n) ? 'var(--sem-bad)' : 'var(--sem-na)';
-// filas de arriba hacia abajo; un tipo que no esté en la lista va al final, antes del canal agroecológico
+const sgxCol = r => SGX_VERDE.includes(r.n) ? 'var(--sem-ok)' : SGX_ROJO.includes(r.n) ? 'var(--sem-bad)' : 'var(--sem-na)';
+// filas de arriba hacia abajo; un tipo que no esté en la lista va al final
 const SGX_ORDEN = ['Limpieza, aseo y otros', 'Granos y abarrotes', 'Confitería, snacks y bebidas', 'Lácteos', 'Pollos, carnes, pescados y huevos', 'Frutas y hortalizas'];
 const sgxPos = n => { const i = SGX_ORDEN.indexOf(n); return i < 0 ? SGX_ORDEN.length : i; };
 // «30 abr» → «30 de abril»
@@ -3693,30 +3693,29 @@ function sgxCalc() {
     const est = k => estad(Object.fromEntries(emp.map(e => [e.c, e[k]])));
     // ProDesarrollo: de mayo a septiembre, entre los conteos completos del 30 de abril y del 30 de septiembre
     const ms = ['2026-05', '2026-06', '2026-07', '2026-08', '2026-09'].filter(k => DET.meses.includes(k)), s5 = new Set(ms.map(k => DET.meses.indexOf(k)));
-    const g = DET.p.g, pc = DET.p.c, ct = DET.ct, ia = DET.canales.indexOf('Agroecológico'), z = () => ({V: 0, C: 0, L: 0, inv: 0});
-    const ty = DET.tipos.map(z), ag = z(), add = (p, k, x) => { ty[ct[pc[p]]][k] += x; if (g[p] === ia) ag[k] += x; };
+    const pc = DET.p.c, ct = DET.ct, z = () => ({V: 0, C: 0, L: 0, inv: 0});
+    const ty = DET.tipos.map(z), add = (p, k, x) => { ty[ct[pc[p]]][k] += x; };
     for (let i = 0, pv = DET.pv; i < pv.length; i += 6) if (s5.has(pv[i + 1])) { add(pv[i], 'V', pv[i + 2]); add(pv[i], 'C', pv[i + 3]); }
     // pérdida de los conteos: faltantes menos sobrantes reales (los sobrantes que solo corrigen existencias negativas no se restan)
     let Lsin = 0; for (let i = 0, pm = DET.pm; i < pm.length; i += 7) if (s5.has(pm[i + 2])) { const l = pm[i + 3] - pm[i + 4] + pm[i + 5]; if (pm[i] >= 0) add(pm[i], 'L', l); else Lsin += l; }
     let Ksin = 0; for (let i = 0, kz = IV.kz || []; i < kz.length; i += 5) Ksin += (kz[i + 3] + kz[i + 4]) / 2;
     for (let p = 0; p < IV.NP; p++) { const k = (IV.K[p * 3 + 1] + IV.K[p * 3 + 2]) / 2; if (k) add(p, 'inv', k); }
     const It = ty.reduce((a, x) => a + x.inv, 0), an = 12 / ms.length;
-    const fila = (n, x, esAg) => ({n, ag: esAg, inv: x.inv / 100, pinv: It ? x.inv / It * 100 : null, gm: x.inv > 0 ? (x.V - x.C - x.L) * an / x.inv : null, di: x.C > 0 ? x.inv / (x.C * an / 365) : null});
+    const fila = (n, x) => ({n, inv: x.inv / 100, pinv: It ? x.inv / It * 100 : null, gm: x.inv > 0 ? (x.V - x.C - x.L) * an / x.inv : null, di: x.C > 0 ? x.inv / (x.C * an / 365) : null});
     const suma = ns => fila(null, ty.filter((_, b) => ns.includes(DET.tipos[b])).reduce((a, x) => { Object.keys(a).forEach(k => { a[k] += x[k]; }); return a; }, z()));
     const T = DET.tipos.map((n, b) => fila(n, ty[b])).filter(r => r.gm != null).sort((a, b) => sgxPos(a.n) - sgxPos(b.n));
-    return {emp, gmE: est('gm'), diE: est('di'), T, ag: fila('Canal agroecológico', ag, true), conv: suma(SGX_ROJO), fres: suma(SGX_VERDE), ms, invSin: Ksin / 100, perdSin: Lsin / 100};
+    return {emp, gmE: est('gm'), diE: est('di'), T, conv: suma(SGX_ROJO), fres: suma(SGX_VERDE), ms, invSin: Ksin / 100, perdSin: Lsin / 100};
   });
 }
 const sgxAncho = () => innerWidth >= 760, sgxW = () => sgxAncho() ? Math.round(clamp(innerWidth - 64, 760, 1500)) : 380;   // ancho del dibujo: casi el de la pantalla, para que el texto no se agrande ni se achique
 function sgxSVG(R) {
-  const wide = sgxAncho(), rows = [...R.T, R.ag], nR = rows.length, RH = wide ? 34 : 40, DG = 12;
+  const wide = sgxAncho(), rows = R.T, nR = rows.length, RH = wide ? 34 : 40;
   const W = sgxW(), LW = wide ? 250 : 134, GAP = 44, PR = 12, PW = wide ? (W - LW - GAP - PR) / 2 : W - LW - PR;
-  const TOP = 62, RHt = nR * RH + DG, AXH = 30, PH = TOP + RHt + AXH, SEP = 30;
-  const yC = j => (j === nR - 1 ? DG : 0) + j * RH + RH / 2;
+  const TOP = 62, RHt = nR * RH, AXH = 30, PH = TOP + RHt + AXH, SEP = 30;
+  const yC = j => j * RH + RH / 2;
   const corta = (t, n) => { const w = t.split(' '), L = ['']; w.forEach(x => { const c = L[L.length - 1]; if (c && (c + ' ' + x).length > n) L.push(x); else L[L.length - 1] = c ? c + ' ' + x : x; }); return L; };
   const etq = oy => rows.map((r, j) => { const L = corta(r.n, wide ? 40 : 17), y = oy + TOP + yC(j) - (L.length - 1) * 7.5;
-    return `<text class="g-lab" x="0" y="${(y + 4).toFixed(1)}">${L.map((l, q) => `<tspan x="0" dy="${q ? 15 : 0}">${esc(l)}</tspan>`).join('')}</text>`; }).join('')
-    + `<line class="g-div" x1="0" x2="${W - PR}" y1="${(oy + TOP + (nR - 1) * RH + DG / 2).toFixed(1)}" y2="${(oy + TOP + (nR - 1) * RH + DG / 2).toFixed(1)}"/>`;
+    return `<text class="g-lab" x="0" y="${(y + 4).toFixed(1)}">${L.map((l, q) => `<tspan x="0" dy="${q ? 15 : 0}">${esc(l)}</tspan>`).join('')}</text>`; }).join('');
   const logT = (a, b) => { const t = []; for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(b)); e++) [1, 2, 5].forEach(m => { const v = m * 10 ** e; if (v >= a && v <= b) t.push(v); }); return t; };
   const linT = (a, b) => { const raw = (b - a) / 5, q = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map(m => m * q).find(x => x >= raw), t = [];
     for (let v = Math.ceil(a / st) * st; v <= b; v += st) t.push(v); return t; };
