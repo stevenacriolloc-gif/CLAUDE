@@ -6443,7 +6443,7 @@ function secMC(el) { el.innerHTML = '<div class="dbody" id="sec-mc"></div>'; car
 // capas: fuentes de datos → categorías → (indicadores, al expandir) → análisis de datos → secciones
 const NM_FU = [['Ventas', 'Ventas', 'Ventas (punto de venta)'], ['Compras', 'Compras', 'Compras'], ['Transferencias', 'Transf.', 'Transferencias'], ['Apuntes contables', 'Apuntes', 'Apuntes contables'], ['Ajustes de inventario', 'Ajustes', 'Conteos de inventario'], ['Ventas por hora', 'Por hora', 'Ventas por hora']];
 const NM_CAT = {C: 'Contables', F: 'Financieros', O: 'Operativos', A: 'Abastecimiento'};
-const NM_SEC = {res: 'Resumen', fin: 'Finanzas', ven: 'Ventas', inv: 'Inventario', abs: 'Abastecimiento', sec: 'Sector', mc: 'Monte Carlo', mapa: 'Gobernanza'};
+const NM_SEC = {res: 'Resumen', prod: 'Productos', fin: 'Finanzas', ven: 'Ventas', inv: 'Inventario', abs: 'Abastecimiento', sec: 'Sector', mc: 'Monte Carlo', mapa: 'Gobernanza'};
 // un color por rama (fuente de datos); las señales mezclan los colores de las ramas que atraviesan
 // un color intenso por nivel: todos los puntos de una capa iguales
 // fuentes verde claro, categorías (la clasificación) gris, indicadores verde amarillento, análisis rojo oscuro y secciones rojo claro intenso
@@ -6459,6 +6459,7 @@ const NM_AN = [
   {n: 'Financiamiento', s: 'abs', q: 'Quién financia', vn: ['fin'], ind: ['I9', 'I13']},
   {n: 'Ventas por hora', s: 'ven', q: 'Venta promedio por hora', vn: ['hor'], ind: ['I11']},
   {n: 'Productos y Pareto', s: 'ven', q: 'Curva de Pareto', vn: ['pro', 'p'], ind: ['I12']},
+  {n: 'Análisis de productos', s: 'prod', ind: ['I1', 'I12', 'I13', 'I15']},
   {n: 'Ritmo y clientes', s: 'ven', q: 'Clientes por mes', vn: ['cli', 't'], ind: ['I11', 'I5']},
   {n: 'Inventario y merma', s: 'inv', q: 'Inventario en cada conteo', vn: ['exi', null, 'a'], ind: ['I13', 'I15', 'I16']},
   {n: 'Rastreo de diferencias', s: 'inv', q: 'Cuadre de inventario', vn: ['ras', null, 'q'], ind: ['I15']},
