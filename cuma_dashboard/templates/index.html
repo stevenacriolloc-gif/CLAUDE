@@ -4099,7 +4099,7 @@ function mcBase() {
   return {meses: bm, nb: n, nd: jj.length, N0: N / n, T0: VP / N, kap: V / VP, V0: V / n, mp, mb, perd: mp - mb, com: s(M.comisiones) / V,
     pers: s(pers) / n, ener: s(ener) / n, otros: s(otr) / n, r, needT: r.pe ? r.pe / r.ticket : null,
     sdN: cvs(i => M.transacciones[i], jj), sdT: cvs(i => M.ventas_pos[i] / M.transacciones[i], jj),
-    sdMp: sdw(jj.map(i => F.f3_me[i]), jj.map(i => M.ventas[i])), sdPe: sdw(jj.map(i => F.f3_me[i] - (M.ventas[i] - M.costo_ventas[i]) / M.ventas[i] * 100), jj.map(i => M.ventas[i])),
+    sdMp: sdw(jj.map(i => F.f3_me[i]), jj.map(i => M.ventas[i])), sdPe: sdw(jj.map(i => (D.merma_mes.faltantes[i] - D.merma_mes.sobrantes[i]) / M.ventas[i] * 100), jj.map(i => M.ventas[i])),   // variación de la pérdida de los conteos, sin los errores de registro
     cvPers: cvs(i => pers[i], jj), cvEner: cvs(i => ener[i], jj), sdOtr: sdv(jj.map(i => otr[i])),
     tend: tendM(ix(PER[0]), ix(PER[PER.length - 1]))};
 }
