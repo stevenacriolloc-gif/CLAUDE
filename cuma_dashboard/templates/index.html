@@ -1895,6 +1895,70 @@ button.kx-i:focus-visible,.kx-sb:focus-visible,.mini-b:focus-visible{outline:2px
 
 
 /* celular: en el Resumen ejecutivo, gráficas de las tarjetas más bajas y tarjetas más compactas (las demás secciones no cambian) */
+/* ---------- resumen: las tarjetas de indicadores, más pequeñas, alrededor de la maqueta 3D de la tienda ---------- */
+.ra{position:relative;display:grid;gap:12px;min-width:0}
+.ra .kx{display:contents}
+.ra .kx-i{z-index:3;height:auto;background:var(--pop-solid)}
+.rm{position:relative;overflow:hidden;min-width:0}
+@media (min-width:1101px){
+  .ra{--rw:clamp(178px,14.4vw,236px);grid-template-columns:var(--rw) minmax(0,1fr) var(--rw);grid-template-rows:repeat(4,minmax(0,1fr));height:clamp(664px,calc(100dvh - 120px),920px)}
+  .rm{grid-area:1/1/-1/-1;margin:-20px calc(-1*var(--gutter)) -44px}
+  .ra .kx-i:nth-child(1){grid-area:1/1}.ra .kx-i:nth-child(2){grid-area:2/1}.ra .kx-i:nth-child(3){grid-area:3/1}.ra .kx-i:nth-child(4){grid-area:4/1}
+  .ra .kx-i:nth-child(5){grid-area:1/3}.ra .kx-i:nth-child(6){grid-area:2/3}.ra .kx-i:nth-child(7){grid-area:3/3}.ra .kx-i:nth-child(8){grid-area:4/3}
+  .ra .kx-i{min-height:0;padding:10px 13px 9px;gap:3px}
+  .ra .kx-g .kx-b{min-height:0;gap:4px}
+  .ra .kx-g .kx-gr{flex:1 1 0;height:auto;min-height:0;margin:0}
+  .ra .kx-g .kx-tx{min-height:0;gap:2px}
+  .ra .kx-v{font-size:clamp(18px,1.45vw,24px)}.ra .kx-v small{font-size:11px}
+  .ra .kx-s{margin:0;font-size:11px;line-height:1.3}
+  .ra .kx-l{font-size:11.5px}.ra .kx-st{padding:1px 7px 1px 5px;gap:5px;font-size:10.5px;line-height:17px}
+}
+@media (min-width:701px) and (max-width:1100px){
+  .ra{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rm{grid-area:1/1/2/-1;height:clamp(400px,56dvh,600px);margin:-16px calc(-1*var(--gutter)) 0}
+  .ra .kx-i{padding:12px 13px 11px}.ra .kx-v{font-size:20px}.ra .kx-gr{height:76px}
+}
+@media (max-width:700px){
+  .ra{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rm{grid-area:1/1/2/-1;height:390px;margin:-14px -12px 0}
+  #secp[data-s="res"] .ra .kx-i{padding:10px 12px 9px;gap:2px}#secp[data-s="res"] .ra .kx-gr{height:42px}#secp[data-s="res"] .ra .kx-b{gap:4px}
+  .ra .kx-tx{gap:1px}.ra .kx-v{font-size:18px}.ra .kx-s{margin:0;font-size:11px}.ra .kx-h{min-height:28px}.ra .kx-l{font-size:11px}.ra .kx-st{font-size:10px;line-height:16px}
+}
+.rm-l{position:absolute;inset:0;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 5%,#000 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 5%,#000 91%,transparent);mask-composite:intersect;opacity:0;transition:opacity .7s var(--ease)}
+.rm-l.listo{opacity:1}
+.rm-l canvas{display:block;width:100%;height:100%;cursor:grab;-webkit-tap-highlight-color:transparent}
+.rm-l canvas.gira{cursor:grabbing!important}
+.rm-p{position:absolute;left:0;top:0;z-index:2;visibility:hidden;will-change:transform}
+.rm-p.va{visibility:visible}.rm-p.va button{animation:rmPin .6s var(--spring) backwards}@keyframes rmPin{from{opacity:0;transform:translateX(-50%) translateY(8px) scale(.9)}}
+.rm-p button{appearance:none;position:absolute;left:0;bottom:9px;display:flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 9px;border:0;border-radius:999px;background:var(--pop-solid);color:var(--ink-strong);font:600 12px/1 var(--font);white-space:nowrap;cursor:pointer;transform:translateX(-50%);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent),0 12px 22px -12px rgba(0,0,0,.45);transition:background-color .3s var(--ease),color .3s var(--ease),opacity .35s var(--ease),transform .45s var(--spring)}
+.rm-p button::after{content:"";position:absolute;left:50%;top:100%;width:10px;height:7px;margin:-1px 0 0 -5px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+.rm-p button:hover{transform:translateX(-50%) translateY(-3px)}
+.rm-p button:focus-visible,.rm-c button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rm-p svg{width:17px;height:17px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.rm-p.on button{background:var(--band,var(--accent));color:var(--on-band,#fff)}
+.rm-p.on svg{stroke:currentColor}
+.rm.foco .rm-p:not(.on) button{opacity:0;pointer-events:none}
+.rm-c{position:absolute;z-index:4;left:50%;bottom:58px;width:min(600px,calc(100% - 2*var(--rw,0px) - 2*var(--gutter) - 48px));padding:14px 18px 12px;transform:translateX(-50%);border-radius:var(--r-card);background:var(--pop-solid);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),0 30px 50px -30px rgba(0,0,0,.5)}
+.rm-c[hidden]{display:none}
+.rm-c h3{margin:0 34px 10px 0;font-size:14.5px;font-weight:600;line-height:1.3;color:var(--ink-strong)}
+.rm-c dl{display:flex;justify-content:space-between;gap:10px 18px;margin:0;font-size:11.5px;line-height:1.3}
+.rm-c dl div{display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-width:0}
+.rm-c dt{color:var(--muted)}.rm-c dd{margin:0;font-size:17px;font-weight:400;letter-spacing:-.02em;color:var(--ink-strong);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rm-x{appearance:none;position:absolute;right:8px;top:8px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.rm-x:hover{color:var(--ink-strong)}
+.rm-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.rm-go{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:6px 0 -4px;padding:0;border:0;background:none;color:var(--accent);font:600 13px/1.2 var(--font);cursor:pointer}
+.rm-go::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg);transition:transform .3s var(--ease)}
+.rm-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;font-size:11.5px;color:var(--muted)}
+.rm-go:hover::after{transform:translateX(3px) rotate(45deg)}
+@media (max-width:1100px){.rm-c{bottom:16px;width:min(600px,calc(100% - 2*var(--gutter)))}}
+@media (max-width:700px){
+  .rm-p button{width:34px;padding:0;justify-content:center}.rm-p button::before{content:"";position:absolute;inset:-5px}.rm-p span{display:none}
+  .rm-p.on button{width:auto;padding:0 12px 0 9px}.rm-p.on span{display:inline}
+  .rm-c{left:12px;right:12px;bottom:8px;width:auto;transform:none;padding:12px 14px 8px}
+  .rm-c h3{margin-bottom:6px}.rm-c dl{flex-direction:column;gap:3px;font-size:12.5px}.rm-c dl div{flex-direction:row}.rm-c dd{font-size:13px;font-weight:600;letter-spacing:0}.rm-go{margin:2px 0 -2px}
+}
+@media (prefers-reduced-motion:reduce){.rm-l,.rm-p button{transition:none}.rm-p.va button{animation:none}}
 @media (max-width:640px){#secp[data-s="res"] .kx-gr{height:48px}#secp[data-s="res"] .kx-b{gap:6px}#secp[data-s="res"] .kx-i{padding:12px 13px 11px;gap:4px}}
 
 /* ficha como ventana flotante centrada (ya no es un panel pegado al borde derecho de arriba abajo) */
@@ -5843,25 +5907,95 @@ function rsOla(el) {
   kx.addEventListener('pointerenter', entra); kx.addEventListener('pointerleave', sale);
   tm.push(setTimeout(vuelta, 1400)); RSO = para;
 }
+// íconos de línea de las áreas de la maqueta
+const RS_IC = {
+  carnes: '<path d="M3.5 12c3-4.6 9-5.6 13.2-1.6L20.5 7v10l-3.8-3.4C12.5 17.6 6.5 16.6 3.5 12z"/><path d="M8 11.5h.01"/>',
+  frutas: '<path d="M12 8c-2-1.7-6.5-1.3-6.5 4 0 4.3 2.8 8 4.7 8 .8 0 1.2-.4 1.8-.4s1 .4 1.8.4c1.9 0 4.7-3.7 4.7-8 0-5.3-4.5-5.7-6.5-4z"/><path d="M12 8c0-2 1-3.5 3-4"/>',
+  abarrotes: '<path d="M4 9.5h16l-1.6 10H5.6z"/><path d="M8 9.5l3-5.5M16 9.5l-3-5.5M9.5 13v3.5M14.5 13v3.5"/>',
+  granos: '<path d="M12 21V8"/><path d="M12 8c-1.8-1.4-1.8-3.6 0-5 1.8 1.4 1.8 3.6 0 5zM12 13.5c-3 0-4.5-1.5-4.5-4.2 3 0 4.5 1.5 4.5 4.2zM12 13.5c3 0 4.5-1.5 4.5-4.2-3 0-4.5 1.5-4.5 4.2zM12 18.5c-3 0-4.5-1.5-4.5-4.2 3 0 4.5 1.5 4.5 4.2zM12 18.5c3 0 4.5-1.5 4.5-4.2-3 0-4.5 1.5-4.5 4.2z"/>',
+  cajas: '<path d="M4 13h16v6.5H4zM7 13l1.5-5h7L17 13M10 8V4.5h4V8M10.5 16.2h3"/>', recepcion: RS_ICO.abs};
+const rsIc = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${RS_IC[k]}</svg>`;
+// maqueta 3D: se crea una sola vez por tema y se vuelve a colocar al regresar al resumen. Si el navegador no puede dibujarla quedan solo las tarjetas
+const RM = {m: null, tema: null, ok: null, foco: null, vista: false, n: 0};
+const RM_A = [['carnes', 1, 'Carnes y pescados'], ['frutas', 2, 'Frutas y hortalizas'], ['abarrotes', 3, 'Abarrotes'], ['granos', 4, 'Granos a granel'], ['cajas', 0, 'Cajas'], ['recepcion', 0, 'Recepción']];
+// al señalar una tarjeta se resalta el área con la que se relaciona
+const RM_CHIP = {I5: 'cajas', I15: 'frutas', fr: 'cajas', pv: 'recepcion'};
+const rmOk = () => { if (RM.ok == null) { try { const g = document.createElement('canvas').getContext('webgl2'); RM.ok = !!g; const x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { RM.ok = false; } } return RM.ok; };
+// los colores del tema (algunos son mezclas) en hexadecimal, que es lo que entiende la maqueta
+function rmPal() {
+  const d = document.createElement('i'), c = document.createElement('canvas').getContext('2d', {willReadFrequently: true}); c.canvas.width = c.canvas.height = 1; document.body.append(d);
+  const h = v => { d.style.color = ''; d.style.color = `var(${v})`; c.clearRect(0, 0, 1, 1); c.fillStyle = getComputedStyle(d).color; c.fillRect(0, 0, 1, 1); return '#' + [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join(''); };
+  const p = {fondo: h('--bg'), papel: h('--pop-solid'), tinta: h('--ink-strong'), linea: h('--line'), acento: h('--c2'), banda: h('--band'), sobreBanda: h('--on-band'), c1: h('--c1'), c2: h('--c2'), c3: h('--c3'), c4: h('--c4'), c5: h('--c5')}; d.remove();
+  const l = [1, 3, 5].reduce((s, i, j) => s + parseInt(p.fondo.slice(i, i + 2), 16) * [.3, .59, .11][j], 0);
+  return {pal: p, oscuro: l < 110};
+}
+const rmAreas = () => { if (!IV) return null; const sv = S.ix; S.ix = {area: null, tipo: null, cat: null, orig: null, prod: null}; try { return ixCalc().Ar; } finally { S.ix = sv; } };
+// cifras de un área: las cuatro áreas de inventario, las cajas y la recepción
+function rmFicha(k) {
+  const [, a, n] = RM_A.find(x => x[0] === k), f = (d, v) => `<div><dt>${d}</dt><dd>${v}</dd></div>`;
+  if (a) { const A = rmAreas(), x = A && A[a], tv = A ? A.reduce((s, q) => s + q.v, 0) : 0, k9 = x ? x.k[2] / 100 : null;
+    return {t: AREA_N(a), h: x ? f('Ventas', usd(x.v / 100)) + f('Parte de las ventas', pct(tv ? x.v / tv * 100 : null)) + f('Inventario al 30 sep.', usd(k9)) + (x.aj < 0 ? f('Pérdida por ajustes', usd(-x.aj / 100)) : f('Ajustes a favor', usd(x.aj / 100))) : '<div><dt>Cargando cifras…</dt></div>', b: 'Ver su inventario', ir: () => { S.ix = {area: a, tipo: null, cat: null, orig: null, prod: null}; goSec('inv'); }}; }
+  if (k === 'cajas') { const r = calc(SI()), h = selHoras(), fr = h && h.franjas, p = fr ? fr.reduce((b, x, j) => x.pv > fr[b].pv ? j : b, 0) : -1;
+    return {t: n, h: f('Transacciones al mes', nf(r.trans)) + f('Ticket promedio', usd(r.ticket, 2)) + (fr ? f('Franja con más venta', FRJ[p][2]) + f('Venta en esa franja', pct(fr[p].pv)) : ''), b: 'Ver ticket y transacciones', ir: () => pick('I11')}; }
+  const P = selProv();
+  return {t: 'Recepción de proveedores', p: 'Porcentajes sobre el valor de las entradas', h: f('Proveedores', nf(P.n)) + f('Cinco principales', pct(P.top5)) + f('Centro de acopio', pct(P.acopio.pct)) + f('Agroecológicos', pct(P.agro.pct)), b: 'Ver proveedores', ir: () => pickArea('pv')};
+}
+function rmFoco(el, k) {
+  const e = el.querySelector('.rm'), c = el.querySelector('.rm-c'); if (!e) return; if (k === RM.foco) k = null;
+  const antes = RM.foco; RM.foco = k; e.classList.toggle('foco', !!k); e.querySelectorAll('.rm-p').forEach(p => { const on = p.dataset.k === k; p.classList.toggle('on', on); p.firstElementChild.setAttribute('aria-expanded', on); });
+  if (!k) c.hidden = true;
+  else { const F = rmFicha(k); c.innerHTML = `<h3>${esc(F.t)}</h3><button type="button" class="rm-x" aria-label="Cerrar y volver a toda la tienda"><svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button><dl>${F.h}</dl><div class="rm-pie"><button type="button" class="rm-go">${F.b}</button>${F.p ? `<span>${F.p}</span>` : ''}</div>`; c.hidden = false;
+    c.querySelector('.rm-x').onclick = () => { rmFoco(el, null); const b = e.querySelector(`.rm-p[data-k="${k}"] button`); if (b) b.focus({preventScroll: true}); }; c.querySelector('.rm-go').onclick = F.ir;
+    if (antes !== k && !reduce()) c.animate([{opacity: 0, translate: '0 12px'}, {opacity: 1, translate: '0 0'}], {duration: 420, easing: 'cubic-bezier(.32,.72,0,1)'}); }
+  if (RM.m) { RM.m.mide(); RM.m.foco(k); }
+}
+// espacio de la maqueta que ocupan las tarjetas (a los lados) y el recuadro del área (abajo): la cámara encuadra en lo que queda libre
+function rmLibre() {
+  const e = document.querySelector('#secp .rm'), k = document.querySelector('#secp .ra .kx-i'), c = document.querySelector('#secp .rm-c'); if (!e) return {};
+  const q = e.getBoundingClientRect(), a = innerWidth > 1100 && k, x = el => el.getBoundingClientRect();
+  return {sup: 0, lat: a ? x(k).right - q.left : 0, inf: c && !c.hidden ? q.bottom - x(c).top : a ? 30 : 0};
+}
+async function rmMonta(el) {
+  const e = el.querySelector('.rm'), n = ++RM.n, vivo = () => n === RM.n && e.isConnected && S.sec === 'res'; RM.foco = null;
+  e.addEventListener('click', ev => { const p = ev.target.closest('.rm-p button'); if (p) rmFoco(el, p.parentNode.dataset.k); });
+  e.addEventListener('keydown', ev => { if (ev.key === 'Escape' && RM.foco) { ev.stopPropagation(); rmFoco(el, null); } });
+  if (!IV) cargaIV().then(() => { if (vivo() && RM.foco) { const k = RM.foco; RM.foco = null; rmFoco(el, k); } }).catch(() => {});
+  const clave = theme + (reduce() ? '|q' : '');
+  if (RM.m && RM.tema !== clave) { RM.m.destruye(); RM.m = null; }
+  if (RM.m) { e.prepend(RM.m.nodo); RM.m.foco(null); RM.m.mide(); RM.m.arranca(); if (reduce()) RM.m.avanza(.1); return; }
+  try {
+    const T3 = await import(new URL('static/3d/maqueta.js?v=1', document.baseURI).href); await Promise.race([document.fonts.ready, new Promise(q => setTimeout(q, 1500))]); if (!vivo() || RM.m) return;
+    const l = document.createElement('div'); l.className = 'rm-l'; l.setAttribute('aria-hidden', 'true'); e.prepend(l);
+    const pins = () => document.querySelectorAll('#secp .rm-p');
+    RM.m = T3.crear(l, {...rmPal(), quieto: reduce(), intro: !RM.vista, tactil: matchMedia('(pointer: coarse)').matches, fuente: "'Plus Jakarta Sans',sans-serif",
+      medir: rmLibre, pausa: () => (DRW && DRW.open) || document.documentElement.classList.contains('port-on'),
+      alMover: o => pins().forEach(p => { const [x, y] = o[p.dataset.k]; p.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; p.classList.add('va'); }),
+      alTocar: k => { const s = $('secp'); if (k || RM.foco) rmFoco(s, k); }, alSobre: k => RM.m && RM.m.sobre(k)});
+    RM.tema = clave; RM.vista = true; requestAnimationFrame(() => l.classList.add('listo'));
+  } catch (x) { console.warn('Maqueta 3D no disponible', x); RM.ok = false; if (vivo()) secResumen(el); }
+}
 function secResumen(el) {
-  const r = calc(SI()), perd = -selMerma().neto, inv = D.inventario;
+  const r = calc(SI()), perd = -selMerma().neto, inv = D.inventario, mt = id => V[id] && V[id].mt;
+  const h = selHoras(), fr = h ? h.franjas : null, pk = fr ? fr.reduce((b, x, j) => x.pv > fr[b].pv ? j : b, 0) : -1, T = VH && fr ? topFranjas() : null, P = selProv();
+  const frv = `<span id="kx-frv">${fr ? T ? esc(T[pk].p || '—') : '…' : '—'}</span>`;
+  // el producto más vendido de cada franja necesita el detalle por hora: se completa cuando llega
+  const horas = () => { if (fr && !T) cargaVH().then(() => { const d = $('mg-frd'), v = $('kx-frv'); if (S.sec !== 'res') return; const t = topFranjas(); if (d) d.innerHTML = mgFranjasD(t); if (v) v.textContent = t[pk].p || '—'; }).catch(() => { const d = $('mg-frd'), v = $('kx-frv'); if (d) d.innerHTML = mgTx(166, 66, 'Sin detalle por hora', 'mg-u'); else if (v) v.textContent = '—'; }); };
   // cada tarjeta lleva su mini gráfica de puntos: los meses elegidos en color, el último más intenso
   const si = SI(), sel = new Set(si), ult = Math.max(...si), ven = D.meses.map((k, j) => M.ventas[j]);
-  const mt = id => V[id] && V[id].mt, pI1 = avance('I1'), pI14 = avance('I14');
-  const h = selHoras(), fr = h ? h.franjas : null, pk = fr ? fr.reduce((b, x, j) => x.pv > fr[b].pv ? j : b, 0) : -1, T = VH && fr ? topFranjas() : null;
-  const P = selProv(), tp = P.rows.slice(0, 5);
-  el.innerHTML = kx([
+  const pI1 = avance('I1'), tp = P.rows.slice(0, 5);
+  const tj = kx([
     xi('I5', {l: 'Ventas totales', v: usd(r.V), u: '', s: `${usd(r.vmes)} al mes · crecimiento ${V.I5.v} al mes`, g: MG.columnas(ven, sel, ult, D.meses)}),
     xi('I1', {g: pI1 == null ? '' : MG.anillo(pI1, pct(Math.min(1, pI1) * 100, 0), [['Actual', pct(mt('I1').v)], ['Meta', pct(mt('I1').L.meta)], [mt('I1').v >= mt('I1').L.meta ? 'Sobre la meta' : 'Faltan', nf(Math.abs(mt('I1').L.meta - mt('I1').v), 1) + ' p. p.']])}),
     xi('I2', {g: mt('I2') ? MG.medidor(mt('I2').v, mt('I2').L.meta, x => pct(x)) : ''}),
     xi('I15', {l: 'Merma neta', v: usd(perd), u: '', s: `${pct(perd / r.V * 100)} de las ventas · frutas y hortalizas ${V.I15.v}`, g: MG.red(perd / r.V * 100, ['Frutas y hortalizas', V.I15.v])}),
     xi('I13', {l: 'Rotación de inventario', v: nf(inv.dias, 0) + ' días', u: '', s: `${nf(inv.rot_anual, 1)} veces al año · conteos de abril y septiembre`, st: null, g: MG.vueltas(inv.rot_anual, null, inv.dias)}),   // sin semáforo: solo datos de ProDesarrollo
     xi('I14', {l: 'Margen sobre inventario', u: 'al año', s: `$ ${nf(inv.gmroi_anual, 2)} de margen bruto al año por cada $ 1 en existencia`, st: null, g: MG.pordolar(inv.gmroi_anual, inv.gmroi_anual * inv.promedio, inv.promedio)}),
-    {ar: 'fr', l: 'Top de productos por franja horaria', v: `<span id="kx-frv">${fr ? T ? esc(T[pk].p || '—') : '…' : '—'}</span>`, s: fr ? `el más vendido de ${FRJ[pk][2]}, la franja con más venta (${pct(fr[pk].pv)})` : 'sin ventas por hora en los meses elegidos', g: fr ? MG.franjas(fr, T, pk) : ''},
+    {ar: 'fr', l: 'Top de productos por franja horaria', v: frv, s: fr ? `el más vendido de ${FRJ[pk][2]}, la franja con más venta (${pct(fr[pk].pv)})` : 'sin ventas por hora en los meses elegidos', g: fr ? MG.franjas(fr, T, pk) : ''},
     {ar: 'pv', l: 'Top de proveedores', v: pct(P.top5), u: 'de las entradas', s: `cinco principales de ${nf(P.n)} proveedores`, g: tp.length ? MG.proveedores(tp) : ''}]);
-  rsOla(el);
-  // el producto más vendido de cada franja necesita el detalle por hora: se completa cuando llega
-  if (fr && !T) cargaVH().then(() => { const d = $('mg-frd'), v = $('kx-frv'); if (!d || S.sec !== 'res') return; const t = topFranjas(); d.innerHTML = mgFranjasD(t); if (v) v.textContent = t[pk].p || '—'; }).catch(() => { const d = $('mg-frd'); if (d) d.innerHTML = mgTx(166, 66, 'Sin detalle por hora', 'mg-u'); });
+  const D3 = rmOk();
+  el.innerHTML = !D3 ? tj : `<div class="ra">${tj}<div class="rm" role="group" aria-label="Maqueta de la tienda por áreas. La distribución es ilustrativa">${RM_A.map(([k, , n]) => `<div class="rm-p" data-k="${k}"><button type="button" aria-expanded="false" aria-label="${n}: ver sus cifras">${rsIc(k)}<span>${n}</span></button></div>`).join('')}<div class="rm-c" role="region" aria-label="Cifras del área" hidden></div></div></div>`;
+  if (D3) { el.querySelectorAll('.ra .kx-i').forEach(c => { const k = RM_CHIP[c.dataset.id || c.dataset.ar]; if (!k) return; c.onpointerenter = e => { if (e.pointerType === 'mouse' && RM.m) RM.m.sobre(k); }; c.onpointerleave = () => { if (RM.m) RM.m.sobre(null); }; }); rmMonta(el); }
+  rsOla(el); horas();
 }
 
 /* ---------- 2. Finanzas y rentabilidad ---------- */
