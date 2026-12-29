@@ -89,7 +89,7 @@ export function crear(cont, {pal, oscuro = false, quieto = false, intro = true, 
     for (let i = 0; i < 9; i++) ext.caja(6, -.024, 24.7 + i * .82, 3, .012, .42, raya); }                                            // paso cebra frente a la entrada
   ext.caja(17.7, -.05, -7, 8.2, .05, 8.4, asf);                                  // patio de descarga
   // jardín: césped suave, sendero de la vía a la entrada, arbustos y un par de árboles al fondo
-  const HO = oscuro ? '#4f6a34' : '#7f9f55', ces = mezcla(pal.fondo, HO, oscuro ? .22 : .2), hoja = k => mezcla(mezcla(HO, pal.c2, .25), k > 0 ? '#ffffff' : '#000000', Math.abs(k));
+  const HO = oscuro ? '#4f6a34' : '#7f9f55', ces = mezcla(pal.fondo, HO, oscuro ? .22 : .2), hoja = k => mezcla(HO, k > 0 ? '#ffffff' : '#000000', Math.abs(k));
   { const h = VIA.an / 2 + 1.25, x0 = VIA.x0 + h, x1 = VIA.x1 - h, z0 = VIA.z0 + h, z1 = VIA.z1 - h; ext.caja((x0 + x1) / 2, -.09, (z0 + z1) / 2, x1 - x0, .05, z1 - z0, ces, {r: .02}); }
   ext.caja(6, -.045, 18.7, 3.2, .05, 10.6, acera);
   const arbusto = (x, z, k = 1) => { for (let i = 0; i < 7; i++) { const a = i * .9 + R(), q = i ? .42 * k : 0; ext.esf(x + Math.cos(a) * q, (i ? .3 : .46) * k, z + Math.sin(a) * q, (i ? .36 + R() * .08 : .52) * k, hoja((R() - .55) * .16), {g: 1, s: [1, .92, 1]}); } };
